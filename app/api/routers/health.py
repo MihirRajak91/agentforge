@@ -1,13 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException
+from asyncpg import PostgresError
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
-from app.api.dependencies import get_db
+from app.api.dependencies import DBSession
 
-router = APIRouter(
-    prefix="/health",
-    tags=["Health"]
-)
+router = APIRouter(prefix="/health", tags=["Health"])
 
 
 @router.get("/live")
@@ -16,16 +14,11 @@ async def liveness():
 
 
 @router.get("/ready")
-async def readiness(
-    db: AsyncSession = Depends(get_db)
-):
+async def readiness(db: DBSession):
     try:
         await db.execute(text("SELECT 1"))
 
         return {"status": "ready"}
 
-    except Exception:
-        raise HTTPException(
-            status_code=503,
-            detail="Database unavailable"
-        )
+    except (SQLAlchemyError, PostgresError, OSError) as exc:
+        raise HTTPException(status_code=503, detail="Database unavailable") from exc
