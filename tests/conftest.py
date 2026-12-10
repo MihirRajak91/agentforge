@@ -1,11 +1,15 @@
-import pytest_asyncio
-from httpx import ASGITransport, AsyncClient
+import pytest
+from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import create_app
 
 
-@pytest_asyncio.fixture
-async def client():
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+@pytest.fixture
+def app():
+    return create_app()
+
+
+@pytest.fixture
+def client(app):
+    with TestClient(app) as client:
         yield client

@@ -5,13 +5,15 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 
+TEST_DATABASE_URL = "postgresql+asyncpg://localhost/test"
+
 
 def test_default_settings(monkeypatch: pytest.MonkeyPatch):
     for name in tuple(os.environ):
         if name.lower() in Settings.model_fields:
             monkeypatch.delenv(name)
 
-    settings = Settings(_env_file=None)
+    settings = Settings(database_url=TEST_DATABASE_URL, _env_file=None)
 
     assert settings.app_name == "AgentForge"
     assert settings.app_env == "development"
@@ -24,7 +26,7 @@ def test_environment_settings(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("DEBUG", "true")
     monkeypatch.setenv("MAX_RETRIES", "7")
 
-    settings = Settings(_env_file=None)
+    settings = Settings(database_url=TEST_DATABASE_URL, _env_file=None)
 
     assert settings.debug is True
     assert settings.max_retries == 7
@@ -33,14 +35,18 @@ def test_environment_settings(monkeypatch: pytest.MonkeyPatch):
 @pytest.mark.parametrize("max_retries", [-1, 11, "hello"])
 def test_invalid_retries(max_retries: int | str):
     with pytest.raises(ValidationError) as exc_info:
-        Settings(max_retries=max_retries, _env_file=None)
+        Settings(
+            database_url=TEST_DATABASE_URL, max_retries=max_retries, _env_file=None
+        )
 
     assert exc_info.value.errors()[0]["loc"] == ("max_retries",)
 
 
 @pytest.mark.parametrize("max_retries", [0, 3, 10])
 def test_valid_retries(max_retries: int):
-    settings = Settings(max_retries=max_retries, _env_file=None)
+    settings = Settings(
+        database_url=TEST_DATABASE_URL, max_retries=max_retries, _env_file=None
+    )
 
     assert settings.max_retries == max_retries
 
@@ -48,13 +54,17 @@ def test_valid_retries(max_retries: int):
 @pytest.mark.parametrize("llm_timeout", [0, -1, "hello"])
 def test_invalid_timeout(llm_timeout: int | str):
     with pytest.raises(ValidationError) as exc_info:
-        Settings(llm_timeout=llm_timeout, _env_file=None)
+        Settings(
+            database_url=TEST_DATABASE_URL, llm_timeout=llm_timeout, _env_file=None
+        )
 
     assert exc_info.value.errors()[0]["loc"] == ("llm_timeout",)
 
 
 @pytest.mark.parametrize("llm_timeout", [0.1, 30.0, 60.0])
 def test_valid_timeout(llm_timeout: float):
-    settings = Settings(llm_timeout=llm_timeout, _env_file=None)
+    settings = Settings(
+        database_url=TEST_DATABASE_URL, llm_timeout=llm_timeout, _env_file=None
+    )
 
     assert settings.llm_timeout == llm_timeout

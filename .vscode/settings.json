@@ -1,4 +1,6 @@
 {
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
   "terminal.integrated.defaultProfile.windows": "Command Prompt",
   "terminal.integrated.env.windows": {
     "PATH": "${env:USERPROFILE}\\.local\\bin;${env:ProgramFiles}\\Git\\cmd;${env:PATH}"
