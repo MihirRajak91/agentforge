@@ -14,6 +14,7 @@ from app.models.base import Base
 class TaskStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
+    RETRYING = "retrying"
     COMPLETED = "completed"
     FAILED = "failed"
     CANCELLED = "cancelled"
@@ -83,6 +84,23 @@ class Task(Base):
     )
 
     completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    retry_count: Mapped[int] = mapped_column(
+    default=0,
+    server_default="0",
+    nullable=False,
+    )
+
+    max_retries: Mapped[int] = mapped_column(
+        default=3,
+        server_default="3",
+        nullable=False,
+    )
+
+    next_retry_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
     )

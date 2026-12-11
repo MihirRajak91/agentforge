@@ -3,15 +3,6 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.engine import make_url
 
-from app.workers.tasks import fetch_task_worker
-
-
-@pytest.fixture(autouse=True)
-def publish_task(monkeypatch):
-    published_task_ids = []
-    monkeypatch.setattr(fetch_task_worker, "delay", published_task_ids.append)
-    return published_task_ids
-
 
 def test_database_configuration(client):
     engine = client.app.state.db_engine
@@ -41,9 +32,7 @@ def test_create_task(
     assert data["config"] == {}
     assert data["result"] is None
 
-    mock_task_publish.assert_called_once_with(
-        data["id"]
-    )
+    mock_task_publish.assert_called_once_with(data["id"])
 
 
 def test_get_task(
@@ -70,6 +59,7 @@ def test_get_task(
     assert response.status_code == 200
     assert response.json()["id"] == task_id
     assert response.json()["status"] == "pending"
+
 
 def test_get_nonexistent_task(clean_tasks, client):
     task_id = uuid4()
@@ -108,7 +98,7 @@ def test_create_invalid_task(client, payload):
     assert response.status_code == 422
 
 
-def test_list_tasks(clean_tasks, client):
+def test_list_tasks(clean_tasks, client, mock_task_publish):
     for i in range(3):
         response = client.post(
             "/tasks",
@@ -118,7 +108,7 @@ def test_list_tasks(clean_tasks, client):
             },
         )
 
-        assert response.status_code == 201
+        assert response.status_code == 202
 
     response = client.get("/tasks")
 
@@ -126,7 +116,7 @@ def test_list_tasks(clean_tasks, client):
     assert len(response.json()) == 3
 
 
-def test_task_pagination(clean_tasks, client):
+def test_task_pagination(clean_tasks, client, mock_task_publish):
     task_ids = []
 
     for i in range(5):
@@ -138,7 +128,7 @@ def test_task_pagination(clean_tasks, client):
             },
         )
 
-        assert response.status_code == 201
+        assert response.status_code == 202
         task_ids.append(response.json()["id"])
 
     page_one = client.get("/tasks?limit=2&offset=0")
@@ -157,7 +147,7 @@ def test_task_pagination(clean_tasks, client):
     assert set(first_ids + second_ids).issubset(task_ids)
 
 
-def test_filter_tasks(clean_tasks, client):
+def test_filter_tasks(clean_tasks, client, mock_task_publish):
     response = client.post(
         "/tasks",
         json={
@@ -166,7 +156,7 @@ def test_filter_tasks(clean_tasks, client):
         },
     )
 
-    assert response.status_code == 201
+    assert response.status_code == 202
 
     pending = client.get("/tasks?status=pending")
     completed = client.get("/tasks?status=completed")
