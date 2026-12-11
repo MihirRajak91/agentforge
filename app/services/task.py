@@ -1,3 +1,4 @@
+from asyncio import to_thread
 from typing import Any
 from uuid import UUID
 
@@ -5,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.task import Task, TaskStatus
 from app.repositories.task import TaskRepository
+from app.workers.tasks import execute_task
 
 
 class TaskService:
@@ -27,6 +29,8 @@ class TaskService:
 
         async with self.db.begin():
             await self.repository.create(task)
+
+        await to_thread(execute_task.delay, str(task.id))
 
         return task
 

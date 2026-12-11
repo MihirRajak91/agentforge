@@ -3,6 +3,15 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.engine import make_url
 
+from app.services.task import execute_task
+
+
+@pytest.fixture(autouse=True)
+def publish_task(monkeypatch):
+    published_task_ids = []
+    monkeypatch.setattr(execute_task, "delay", published_task_ids.append)
+    return published_task_ids
+
 
 def test_database_configuration(client):
     engine = client.app.state.db_engine
@@ -10,7 +19,7 @@ def test_database_configuration(client):
     assert make_url(engine.url).database == "agentforge_test"
 
 
-def test_create_task(clean_tasks, client):
+def test_create_task(clean_tasks, client, publish_task):
     payload = {
         "type": "summarization",
         "input": {"text": "Hello AgentForge"},
@@ -28,6 +37,7 @@ def test_create_task(clean_tasks, client):
     assert data["config"] == {}
     assert data["result"] is None
     assert data["id"] is not None
+    assert publish_task == [data["id"]]
 
 
 def test_get_task(clean_tasks, client):
@@ -69,6 +79,8 @@ def test_get_invalid_uuid(client):
         {},
         {"type": "", "input": {}},
         {"type": "summarization"},
+        {"input": {"text": "Hello"}},
+        {"type": "a" * 51, "input": {}},
         {"type": "summarization", "input": "hello"},
         {
             "type": "summarization",
