@@ -12,6 +12,7 @@ dependencies = [
     { name = "celery", extra = ["redis"] },
     { name = "fastapi" },
     { name = "pydantic-settings" },
+    { name = "redis" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -32,6 +33,7 @@ requires-dist = [
     { name = "celery", extras = ["redis"], specifier = ">=5.7.0" },
     { name = "fastapi", specifier = ">=0.165.2" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
+    { name = "redis", specifier = ">=8.2.0" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.56.0" },
 ]

@@ -7,6 +7,7 @@ from app.infrastructure.database import (
     create_db_engine,
     create_session_factory,
 )
+from app.infrastructure.redis import create_redis_client
 
 
 @asynccontextmanager
@@ -16,12 +17,18 @@ async def lifespan(app: FastAPI):
     engine = create_db_engine(settings)
 
     try:
-        session_factory = create_session_factory(engine)
-
         app.state.db_engine = engine
-        app.state.session_factory = session_factory
+        app.state.session_factory = create_session_factory(engine)
 
-        yield
+        redis_client = create_redis_client(settings)
+
+        try:
+            app.state.redis = redis_client
+
+            yield
+
+        finally:
+            await redis_client.aclose()
 
     finally:
         await engine.dispose()

@@ -17,7 +17,7 @@ router = APIRouter(
 @router.post(
     "",
     response_model=TaskResponse,
-    status_code=status.HTTP_201_CREATED,
+    status_code=status.HTTP_202_ACCEPTED,
 )
 async def create_task(
     payload: TaskCreate,

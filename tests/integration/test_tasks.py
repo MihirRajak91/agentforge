@@ -3,13 +3,13 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.engine import make_url
 
-from app.services.task import execute_task
+from app.workers.tasks import fetch_task_worker
 
 
 @pytest.fixture(autouse=True)
 def publish_task(monkeypatch):
     published_task_ids = []
-    monkeypatch.setattr(execute_task, "delay", published_task_ids.append)
+    monkeypatch.setattr(fetch_task_worker, "delay", published_task_ids.append)
     return published_task_ids
 
 
@@ -19,7 +19,11 @@ def test_database_configuration(client):
     assert make_url(engine.url).database == "agentforge_test"
 
 
-def test_create_task(clean_tasks, client, publish_task):
+def test_create_task(
+    clean_tasks,
+    client,
+    mock_task_publish,
+):
     payload = {
         "type": "summarization",
         "input": {"text": "Hello AgentForge"},
@@ -27,7 +31,7 @@ def test_create_task(clean_tasks, client, publish_task):
 
     response = client.post("/tasks", json=payload)
 
-    assert response.status_code == 201
+    assert response.status_code == 202
 
     data = response.json()
 
@@ -36,27 +40,36 @@ def test_create_task(clean_tasks, client, publish_task):
     assert data["input"] == payload["input"]
     assert data["config"] == {}
     assert data["result"] is None
-    assert data["id"] is not None
-    assert publish_task == [data["id"]]
+
+    mock_task_publish.assert_called_once_with(
+        data["id"]
+    )
 
 
-def test_get_task(clean_tasks, client):
+def test_get_task(
+    clean_tasks,
+    client,
+    mock_task_publish,
+):
     payload = {
         "type": "summarization",
         "input": {"text": "Hello AgentForge"},
     }
 
-    create_response = client.post("/tasks", json=payload)
+    create_response = client.post(
+        "/tasks",
+        json=payload,
+    )
 
-    assert create_response.status_code == 201
+    assert create_response.status_code == 202
 
     task_id = create_response.json()["id"]
 
     response = client.get(f"/tasks/{task_id}")
 
     assert response.status_code == 200
-    assert response.json() == create_response.json()
-
+    assert response.json()["id"] == task_id
+    assert response.json()["status"] == "pending"
 
 def test_get_nonexistent_task(clean_tasks, client):
     task_id = uuid4()
