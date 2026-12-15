@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,12 +24,31 @@ class Settings(BaseSettings):
 
     test_database_url: str | None = None
 
+    worker_lease_seconds: int = Field(
+        default=30,
+        gt=0,
+    )
+
+    worker_heartbeat_seconds: int = Field(
+        default=10,
+        gt=0,
+    )
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
         frozen=True,
     )
+
+    @model_validator(mode="after")
+    def validate_worker_timing(self):
+        if self.worker_heartbeat_seconds >= self.worker_lease_seconds:
+            raise ValueError(
+                "Heartbeat interval must be shorter than lease duration"
+            )
+
+        return self
 
 
 @lru_cache

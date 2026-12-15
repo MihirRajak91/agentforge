@@ -1,22 +1,39 @@
 import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import and_, or_, update
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import (
+    AsyncSession,
+    async_sessionmaker,
+)
 
+from app.core.config import get_settings
 from app.core.exceptions import RetryableTaskError
 from app.core.retry import calculate_retry_delay
+from app.models.outbox import OutboxEvent
 from app.models.task import Task, TaskStatus
+from app.repositories.outbox import OutboxRepository
+from app.services.heartbeat import HeartbeatService
 
 logger = logging.getLogger(__name__)
 
 
 class TaskExecutionService:
 
-    def __init__(self, db: AsyncSession):
+    def __init__(
+        self,
+        db: AsyncSession,
+        session_factory: async_sessionmaker,
+    ):
         self.db = db
+        self.session_factory = session_factory
+        self.outbox_repository = OutboxRepository(db)
+
+        self.heartbeat = HeartbeatService(
+            session_factory
+        )
 
     async def process(self, task_input: dict) -> dict:
         # Simulate AI execution
@@ -27,7 +44,14 @@ class TaskExecutionService:
             "processed_input": task_input,
         }
 
-    async def execute(self, task_id: UUID):
+    async def execute(
+        self,
+        task_id: UUID,
+        worker_id: str = "local-worker",
+    ) -> None:
+        settings = get_settings()
+        execution_token = uuid4()
+        now = datetime.now(UTC)
 
         # Transaction 1: Claim the task
         async with self.db.begin():
@@ -39,14 +63,20 @@ class TaskExecutionService:
                         Task.status == TaskStatus.PENDING,
                         and_(
                             Task.status == TaskStatus.RETRYING,
-                            Task.next_retry_at <= datetime.now(UTC),
+                            Task.next_retry_at <= now,
                         ),
                     ),
                 )
                 .values(
                     status=TaskStatus.RUNNING,
-                    started_at=datetime.now(UTC),
+                    started_at=now,
                     next_retry_at=None,
+                    worker_id=worker_id,
+                    execution_token=execution_token,
+                    heartbeat_at=now,
+                    lease_expires_at=(
+                        now + timedelta(seconds=settings.worker_lease_seconds)
+                    ),
                 )
                 .returning(
                     Task.input,
@@ -63,28 +93,67 @@ class TaskExecutionService:
 
             task_input, retry_count, max_retries = row
 
+        process_task = asyncio.create_task(
+            self.process(task_input)
+        )
+
+        heartbeat_task = asyncio.create_task(
+            self.heartbeat.run(task_id, execution_token)
+        )
+
         # Execute the task outside the transaction
         try:
-            output = await self.process(task_input)
+            done, _ = await asyncio.wait(
+                {process_task, heartbeat_task},
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+
+            if heartbeat_task in done:
+                heartbeat_task.result()
+                logger.warning("Ownership lost for task %s", task_id)
+                return
+
+            output = process_task.result()
 
         except RetryableTaskError:
+
             if retry_count < max_retries:
+
                 delay = calculate_retry_delay(retry_count)
+                retry_at = datetime.now(UTC) + timedelta(seconds=delay)
+
                 async with self.db.begin():
-                    await self.db.execute(
+                    statement = (
                         update(Task)
                         .where(
                             Task.id == task_id,
                             Task.status == TaskStatus.RUNNING,
+                            Task.execution_token == execution_token,
                         )
                         .values(
                             status=TaskStatus.RETRYING,
+                            worker_id=None,
+                            execution_token=None,
+                            lease_expires_at=None,
                             retry_count=retry_count + 1,
-                            next_retry_at=datetime.now(UTC) + timedelta(seconds=delay),
+                            next_retry_at=retry_at,
                             error="Temporary processing failure",
                         )
+                        .returning(Task.id)
                     )
-                return delay
+
+                    # Only the worker that transitioned the task may schedule it.
+                    if await self.db.scalar(statement) is None:
+                        return
+
+                    await self.outbox_repository.create(
+                        OutboxEvent(
+                            event_type="TASK_EXECUTION_REQUESTED",
+                            payload={"task_id": str(task_id)},
+                            available_at=retry_at,
+                        )
+                    )
+                return
 
             async with self.db.begin():
                 await self.db.execute(
@@ -92,13 +161,18 @@ class TaskExecutionService:
                     .where(
                         Task.id == task_id,
                         Task.status == TaskStatus.RUNNING,
+                        Task.execution_token == execution_token,
                     )
                     .values(
                         status=TaskStatus.FAILED,
+                        worker_id=None,
+                        execution_token=None,
+                        lease_expires_at=None,
                         error="Maximum retries exhausted",
                         completed_at=datetime.now(UTC),
                     )
                 )
+
             raise
 
         except Exception:
@@ -113,9 +187,13 @@ class TaskExecutionService:
                     .where(
                         Task.id == task_id,
                         Task.status == TaskStatus.RUNNING,
+                        Task.execution_token == execution_token,
                     )
                     .values(
                         status=TaskStatus.FAILED,
+                        worker_id=None,
+                        execution_token=None,
+                        lease_expires_at=None,
                         error="Task processing failed",
                         completed_at=datetime.now(UTC),
                     )
@@ -123,18 +201,31 @@ class TaskExecutionService:
 
             raise
 
-        # Transaction 2: Save successful result
-        async with self.db.begin():
-            await self.db.execute(
-                update(Task)
-                .where(
-                    Task.id == task_id,
-                    Task.status == TaskStatus.RUNNING,
+        else:
+            # Transaction 2: Save successful result
+            async with self.db.begin():
+                await self.db.execute(
+                    update(Task)
+                    .where(
+                        Task.id == task_id,
+                        Task.status == TaskStatus.RUNNING,
+                        Task.execution_token == execution_token,
+                    )
+                    .values(
+                        status=TaskStatus.COMPLETED,
+                        worker_id=None,
+                        execution_token=None,
+                        lease_expires_at=None,
+                        result=output,
+                        error=None,
+                        completed_at=datetime.now(UTC),
+                    )
                 )
-                .values(
-                    status=TaskStatus.COMPLETED,
-                    result=output,
-                    error=None,
-                    completed_at=datetime.now(UTC),
-                )
+        finally:
+            process_task.cancel()
+            heartbeat_task.cancel()
+            await asyncio.gather(
+                process_task,
+                heartbeat_task,
+                return_exceptions=True,
             )

@@ -104,3 +104,23 @@ class Task(Base):
         DateTime(timezone=True),
         nullable=True,
     )
+
+    worker_id: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+
+    execution_token: Mapped[UUID | None] = mapped_column(
+        nullable=True,
+    )
+
+    lease_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+        index=True,
+    )
+
+    heartbeat_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )

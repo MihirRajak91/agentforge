@@ -10,3 +10,10 @@ class RetryableTaskError(TaskExecutionError):
 
 class PermanentTaskError(TaskExecutionError):
     pass
+
+class TaskNotFoundError(Exception):
+    pass
+
+
+class TaskCancellationError(Exception):
+    pass

@@ -1,18 +1,23 @@
-from asyncio import to_thread
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import (
+    TaskCancellationError,
+    TaskNotFoundError,
+)
+from app.models.outbox import OutboxEvent
 from app.models.task import Task, TaskStatus
+from app.repositories.outbox import OutboxRepository
 from app.repositories.task import TaskRepository
-from app.workers.tasks import execute_task_worker
 
 
 class TaskService:
     def __init__(self, db: AsyncSession):
         self.db = db
         self.repository = TaskRepository(db)
+        self.outbox_repository = OutboxRepository(db)
 
     async def create_task(
         self,
@@ -29,11 +34,12 @@ class TaskService:
 
         async with self.db.begin():
             await self.repository.create(task)
-
-        await to_thread(
-            execute_task_worker.delay,
-            str(task.id),
-        )
+            await self.outbox_repository.create(
+                OutboxEvent(
+                    event_type="TASK_EXECUTION_REQUESTED",
+                    payload={"task_id": str(task.id)},
+                )
+            )
 
         return task
 
@@ -49,3 +55,24 @@ class TaskService:
         return await self.repository.list_tasks(
             limit=limit, offset=offset, status=status
         )
+
+    async def cancel_task(self, task_id: UUID) -> Task:
+
+        async with self.db.begin():
+
+            task = await self.repository.cancel(task_id)
+
+            if task is not None:
+                return task
+
+            task = await self.repository.get_by_id(task_id)
+
+            if task is None:
+                raise TaskNotFoundError("Task not found")
+
+            if task.status == TaskStatus.CANCELLED:
+                return task
+
+            raise TaskCancellationError(
+                f"Cannot cancel task with status {task.status}"
+            )

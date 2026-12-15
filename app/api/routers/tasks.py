@@ -4,6 +4,10 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app.api.dependencies import DBSession
+from app.core.exceptions import (
+    TaskCancellationError,
+    TaskNotFoundError,
+)
 from app.models.task import TaskStatus
 from app.schemas.task import TaskCreate, TaskResponse
 from app.services.task import TaskService
@@ -69,3 +73,29 @@ async def list_tasks(
         offset=offset,
         status=status,
     )
+
+@router.post(
+    "/{task_id}/cancel",
+    response_model=TaskResponse,
+    status_code=200,
+)
+async def cancel_task(
+    task_id: UUID,
+    db: DBSession,
+):
+    service = TaskService(db)
+
+    try:
+        return await service.cancel_task(task_id)
+
+    except TaskNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        ) from exc
+
+    except TaskCancellationError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        ) from exc

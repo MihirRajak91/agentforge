@@ -7,7 +7,6 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core.config import get_settings
 from app.main import create_app
-from unittest.mock import Mock
 
 
 @pytest.fixture
@@ -42,6 +41,13 @@ async def clear_tasks(database_url: str):
 
     try:
         async with engine.begin() as conn:
+            await conn.execute(
+                text(
+                    "DELETE FROM outbox_events "
+                    "WHERE event_type = 'TASK_EXECUTION_REQUESTED' "
+                    "AND payload->>'task_id' IN (SELECT id::text FROM tasks)"
+                )
+            )
             await conn.execute(text("DELETE FROM tasks"))
     finally:
         await engine.dispose()
@@ -57,14 +63,3 @@ def clean_tasks(test_settings):
         yield
     finally:
         asyncio.run(clear_tasks(database_url))
-
-@pytest.fixture
-def mock_task_publish(monkeypatch):
-    mock = Mock()
-
-    monkeypatch.setattr(
-        "app.services.task.execute_task_worker.delay",
-        mock,
-    )
-
-    return mock

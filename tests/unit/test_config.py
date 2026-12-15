@@ -20,6 +20,20 @@ def test_default_settings(monkeypatch: pytest.MonkeyPatch):
     assert settings.debug is False
     assert settings.max_retries == 3
     assert settings.llm_timeout == 30.0
+    assert settings.worker_heartbeat_seconds < settings.worker_lease_seconds
+
+
+@pytest.mark.parametrize("heartbeat", [30, 31])
+def test_invalid_worker_timing(heartbeat: int):
+    with pytest.raises(
+        ValidationError, match="Heartbeat interval must be shorter than lease duration"
+    ):
+        Settings(
+            database_url=TEST_DATABASE_URL,
+            worker_heartbeat_seconds=heartbeat,
+            worker_lease_seconds=30,
+            _env_file=None,
+        )
 
 
 def test_environment_settings(monkeypatch: pytest.MonkeyPatch):
