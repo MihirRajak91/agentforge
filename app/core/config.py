@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,6 +11,9 @@ class Settings(BaseSettings):
 
     max_retries: int = Field(default=3, ge=0, le=10)
     llm_timeout: float = Field(default=30.0, gt=0)
+    openrouter_api_key: SecretStr | None = None
+    openrouter_model: str = "openrouter/free"
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
 
     database_url: str
     db_pool_size: int = Field(default=5, ge=1)

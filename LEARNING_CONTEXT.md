@@ -1,0 +1,173 @@
+# AgentForge learning context
+
+**Updated 20 December 2026 · Nepal time · Project baseline `f96c73f` on `main`**
+
+## Resume here
+
+**20 December 2026 update.** Day 1 is in progress. OpenRouter free access confirmed via standalone request. Learner identified provider coupling and the purpose of ABCs. Codex implemented the Protocol, schema, free-only adapter and worker routing for `llm.summarize` with `input.text`. All 86 tests passed including fake-provider execution. Existing `summarization` remains simulated. Revisit why awaiting HTTP frees the event loop while a connection can stay occupied. Next, submit and poll one live summary through the API with worker and Beat running. Explain what happens on timeout and why a retry can duplicate inference.
+
+### Original session plan (superseded by update above)
+
+**Next lesson: Day 1 of the revised 21-study-day plan — run one real LLM task through AgentForge.** The distributed backend works with a simulated processor. The learner explicitly asked to move from extended theory to applied AI interview preparation. Keep the first session focused on one working request.
+
+**Last unanswered question:** “Which LLM providers do you currently have API access to?” Options discussed were OpenAI, Gemini, Anthropic, Groq, OpenRouter, Ollama, or none yet. No provider, model, budget, or GPU was confirmed. Ask for the provider name only. If local inference is relevant, follow up about GPU model and VRAM. Keep credentials out of chat, Git, and this file.
+
+**Last completed discussion:** MHA, MQA, GQA and KV cache trade-offs. The learner then asked whether the lessons were drifting. We reviewed progress and switched plans. The 8B-model GPU capacity exercise, PagedAttention and vLLM are parked. Earlier handoffs at pytest isolation and heartbeat Step 42 have been superseded.
+
+### First session checklist
+
+- [ ] Agree on one available provider and a small, affordable summarization example. If access is unavailable, use a fake client for the contract test and leave live inference unchecked.
+- [ ] Trace [task creation](app/services/task.py) → [publisher](app/services/publisher.py) → [worker](app/workers/tasks.py) → [execution](app/services/execution.py). Have the learner identify the point where a network call can run without an open database transaction.
+- [ ] Replace the simulated path for one task type with an async provider call. The claim currently returns input and retry fields only. Pass through task type and any needed validated configuration explicitly. Handle client cleanup, timeout, and retryable versus permanent failures. Preserve cancellation, token checks and outbox scheduling.
+- [ ] Test success and failure with a fake provider. Update tests or the verification script that expect the current echo output. Keep normal test runs free of paid requests.
+- [ ] With access confirmed, submit one task through `POST /tasks`, poll `GET /tasks/{id}`, and inspect a real result. Record model, latency and token usage where available. Stop there and let the learner explain the flow.
+
+**Day 1 completion evidence:** a working request, a reproducible test, and an independent explanation of what happens on provider timeout. None is recorded yet for real inference.
+
+## Goals and mentoring preferences
+
+The goal is interview readiness for Applied AI, LLM, agentic AI and AI-focused backend roles in Nepal and international remote markets. The learner wants to design, implement, debug and defend a system under interview questioning. AgentForge is the portfolio project.
+
+Earlier notes report professional experience with multilingual and multi-tenant RAG, document ingestion, RBAC, LangChain, MCP, scheduling integrations, AI tutoring and software-generation agents. Genesis and LLMatica are useful interview examples. The learner reported latency and embedding-cost improvements of about 30% and 40% on different projects. Verify baselines, measurements and personal ownership before using those numbers in an interview. Prior exposure matters even when AgentForge has no implementation yet.
+
+- Teach in the shared IDE. Use real files and small traces. Earlier preference was Windows CMD. The current agent shell is PowerShell. Label shell-specific commands.
+- Ask one open-ended question at a time. Correct specific errors immediately. If using multiple choice, vary the answer position. The learner noticed a strong bias toward B.
+- “Check” means inspect the current code and explain findings. “Do it” means implement and verify the agreed change. “Let's go” means continue from the current checkpoint. Separate guided work from independent work.
+- Favor bounded lessons and interview scenarios. Skip low-value from-scratch exercises unless requested. The BPE exercise was deliberately set aside. Avoid long chains of new theory questions after the lesson objective is met.
+- Latest proposed split was 50% implementation, 25% interviews, 15% theory and 10% revision. Earlier schedules assumed different daily hours. No fixed daily commitment is confirmed.
+
+## Mastery assessment
+
+These are judgments from available answers and code reviews. **Mastered** means the learner independently explained or repeatedly applied a specific idea at the level tested. **Practiced** means some independent success with gaps or prompting. **Studied** means covered in a lesson or earlier notes with insufficient independent evidence. **Implemented** describes the repository and can include substantial assistant work. No broad subject has been certified by a formal exam.
+
+### Mastered within the tested scope
+
+| Skill | Evidence from the learner |
+| --- | --- |
+| Stable operation identity | Explained why a task ID survives retries while execution tokens change. Recognized that a database guard alone cannot prevent duplicate external charges. |
+| Transaction boundaries and recovery | Explained why task and event inserts must roll back together, why updates belong inside the locking transaction, and why a released savepoint still depends on the outer commit. |
+| Work eligibility versus dispatch | Identified that a crashed task needs another broker message and that an early retry can leave a due task with no future delivery. |
+| Raw vector storage arithmetic | Correctly computed 61.44 GB, 614.4 GB and 153.6 GB across three examples, then 48-byte PQ codes and 2.4 GB total. |
+| Training versus inference | Distinguished shared weights from input-dependent Q/K/V. Explained why a correction in chat does not update model parameters and why masked training positions run in parallel while generation depends on earlier outputs. |
+| Padding and streaming | Chose length bucketing, calculated 1,320 pad tokens correctly, and explained why streaming improves perceived latency without inherently shortening generation. |
+
+### Practiced, still worth testing independently
+
+- **Async supervision.** Recognized independent coroutines and chose `FIRST_COMPLETED`. During implementation, moved the wait inside `try`, removed duplicate processing and added cleanup. Needed help choosing the correct result, handling simultaneous completion and avoiding exception masking.
+- **PostgreSQL concurrency.** Implemented expired-task selection with `SKIP LOCKED`. Added the missing ID tie-breaker. Recognizes partial indexes and immutable predicates. Recheck lock behavior and row eligibility under contention.
+- **Retrieval.** Correctly ranked small vectors under three metrics, recognized semantic intent, picked a valid search setting from a benchmark and proposed batching a cross-encoder. Needs practice explaining metric equivalence, tuning order and recall limits.
+- **Attention and inference.** Correctly tracked several matrix shapes and KV head reductions. Needs practice deriving scaling, explaining masks, distinguishing weights from activations across layers and estimating GPU capacity with units.
+- **System design.** Recognizes overloaded queues and proposes horizontal scaling. Needs independent practice quantifying throughput, headroom, backpressure and trade-offs under sustained overload.
+
+### Studied or covered with guidance
+
+| Area | Coverage and remaining evidence |
+| --- | --- |
+| Python | Earlier sessions covered object identity, aliasing, mutation, copying, closures, late binding, decorators, generators, context managers, OOP and SOLID. No recent independent assessment of the full set. |
+| Concurrency and HTTP | GIL, threads versus processes, event loops, tasks, task groups, locks, semaphores, bounded queues, timeouts, HTTPX pooling and client reuse. Revisit with the real provider client. |
+| API design | FastAPI routing, validation, dependency scope and overrides, yield cleanup, lifespan, middleware, HTTP errors, exception specificity, background tasks and layered architecture. Implementation exists for a subset. |
+| Data systems | SQLAlchemy engine/session lifecycle, ACID, isolation, optimistic and pessimistic locking, indexes and query plans. Redis data structures, TTL, cache-aside, stampedes, Pub/Sub, Streams, consumer groups and shared token buckets with Lua. Redis rate limiting is still a design topic here. |
+| Testing | pytest discovery, fixtures and scopes, teardown, TestClient, parametrization, mocks, async tests, rollback and race tests. The project exercises many of these. Independent fixture design, coverage analysis and profiling remain unassessed. |
+| Tokenization | OOV, word/character/subword trade-offs, BPE learning and inference, tokenizer/model compatibility, multilingual token costs and context limits. The local ignored file `learning/tokenization/bpe.py` contains stubs and a pair demonstration. |
+| Retrieval systems | Token versus contextual embeddings, similarity metrics, exact versus ANN recall, HNSW, IVF, K-means, scalar/binary/product quantization, oversampling, bi-encoders and cross-encoders. No AgentForge retrieval pipeline or measured benchmark yet. |
+| Transformers | Embedding lookup, initialization, gradients, cross-entropy, Q/K/V projections, scaled dot-product attention, softmax, causal masks, weighted values, teacher forcing, MHA/MQA/GQA. A full transformer implementation, positional encoding and a deeper feed-forward/residual walkthrough remain unverified. |
+| Serving | Static, dynamic and continuous batching, padding, prefill, decode, TTFT, TPOT, KV and prefix caching, GPU utilization, throughput and queueing. FlashAttention, PagedAttention and vLLM were introduced at a high level. |
+
+## Quiz record and correction notes
+
+First attempts are preserved where available. A correct choice records recognition. A correction is still open until the learner can apply it to a fresh example. Counts below refer to individual exercises. There was no standardized cumulative exam.
+
+### Backend and reliability
+
+| Exercise | Performance and correction |
+| --- | --- |
+| Heartbeat ends before processing | Correct that processing continues independently. Correctly chose `asyncio.wait(..., FIRST_COMPLETED)`. It returns sets, may report both children done, and neither cancels pending tasks nor propagates child errors automatically. |
+| Cancellation | Initially thought cancellation immediately frees resources and a caught cancellation still terminates the task. `cancel()` requests cancellation. Await cleanup. Swallowing `CancelledError` can allow normal completion. Correctly recognized its `BaseException` ancestry after prompting. |
+| Child failure | Chose `cancel()` to retrieve a failure. Use `result()` on the completed child inside the protected `try`. A result read in `else` bypasses those handlers. A return inside `try` still runs `finally`. |
+| Retries and races | Earlier notes record confusion over retry count, total calls and logical cancellation. A budget of zero still permits the initial attempt. Three retries allow four attempts. The project uses the old count in `min(2 ** (count + 1), 60)`, giving 2, 4, 8 seconds. Cancellation cannot undo a completed external request. |
+| Locks and ownership | Initially credited row locks alone and later expected competing publishers to wait. Conditional update predicates reject duplicate claims. `SKIP LOCKED` skips conflicting row locks. Clearing an execution token revokes stale ownership. Each successful claim gets a fresh token even on the same worker. |
+| Outbox | Correctly chose at-least-once reasoning, understood why a delayed event needs `available_at`, selected the partial index and explained why published rows cease to qualify. Chose the string `"NULL"` once. SQLAlchemy uses `.is_(None)`. |
+| Savepoints | Chose per-task isolation and correctly predicted that loss of the outer transaction rolls back released savepoints. Recognized quarantine as a response to repeated poison events. Quarantine remains unimplemented. |
+
+### AI and quantitative reasoning
+
+| Exercise | Performance and correction |
+| --- | --- |
+| OOV and BPE | Identified information loss through a shared unknown token. Suggested lemmatization, which loses distinctions such as tense. First pair counts were incorrect. Second round was **4/5**, with the right next merge. After merging `es`, `(w,e)` falls from 8 to 2. Stopped the unseen-word trace early. All four merges yield `low + est`. |
+| Token economics | Recognized context overflow and higher costs. For 5× sequence length the quadratic component is 25×, not 5,000×. Nepali fragmentation depends on vocabulary coverage and encoding. A replacement tokenizer must remain compatible with the model's learned ID mapping. |
+| Similarity | **3/3 ranking choices** on the two-document example. Direction and magnitude explanations were mixed. Cosine measures direction, dot product also depends on magnitude, and Euclidean distance depends on both. Unit vectors have norm 1, pairwise distances 0–2 and squared distance `2 − 2 cos θ`. All three give equivalent exact rankings on normalized vectors. |
+| HNSW | Correctly chose `ef_search=100` for 28 ms and 96% recall. Later proposed raising `M` first with only 5 GB spare and a 12-hour rebuild. With latency headroom, benchmark query-time breadth first. Compare ANN results against exact neighbors separately from human relevance labels. |
+| IVF | Answered 10,000 and 10%. With 10M vectors, 1,000 equal lists and 10 probes, scan about 100,000 vectors or 1%. Correctly predicted the recall/latency direction and the cost of missing a cluster. IVF-Flat stores full vectors. Weekly inserts alone do not require retraining. |
+| Quantization | For 50M vectors of 768 FP32 dimensions and 48 groups, got 153.6 GB, 16 dimensions/group, 48 bytes and 2.4 GB correct. Omitted 64× compression. PQ retains per-vector centroid IDs and shared codebooks. Compression can change rankings. Exact reranking needs originals and cannot recover an absent candidate. |
+| Reranking | Good intuition on joint attention and compute cost. Both encoders can use attention. A cross-encoder lets query and document tokens interact directly. Sequential 100 × 5 ms is 500 ms, not 5,000. Proposed batching and concurrency appropriately. |
+| Serving | Correct bucketing and padding calculation. Initially attributed OOM mainly to padding. Activations and attention buffers grow even with equal lengths. Correctly identified overload at 5,000 requests/s. Rehearse 32 requests per 40 ms = 800/s, seven ideal replicas or eight at an 80% target. |
+| QKV and training | **3/3** on fixed weights, varying activations and no automatic learning from user corrections. Previously thought seven token rows shrank the weight matrix. `(7,4096) @ (4096,4096)` gives seven output rows. |
+| Attention | Correct score shape. Arithmetic slip on `4096² = 16,777,216`. Scaling by `√d_k` controls score variance and softmax saturation. Correctly identified future leakage and masking, then chose zero logits. A forbidden logit needs `−∞` since `exp(0)=1`. **3/3** on output shape, parallel teacher forcing and sequential decoding. |
+| KV cache | Explained reuse of earlier K/V but assumed arbitrary users could share a cache. Only compatible identical prefixes can safely reuse entries. Longer context increases cache size and per-step reads. TTFT, TPOT and streaming intuition was sound. Prompt optimization needed guidance. |
+| MQA and GQA | Correctly predicted 32× KV reduction, gave `2/32 GiB` (64 MiB) and proposed grouping. Shared KV projections can constrain representation. Queries independently compute attention distributions. |
+
+**Recurring pattern:** strong qualitative failure reasoning, with more mistakes in unit conversions, changing denominators, and translating intuition into precise mechanisms. Use one short estimation or code trace inside a practical lesson. Ask for units and a sanity check. Avoid another long math detour.
+
+## Project evidence
+
+The [developer handover](docs/HANDOVER.md) contains setup, API examples, a code map, SQL diagnostics and operating instructions. It is a local companion document at this snapshot. The original web plan mentioned Python 3.12. [Current project metadata](pyproject.toml) requires Python 3.15 or newer.
+
+| Area | Current implementation |
+| --- | --- |
+| API and persistence | [Routes](app/api/routers/tasks.py) create, retrieve, list and cancel tasks. PostgreSQL is authoritative. Health probes check the API and dependencies. Redis carries Celery messages. |
+| Durable requests | Creation, execution retries and expired-lease recovery each persist task state and the execution request together. [Outbox repository](app/repositories/outbox.py) handles ordered claims with row locking, lease checks and token-protected finalization. |
+| Execution | [Execution](app/services/execution.py) claims a pending or due retry, starts processing and a [heartbeat](app/services/heartbeat.py), prioritizes lost ownership, and cleans up both children. Final writes check status and token. Processing still sleeps ten seconds and echoes input. |
+| Recovery and publishing | [Recovery](app/services/recovery.py) uses per-task savepoints. [Publisher](app/services/publisher.py) claims one event at a time, sends outside transactions and records success or backoff. [Beat](app/infrastructure/celery_app.py) schedules publishing every 5 seconds and recovery every 30 seconds. |
+| Evidence of participation | The learner edited heartbeat supervision and expired-task selection and iterated on feedback. The assistant completed supervision fixes and implemented significant portions of the tests, outbox, recovery, publishing, scheduling and retry migration. Explaining or rebuilding these independently remains a separate assessment. |
+
+### Recorded verification
+
+- Commit `f96c73f` was pushed and verified against `origin/main` in the earlier session. Migration `44e3c011a1f8` was applied to development and test databases. No migration is needed merely to resume studying.
+- Historical runs include 16 execution tests, four recovery tests, 25 publisher/recovery/unit tests, 34 API/publisher tests and later 22 execution/publisher tests. These overlap across revisions. Do not add the counts.
+- [Live pipeline verification](scripts/verify_pipeline.py) used real PostgreSQL, Redis, Celery worker and Beat with an isolated schema and Redis prefix. Three tasks completed and four events were published. The test injected one retryable failure and seeded an expired lease. The underlying workload was simulated. Some periodic jobs expired behind long jobs on the solo worker.
+- On 20 December, `pytest --collect-only -q` collected **76 tests**. This snapshot did not rerun the full suite. Integration fixtures delete rows in the designated disposable test database. Follow the handover before testing.
+
+### Known limits and deferred work
+
+- Broker redelivery and retries can repeat external effects. Use provider-supported idempotency and stable operation keys where possible. A publication token only guards database finalization. A lost message after confirmed publication can leave a pending task stranded.
+- Task finalization checks token and running status without an explicit lease-expiry condition. Heartbeat database exceptions can enter the generic failure path. Revisit clock consistency, expired rows with missing leases and stale-worker races during reliability review.
+- Retry limits currently come from the task model. The settings for maximum retries and LLM timeout are not fully wired. API responses do not expose every internal retry/lease field.
+- Pending engineering work includes queue separation, poison-event quarantine, retention, profiling, tracing, authentication and tenant isolation. No claim of production readiness. Avoid letting these items displace the first AI task.
+
+## Remaining roadmap
+
+The latest **21 study days** replace the earlier 30-day, six-week and four-week outlines for sequencing. Treat days as milestones, not calendar deadlines. Day 1 is next. Prior professional familiarity and completed theory count as preparation. None of the following applied milestones is recorded as finished in AgentForge.
+
+| Day | Focus | Evidence to produce |
+| --- | --- | --- |
+| 1 | Async LLM integration | One real task plus a fake-provider test |
+| 2 | Prompt design and sampling | Reusable prompt templates and a small comparison |
+| 3 | Structured outputs and tool calling | Validated Pydantic response and controlled tool call |
+| 4 | Streaming, timeouts, retry policy and usage | Streaming path with latency, tokens and cost accounting |
+| 5 | Ingestion and chunking | Reproducible document processing with source metadata |
+| 6 | Embeddings and pgvector | Indexed chunks with a tested similarity query |
+| 7 | Semantic retrieval | Grounded answer with citations |
+| 8 | BM25 and hybrid search | Compare dense, lexical and combined retrieval |
+| 9 | Query transformation and reranking | Evaluate candidate recall and final ranking separately |
+| 10 | RAG evaluation | Golden queries, retrieval metrics, faithfulness, latency and cost |
+| 11 | Tools and ReAct | Bounded custom agent loop with failure handling |
+| 12 | LangGraph | Stateful branching workflow |
+| 13 | Memory and persistence | Resume a conversation from a checkpoint |
+| 14 | MCP | Working client and server with scoped tools |
+| 15 | Multi-agent workflows | Demonstrate orchestration and justify the extra complexity |
+| 16 | Guardrails | Test untrusted documents and permission boundaries |
+| 17 | Observability | Trace an AI request and evaluate regressions |
+| 18 | Fine-tuning, LoRA and QLoRA | Small experiment if resources permit, with a baseline |
+| 19 | AI system design | Timed architecture interview with trade-offs |
+| 20 | Deployment and portfolio | Runnable demo, deployment notes and measured results |
+| 21 | Mock interviews | Reassess weak areas and update this record |
+
+**Parallel interview track.** The original target was 20–25 DSA problems spanning hashing, sliding windows, two pointers, binary search, prefix sums, monotonic stacks, heaps, intervals, trees, graphs and dynamic programming. No reliable completion count is available. Practice complexity explanations and designs for conversational AI, multi-tenant RAG, ingestion, agent orchestration and rate limiting. Revisit networking, consistency, circuit breakers, bulkheads, query plans, CPU/memory profiling and coverage as interview gaps. Continue applications alongside study. Historical targets of 25 Nepal and 40 remote applications were goals only.
+
+**Parked inference exercise.** The last unanswered technical exercise used an 8B-parameter FP16 model, 24 GiB GPU, 32 layers, 32 query heads, 8 KV heads, head dimension 128 and 8,192 tokens. Questions covered weight memory, KV bytes per sequence, concurrency, weight-only INT8 and dynamic allocation. Resume during serving revision if useful.
+
+## Sources and maintenance
+
+This record combines the accessible mentoring conversation through 20 December, the 15 December `AgentForge_Continuation.md` in Downloads (including its earlier master plan), the local handover, Git history, code, tests and prior verification output. No additional matching learning records surfaced in the connected Drive search. Separate chats without accessible content are outside this record. Earlier percentage estimates were informal curriculum estimates. Missing evidence means unassessed.
+
+After each session, update the top checkpoint first. Record the date, independent answer or implementation, assistance received, test or benchmark evidence, one remaining misconception and the next unanswered question. Keep personal assessment notes local unless deliberately shared.

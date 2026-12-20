@@ -1,6 +1,8 @@
 """Run with uv run python -m scripts.verify_pipeline against local Redis and agentforge_test."""
 
+import argparse
 import asyncio
+import json
 import multiprocessing
 import os
 import tempfile
@@ -44,22 +46,23 @@ def configure(schema):
     return celery_app
 
 
-def worker(schema):
+def worker(schema, live=False):
     app = configure(schema)
-    from app.core.exceptions import RetryableTaskError
-    from app.services.execution import TaskExecutionService
+    if not live:
+        from app.core.exceptions import RetryableTaskError
+        from app.services.execution import TaskExecutionService
 
-    process = TaskExecutionService.process
-    failed = False
+        process = TaskExecutionService.process
+        failed = False
 
-    async def fail_once(self, task_input):
-        nonlocal failed
-        if task_input["case"] == "retry" and not failed:
-            failed = True
-            raise RetryableTaskError("Injected transient failure")
-        return await process(self, task_input)
+        async def fail_once(self, task_input):
+            nonlocal failed
+            if task_input["case"] == "retry" and not failed:
+                failed = True
+                raise RetryableTaskError("Injected transient failure")
+            return await process(self, task_input)
 
-    TaskExecutionService.process = fail_once
+        TaskExecutionService.process = fail_once
     app.worker_main(
         [
             "worker",
@@ -117,7 +120,43 @@ async def verify(factory, children):
     raise TimeoutError(f"Pipeline did not complete: {previous}")
 
 
-async def main():
+async def verify_summary(client, children):
+    from app.llm.schemas import LLMResponse
+
+    document = (
+        "The library ran a six-week trial of Sunday opening hours. "
+        "Over 400 visitors used the new hours, mostly students. "
+        "The board voted to keep Sunday hours through the end of June."
+    )
+    start = time.monotonic()
+    response = client.post(
+        "/tasks", json={"type": "llm.summarize", "input": {"text": document}}
+    )
+    response.raise_for_status()
+    task_id = response.json()["id"]
+    print(task_id, document, flush=True)
+    previous = None
+    while time.monotonic() - start < 180:
+        if not all(child.is_alive() for child in children):
+            raise RuntimeError("Celery process exited early")
+        response = client.get(f"/tasks/{task_id}")
+        response.raise_for_status()
+        task = response.json()
+        status = task["status"]
+        if status != previous:
+            print(f"{time.monotonic() - start:.2f}s {status}", flush=True)
+            previous = status
+        if status == "completed":
+            result = LLMResponse.model_validate(task["result"])
+            print(json.dumps(result.model_dump()), flush=True)
+            return
+        if status in ("failed", "cancelled"):
+            raise RuntimeError(task["error"] or status)
+        await asyncio.sleep(1)
+    raise TimeoutError("Summary did not complete within 180 seconds")
+
+
+async def main(live=False):
     schema = "af_verify_" + uuid4().hex
     configure(schema)
     from app.infrastructure.database import create_db_engine, create_session_factory
@@ -138,32 +177,40 @@ async def main():
     with tempfile.TemporaryDirectory() as directory:
         try:
             with TestClient(create_app()) as client:
-                for case in ("normal", "retry"):
-                    response = client.post(
-                        "/tasks",
-                        json={
-                            "type": "summarization",
-                            "input": {"case": case},
-                        },
-                    )
-                    assert response.status_code == 202, response.text
-                async with factory.begin() as db:
-                    db.add(
-                        Task(
-                            type="summarization",
-                            input={"case": "expired"},
-                            status=TaskStatus.RUNNING,
-                            worker_id="crashed",
-                            execution_token=uuid4(),
-                            lease_expires_at=datetime.now(UTC) - timedelta(minutes=1),
+                if not live:
+                    for case in ("normal", "retry"):
+                        response = client.post(
+                            "/tasks",
+                            json={
+                                "type": "summarization",
+                                "input": {"case": case},
+                            },
                         )
-                    )
+                        assert response.status_code == 202, response.text
+                    async with factory.begin() as db:
+                        db.add(
+                            Task(
+                                type="summarization",
+                                input={"case": "expired"},
+                                status=TaskStatus.RUNNING,
+                                worker_id="crashed",
+                                execution_token=uuid4(),
+                                lease_expires_at=datetime.now(UTC)
+                                - timedelta(minutes=1),
+                            )
+                        )
                 schedule = str(Path(directory) / "beat")
-                for target, args in [(worker, (schema,)), (beat, (schema, schedule))]:
+                for target, args in [
+                    (worker, (schema, live)),
+                    (beat, (schema, schedule)),
+                ]:
                     child = ctx.Process(target=target, args=args)
                     child.start()
                     children.append(child)
-                await verify(factory, children)
+                if live:
+                    await verify_summary(client, children)
+                else:
+                    await verify(factory, children)
         finally:
             for child in reversed(children):
                 child.terminate()
@@ -174,10 +221,14 @@ async def main():
             for key in broker.scan_iter(match=schema + ":*"):
                 broker.delete(key)
             broker.close()
-    print(
-        "Verified three completed tasks and four published events. Test resources removed."
-    )
+    print("Pipeline verified. Test resources removed.")
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--live-summary",
+        action="store_true",
+        help="Send a sample document to OpenRouter via the worker",
+    )
+    asyncio.run(main(parser.parse_args().live_summary))

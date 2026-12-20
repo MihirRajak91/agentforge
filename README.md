@@ -2,6 +2,10 @@
 
 An extensible AI task execution and agent orchestration platform built with Python.
 
+**New to the project?** Start with the [developer handover](docs/HANDOVER.md) for local setup, a first request, the code map, and troubleshooting.
+
+The current backend runs tasks through PostgreSQL, Redis, and Celery. The processor simulates work for ten seconds and echoes its input. The AI features below are planned.
+
 ## Overview
 
 AgentForge aims to provide reliable infrastructure for executing AI workloads, ranging from individual LLM operations to complex, multi-step agentic workflows.

@@ -10,8 +10,9 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.core.config import get_settings
-from app.core.exceptions import RetryableTaskError
+from app.core.exceptions import PermanentTaskError, RetryableTaskError
 from app.core.retry import calculate_retry_delay
+from app.llm.base import LLMClient
 from app.models.outbox import OutboxEvent
 from app.models.task import Task, TaskStatus
 from app.repositories.outbox import OutboxRepository
@@ -26,7 +27,9 @@ class TaskExecutionService:
         self,
         db: AsyncSession,
         session_factory: async_sessionmaker,
+        llm_client: LLMClient | None = None,
     ):
+        self.llm_client = llm_client
         self.db = db
         self.session_factory = session_factory
         self.outbox_repository = OutboxRepository(db)
@@ -34,6 +37,17 @@ class TaskExecutionService:
         self.heartbeat = HeartbeatService(
             session_factory
         )
+
+    async def summarize(self, task_input: dict) -> dict:
+        text = task_input.get("text")
+        if not isinstance(text, str) or not text.strip():
+            raise PermanentTaskError("Expected non-empty input.text")
+        if self.llm_client is None:
+            raise PermanentTaskError("Missing LLM client")
+        response = await self.llm_client.generate(
+            f"Summarize the following text in one sentence.\n\n{text}"
+        )
+        return response.model_dump()
 
     async def process(self, task_input: dict) -> dict:
         # Simulate AI execution
@@ -79,6 +93,7 @@ class TaskExecutionService:
                     ),
                 )
                 .returning(
+                    Task.type,
                     Task.input,
                     Task.retry_count,
                     Task.max_retries,
@@ -91,11 +106,10 @@ class TaskExecutionService:
             if row is None:
                 return
 
-            task_input, retry_count, max_retries = row
+            task_type, task_input, retry_count, max_retries = row
 
-        process_task = asyncio.create_task(
-            self.process(task_input)
-        )
+        processor = self.summarize if task_type == "llm.summarize" else self.process
+        process_task = asyncio.create_task(processor(task_input))
 
         heartbeat_task = asyncio.create_task(
             self.heartbeat.run(task_id, execution_token)

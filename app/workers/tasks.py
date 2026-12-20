@@ -1,12 +1,15 @@
 import asyncio
 from uuid import UUID
 
+import httpx
+
 from app.core.config import get_settings
 from app.infrastructure.celery_app import celery_app
 from app.infrastructure.database import (
     create_db_engine,
     create_session_factory,
 )
+from app.llm.openrouter import OpenRouterClient
 from app.repositories.task import TaskRepository
 from app.services.execution import TaskExecutionService
 from app.services.publisher import OutboxPublisher
@@ -47,10 +50,11 @@ async def execute_task(
     session_factory = create_session_factory(engine)
 
     try:
-        async with session_factory() as db:
+        async with session_factory() as db, httpx.AsyncClient() as http:
             service = TaskExecutionService(
                 db,
                 session_factory,
+                llm_client=OpenRouterClient(http, settings),
             )
 
             await service.execute(
