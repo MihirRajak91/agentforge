@@ -159,6 +159,21 @@ async with HybridRetriever.open(store, embeddings, source) as retriever:
 
 The caller owns the database engine. The retriever releases each PostgreSQL connection after its query and closes SQLite on leaving the block. This design loads all text for one source into memory, so use it for small sources. Reopen after re-indexing. The retriever checks returned dense hits against the keyword snapshot, but it cannot detect every change outside those hits.
 
+## Retrieval benchmark
+
+Replay the [saved rankings](examples/retrieval-benchmark.json) offline, or run the [benchmark](../scripts/benchmark_retrieval.py) against the [local library index](#local-vector-search). Neither command calls an LLM.
+
+```powershell
+uv run python -m scripts.benchmark_retrieval --replay docs/examples/retrieval-benchmark.json
+uv run python -m scripts.benchmark_retrieval --save retrieval-run.json
+```
+
+The benchmark checks that the indexed chunks match the library file. Each of 16 queries has one reference passage identified by a line number and a phrase on that line. Only the query is sent to the retrievers. Each section has four queries. All are answerable, so this benchmark does not measure abstention.
+
+The table shows the reference passage's position in each ranking. A dash means it was absent. Hit@1 and Hit@3 count queries where that position is at most one or three. Mean reciprocal rank (MRR) averages `1 / rank` over all queries, with zero for missing passages. The benchmark requests all four positions so rank four still contributes 0.25 to MRR. The answer graph only sees the first three.
+
+The script warms up each method, rotates their order and measures each query three times per method. It checks that the target rank stays stable. Latency includes query embedding and database work where applicable. Hybrid retrieval computes its own embedding, keyword ranking and RRF scores. The index, embedding weights and database pool are reused. Timing excludes initial setup, including the BM25 build that a fresh hybrid answer incurs. See the [results and limitations](REVISION.md#day-10-step-6).
+
 ## Grounded answers
 
 Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. The graph requests an evidence review only when a search returns new passage text. It makes at most one more request to draft an answer. Each graph run uses at most two searches and three model requests.

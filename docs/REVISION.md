@@ -313,3 +313,19 @@ With two candidates, four ranking entries refer to three distinct chunks. Settin
 In a [live hybrid run](ARCHITECTURE.md#grounded-answers), the reading-club question still needed a second search. The query “library laptop borrowing duration loan period” found [the seven-day policy](examples/library.md#L13). Two reviews and one draft used 2,265 tokens. This is one example, so compare the two methods on a shared set of questions before choosing a default.
 
 The [offline tests](../tests/unit/test_hybrid_qa.py) cover a passage promoted from fourth place, a retry with reordered text, missing sources and cleanup after a provider error.
+
+## Day 10 step 6
+
+The [retrieval benchmark](ARCHITECTURE.md#retrieval-benchmark) checks whether the correct passage reaches the answer graph. Each of 16 queries searches the same four library chunks. No LLM judges the answers.
+
+| Method | Hit@1 | Hit@3 | MRR | Mean warm search time |
+| --- | ---: | ---: | ---: | ---: |
+| BM25 | 10/16 | 13/16 | 0.6979 | 0.357 ms |
+| Dense | 11/16 | 14/16 | 0.8021 | 18.383 ms |
+| Hybrid | 14/16 | 15/16 | 0.9115 | 20.701 ms |
+
+For “book drop”, BM25 and hybrid placed the equipment policy first. Dense placed it second. The reciprocal ranks were 1, 1 and 0.5 respectively. For “borrowed computer”, BM25 found no match and contributed zero. Dense and hybrid both scored 1.
+
+The graph sends three passages for review, so the cutoff matters. For the Sunday study-room question about returning a laptop, equipment and reading club tied at 0.03149802 under RRF. Equipment came third by chunk index. This tie accounts for hybrid's one extra Hit@3 over dense retrieval. For the reading-club question about loan duration, both methods put the policy fourth.
+
+These are warm timings on one small document. A top-three hit here covers three quarters of the corpus. Use this sample to diagnose individual rankings and keep the default unchanged until testing on a larger, separate set.

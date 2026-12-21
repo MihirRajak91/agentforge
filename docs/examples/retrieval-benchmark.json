@@ -1,0 +1,266 @@
+{
+  "source": "docs/examples/library.md",
+  "model": "minishlab/potion-base-8M@bf8b056651a2c21b8d2565580b8569da283cab23",
+  "chunks": 4,
+  "candidates": 10,
+  "rrf_k": 60,
+  "repeats": 3,
+  "rows": [
+    {
+      "query": "15",
+      "line": 5,
+      "bm25": {
+        "rank": 1,
+        "ms": 0.111667
+      },
+      "dense": {
+        "rank": 3,
+        "ms": 14.3244
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 15.223033
+      }
+    },
+    {
+      "query": "reserve a study space",
+      "line": 5,
+      "bm25": {
+        "rank": 1,
+        "ms": 0.331467
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 19.151533
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 20.442333
+      }
+    },
+    {
+      "query": "How many minutes before an unclaimed reservation expires?",
+      "line": 5,
+      "bm25": {
+        "rank": 1,
+        "ms": 0.206067
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 20.946567
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 19.2482
+      }
+    },
+    {
+      "query": "After returning my laptop, what do I need to collect my room key?",
+      "line": 5,
+      "bm25": {
+        "rank": 1,
+        "ms": 0.519467
+      },
+      "dense": {
+        "rank": 2,
+        "ms": 15.544533
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 16.4761
+      }
+    },
+    {
+      "query": "400 visitors",
+      "line": 9,
+      "bm25": {
+        "rank": 1,
+        "ms": 0.352767
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 14.668233
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 16.9122
+      }
+    },
+    {
+      "query": "weekend attendance",
+      "line": 9,
+      "bm25": {
+        "rank": null,
+        "ms": 0.162433
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 16.660033
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 20.767867
+      }
+    },
+    {
+      "query": "How long was the Sunday opening trial?",
+      "line": 9,
+      "bm25": {
+        "rank": 1,
+        "ms": 0.4006
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 26.353633
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 19.682633
+      }
+    },
+    {
+      "query": "I go to reading club on Thursdays. Who used the extra Sunday hours most?",
+      "line": 9,
+      "bm25": {
+        "rank": 2,
+        "ms": 0.573633
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 28.936933
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 24.1216
+      }
+    },
+    {
+      "query": "book drop",
+      "line": 13,
+      "bm25": {
+        "rank": 1,
+        "ms": 0.6732
+      },
+      "dense": {
+        "rank": 2,
+        "ms": 21.942367
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 22.137367
+      }
+    },
+    {
+      "query": "borrowed computer",
+      "line": 13,
+      "bm25": {
+        "rank": null,
+        "ms": 0.256367
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 17.3708
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 49.156
+      }
+    },
+    {
+      "query": "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?",
+      "line": 13,
+      "bm25": {
+        "rank": 3,
+        "ms": 0.3272
+      },
+      "dense": {
+        "rank": 4,
+        "ms": 14.123267
+      },
+      "hybrid": {
+        "rank": 4,
+        "ms": 17.795667
+      }
+    },
+    {
+      "query": "I am coming in for the Sunday opening hours to book a study room. Where should I return a laptop?",
+      "line": 13,
+      "bm25": {
+        "rank": 3,
+        "ms": 0.488667
+      },
+      "dense": {
+        "rank": 4,
+        "ms": 12.573467
+      },
+      "hybrid": {
+        "rank": 3,
+        "ms": 17.588033
+      }
+    },
+    {
+      "query": "show of hands",
+      "line": 17,
+      "bm25": {
+        "rank": 1,
+        "ms": 0.378867
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 19.6124
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 20.8282
+      }
+    },
+    {
+      "query": "monthly novel discussion",
+      "line": 17,
+      "bm25": {
+        "rank": null,
+        "ms": 0.309533
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 17.832133
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 15.8427
+      }
+    },
+    {
+      "query": "How does the reading club choose its next book?",
+      "line": 17,
+      "bm25": {
+        "rank": 1,
+        "ms": 0.3403
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 19.118433
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 16.669833
+      }
+    },
+    {
+      "query": "I booked a study room on Sunday. When does the reading club meet?",
+      "line": 17,
+      "bm25": {
+        "rank": 1,
+        "ms": 0.281433
+      },
+      "dense": {
+        "rank": 1,
+        "ms": 14.976733
+      },
+      "hybrid": {
+        "rank": 1,
+        "ms": 18.317633
+      }
+    }
+  ]
+}
