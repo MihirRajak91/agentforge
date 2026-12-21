@@ -119,6 +119,19 @@ Remove-Item Env:AGENTFORGE_TEST_VECTORS
 
 Stop the optional service with `docker compose --profile rag stop vectors`. The indexed text and vectors remain on the local volume.
 
+## Comparing BM25 and dense rankings
+
+Start the [vector service and index the library](#local-vector-search) first. Run the [comparison CLI](../scripts/compare_retrieval.py) with no arguments for three examples or pass one or more queries. No OpenRouter key is required.
+
+```powershell
+uv run python -m scripts.compare_retrieval
+uv run python -m scripts.compare_retrieval "technology desk" "15" --source docs/examples/library.md
+```
+
+Each table lists chunks in source order. The two rank columns start at 1. A dash means the keyword query matched no term in that chunk. The command joins ranks by source path and chunk index so identical text at two locations stays distinct. It checks that local text and metadata match the indexed documents. If they differ, refresh the vector index for that source.
+
+The comparison asks pgvector for the cosine distance of every chunk in the selected source and sorts the results locally. Ties keep chunk order. This is a full ranking for inspecting small documents. The answer graph retains its normal three-result search. The CLI makes no changes to the database.
+
 ## Grounded answers
 
 Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. The graph requests an evidence review only when a search returns new passage text. It makes at most one more request to draft an answer. Each graph run uses at most two searches and three model requests.

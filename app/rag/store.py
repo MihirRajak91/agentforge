@@ -103,23 +103,32 @@ class VectorStore:
             await conn.execute(chunks.insert(), rows)
 
     async def search(
-        self, vector: list[float], *, limit: int = 3, source: str | None = None
+        self, vector: list[float], *, limit: int | None = 3, source: str | None = None
     ) -> list[SearchHit]:
+        """Use limit=None to score every chunk of one source for comparison."""
         validate_vector(vector)
-        if limit < 1:
+        if limit is None and source is None:
+            raise ValueError("A full ranking requires a source")
+        if limit is not None and limit < 1:
             raise ValueError("Limit must be positive")
         distance = chunks.c.embedding.cosine_distance(vector)
-        statement = (
-            select(chunks.c.content, chunks.c.metadata, distance.label("distance"))
-            .where(chunks.c.model == MODEL_ID)
-            .order_by(distance)
-            .limit(limit)
-        )
+        statement = select(
+            chunks.c.content, chunks.c.metadata, distance.label("distance")
+        ).where(chunks.c.model == MODEL_ID)
         if source is not None:
             statement = statement.where(chunks.c.source == source)
+        if limit is None:
+            # Fetch all rows in source order, without an approximate nearest-neighbor scan.
+            statement = statement.order_by(chunks.c.chunk_index)
+        else:
+            statement = statement.order_by(distance).limit(limit)
         async with self.engine.connect() as conn:
             rows = await conn.execute(statement)
-            return [
+            hits = [
                 SearchHit(Document(page_content=content, metadata=meta), 1.0 - dist)
                 for content, meta, dist in rows
             ]
+        if limit is None:
+            # Stable sort preserves source order when scores tie.
+            hits.sort(key=lambda hit: hit.similarity, reverse=True)
+        return hits

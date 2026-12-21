@@ -54,6 +54,10 @@ async def test_local_retrieval_and_reindexing():
             assert hits[0].document == expected
             scores = [hit.similarity for hit in hits]
             assert scores == sorted(scores, reverse=True)
+            ranked = await store.search(
+                query, source=doc.metadata["source"], limit=None
+            )
+            assert ranked == hits
             print(
                 f"{question} -> lines {expected.metadata['line_start']}-{expected.metadata['line_end']}, {scores[0]:.4f}"
             )
@@ -65,6 +69,17 @@ async def test_local_retrieval_and_reindexing():
         await store.replace_source(chunks[:1], vectors[:1])
         [hit] = await store.search(vectors[0])
         assert hit.similarity == pytest.approx(1.0, abs=1e-5)
+
+        # Compare every chunk of a single source, even when scores tie.
+        other = [chunk.model_copy(deep=True) for chunk in chunks]
+        for chunk in other:
+            chunk.metadata["source"] = "other.md"
+        await store.replace_source(other, [vectors[0]] * len(other))
+        assert len(await store.search(vectors[0], source="other.md")) == 3
+        ranked = await store.search(vectors[0], source="other.md", limit=None)
+        assert [hit.document for hit in ranked] == other
+        with pytest.raises(ValueError, match="requires a source"):
+            await store.search(vectors[0], limit=None)
     finally:
         async with engine.begin() as conn:
             await conn.execute(DropSchema(schema, cascade=True))

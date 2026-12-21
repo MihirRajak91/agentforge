@@ -259,3 +259,18 @@ Run `uv run python -m scripts.bm25_search "book drop"`. Three of the four chunks
 | `400 visitors` | [Sunday opening hours](examples/library.md#L9) | [Sunday opening hours](examples/library.md#L9) |
 
 The policy says “Laptop loans last seven days.” The keyword search does not expand “computer” into “laptop” or “borrowed” into “loans”. Dense retrieval found the connection here. These are examples from the same four chunks. Run the [local search commands](ARCHITECTURE.md#local-bm25-search) or [offline tests](../tests/unit/test_bm25.py) to revisit them.
+
+## Day 10 step 2
+
+Run `uv run python -m scripts.compare_retrieval "book drop"` after [indexing the library](ARCHITECTURE.md#local-vector-search). Each row follows one passage through both rankings. Rank 1 means the best match for that method.
+
+| Chunk | Passage | BM25 rank | Dense rank | Cosine |
+| --- | --- | ---: | ---: | ---: |
+| 0 | Study rooms | 2 | 3 | 0.2622 |
+| 1 | Sunday opening hours | — | 4 | 0.0747 |
+| 2 | Borrowing equipment | 1 | 2 | 0.2884 |
+| 3 | Reading club | 3 | 1 | 0.2936 |
+
+The [equipment policy](examples/library.md#L13) contains “outdoor book drop”. Only 0.0052 separates the top two displayed cosine scores, and the keyword ranking favors equipment. Try `borrowed computer` to see how the table handles a query with no keyword matches. A missing BM25 rank differs from a weak match.
+
+The [comparison](ARCHITECTURE.md#comparing-bm25-and-dense-rankings) keeps both scores separate because they have different scales. The next step uses the two rank positions to combine the lists.

@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 10 step 2 complete.** Codex built a [side-by-side ranking CLI](docs/ARCHITECTURE.md#comparing-bm25-and-dense-rankings) on `feat/hybrid-search`. It checks the local chunks against the selected pgvector source and shows all BM25 and cosine ranks. The [book drop example](docs/REVISION.md#day-10-step-2) ranked equipment first with BM25 and second with dense retrieval. The normal graph still retrieves three passages. All 229 tests passed with pgvector enabled. No independent learner assessment today. Next is step 3, implement reciprocal rank fusion using source and chunk index, with a zero contribution from a missing rank. Keep graph integration for a later step.
+
+### Day 10 step 1 record
+
 **21 December 2026. Day 10 step 1 complete.** Codex added [local BM25 search](docs/ARCHITECTURE.md#local-bm25-search) on `feat/hybrid-search`, branched from Day 9 commit `36b645e`. SQLite FTS5 ranks the same four recursive library chunks in memory. In the [sample comparison](docs/REVISION.md#day-10-step-1), BM25 ranked the equipment policy first for “book drop” and dense retrieval found it for “borrowed computer”. The answer graph is unchanged. All 222 tests passed with pgvector enabled. No independent learner assessment today. Continue one step at a time as on Day 9. Next is step 2, build a repeatable side-by-side comparison of BM25 and dense rankings by source and chunk index before combining them with reciprocal rank fusion.
 
 ### Day 9 record
