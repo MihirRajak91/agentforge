@@ -143,7 +143,7 @@ The decision happens after drafting. A similar passage may discuss laptops witho
 
 In [QAState](../app/rag/graph.py), `question` keeps the user's wording, `search_query` holds the current search and `query_history` records completed searches. The retrieval node returns a one-item list for each search. LangGraph uses `operator.add` to concatenate it with the existing history. Count searches with `len(query_history)`.
 
-The production graph still searches once. The [alternate-query test](../tests/unit/test_qa_graph.py) simulates a second search for “laptop borrowing duration” and checks that drafting still answers “Can I take a computer home for a week?”
+At Step 1 the production graph searched once. The [alternate-query test](../tests/unit/test_qa_graph.py) now runs the full loop added in Step 4 and checks that drafting still answers “Can I take a computer home for a week?”
 
 ## Day 9 step 2
 
@@ -168,3 +168,19 @@ The [evaluator](../app/rag/qa.py) can use wording from the document to suggest a
 | `query_history` | Only the original question |
 
 The policy never gives a fee, so the graph abstained. Only [`retrieve`](../app/rag/graph.py) appends to history. Run `uv run python -m scripts.ask --trace "How much is the late fee for a laptop?"` to see the suggestion. The model may phrase it differently or return no suggestion.
+
+## Day 9 step 4
+
+The [conditional edge](../app/rag/graph.py) from `evaluate_evidence` can now return to `retrieve`. Only the search wording changes. Both reviews and the draft use the original question.
+
+> I am visiting the library on Sunday for reading club. How long may I borrow a laptop?
+
+1. The first search returned reading club, study rooms and Sunday hours. None mentioned laptops.
+2. The reviewer suggested “library laptop borrowing time limit”. The second search found the [loan policy](examples/library.md#L13).
+3. The graph verified the quote “Laptop loans last seven days.” and returned a cited answer. Two reviews plus one draft used 3,182 tokens.
+
+An earlier run found the policy but still abstained. We clarified how the evaluator should handle incidental plans. The free router also changed models between runs, so the improvement cannot be attributed to the prompt alone.
+
+The late-fee example tried “laptop overdue fine” and abstained after two reviews. Even a new suggestion cannot override `MAX_SEARCHES = 2`. A missing or repeated suggestion stops the graph sooner. A worker retry after a provider error starts a separate graph run.
+
+Run the [trace commands](ARCHITECTURE.md#grounded-answers) for a live comparison or `uv run pytest tests/unit/test_qa_graph.py -q` for deterministic examples.

@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 9 step 4 complete.** Codex added a [bounded retrieval loop](docs/REVISION.md#day-9-step-4) on `feat/agentic-rag`. It permits two searches, skips repeated wording after case and whitespace normalization and sums usage across reviews and drafting. The live reading-club question initially abstained despite retrieving the loan rule. After clarifying the review prompt, a rerun recovered the line 13 answer on the second search. The late-fee run stopped after two searches. Live runs reported zero cost with a temporary 60-second timeout. All 202 tests passed with pgvector enabled. No independent learner assessment today. Next is step 5, detect when a different query returns the same passages and skip the redundant review. Keep the current two-search limit.
+
+### Day 9 step 3 record
+
 **21 December 2026. Day 9 step 3 complete.** Codex added [query reformulation](docs/REVISION.md#day-9-step-3) in the existing evidence review request on `feat/agentic-rag`. The CLI trace showed “Late fee for returning a laptop kit” before abstaining. The loan question returned seven days with a line 13 citation. Both live runs reported zero cost with a temporary 60-second timeout. All 199 tests passed with pgvector enabled. No independent learner assessment today. Next is step 4, route an insufficient review with a useful suggestion back to retrieval for one more search. Preserve the original question, stop when no suggestion exists and keep usage accurate across calls.
 
 ### Day 9 step 2 record

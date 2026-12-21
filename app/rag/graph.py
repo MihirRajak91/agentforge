@@ -18,6 +18,8 @@ from app.rag.qa import (
 )
 from app.rag.store import SearchHit
 
+MAX_SEARCHES = 2
+
 
 class Question(TypedDict):
     question: str
@@ -52,7 +54,7 @@ class QAContext:
 
 
 async def retrieve(state: QAState, runtime: Runtime[QAContext]) -> dict:
-    query = state.get("search_query", state["question"])
+    query = state.get("suggested_query") or state["question"]
     hits = await runtime.context.search(query, state["source"])
     if not hits:
         raise PermanentTaskError(
@@ -78,12 +80,21 @@ async def evaluate_evidence(state: QAState, runtime: Runtime[QAContext]) -> dict
     return {
         "supporting_hits": supporting,
         "suggested_query": None if review.sufficient else review.suggested_query,
-        "usage": usage,
+        "usage": combined_usage(state.get("usage"), usage),
     }
 
 
-def route_evidence(state: QAState) -> Literal["draft_answer", "abstain"]:
-    return "draft_answer" if state["supporting_hits"] else "abstain"
+def route_evidence(state: QAState) -> Literal["draft_answer", "retrieve", "abstain"]:
+    if state["supporting_hits"]:
+        return "draft_answer"
+    suggestion = state["suggested_query"]
+    history = state["query_history"]
+    if not suggestion or len(history) >= MAX_SEARCHES:
+        return "abstain"
+    words = suggestion.casefold().split()
+    if any(query.casefold().split() == words for query in history):
+        return "abstain"
+    return "retrieve"
 
 
 async def draft_answer(state: QAState, runtime: Runtime[QAContext]) -> dict:
@@ -93,18 +104,22 @@ async def draft_answer(state: QAState, runtime: Runtime[QAContext]) -> dict:
     return {"draft": draft, "usage": combined_usage(state["usage"], usage)}
 
 
-def combined_usage(review: dict, draft: dict) -> dict:
-    """Report both requests, including when the free router switches models."""
-    total = draft.copy()
+def combined_usage(previous: dict | None, current: dict) -> dict:
+    """Include every review and draft in this graph run."""
+    if previous is None:
+        return current
+    total = current.copy()
     for key in ("prompt_tokens", "completion_tokens", "total_tokens", "latency_ms"):
-        total[key] = review[key] + draft[key]
+        total[key] = previous[key] + current[key]
     total["cost"] = (
         None
-        if review["cost"] is None or draft["cost"] is None
-        else review["cost"] + draft["cost"]
+        if previous["cost"] is None or current["cost"] is None
+        else previous["cost"] + current["cost"]
     )
-    if review["model"] != draft["model"]:
-        total["model"] = f"{review['model']} + {draft['model']}"
+    models = previous["model"].split(" + ")
+    if current["model"] not in models:
+        models.append(current["model"])
+    total["model"] = " + ".join(models)
     return total
 
 

@@ -1,20 +1,11 @@
 import asyncio
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, call
 
 import pytest
 from langchain_core.documents import Document
-from langgraph.graph import END, START, StateGraph
 
 from app.core.exceptions import PermanentTaskError, RetryableTaskError
-from app.rag.graph import (
-    QAContext,
-    QAState,
-    combined_usage,
-    draft_answer,
-    evaluate_evidence,
-    qa_graph,
-    retrieve,
-)
+from app.rag.graph import QAContext, combined_usage, qa_graph
 from app.rag.qa import NO_ANSWER, AnswerDraft, EvidenceReview
 from app.rag.store import SearchHit
 
@@ -38,6 +29,10 @@ def reviewer(quote="Seven days.", passage=1):
         suggested_query=None,
     )
     return AsyncMock(return_value=(review, USAGE))
+
+
+def insufficient(suggestion):
+    return EvidenceReview(sufficient=False, evidence=[], suggested_query=suggestion)
 
 
 def hit(source, text):
@@ -65,36 +60,48 @@ async def test_first_search_uses_question_and_records_one_attempt():
     assert "query_history" not in states[-1]["result"]
 
 
-async def test_alternate_query_changes_search_but_preserves_original_question():
+async def test_second_search_recovers_answer_to_original_question():
     question = "Can I take a computer home for a week?"
     query = "laptop borrowing duration"
-    state = QAState(
-        question=question,
-        source="loans.md",
-        search_query=query,
-        query_history=[question],
+    first = [hit("loans.md", "Bring a library card.")]
+    second = [hit("loans.md", "Seven days.")]
+    search = AsyncMock(side_effect=[first, second])
+    evidence = [{"passage": 1, "quote": "Seven days."}]
+    review = EvidenceReview(sufficient=True, evidence=evidence, suggested_query=None)
+    evaluate = AsyncMock(
+        side_effect=[
+            (insufficient(query), USAGE | {"cost": 0.25}),
+            (review, USAGE | {"model": "other", "cost": 0.5}),
+        ]
     )
-    search = AsyncMock(return_value=[hit("loans.md", "Seven days.")])
-    evaluate = reviewer()
-    generate = AsyncMock(return_value=(AnswerDraft(answer="", evidence=[]), USAGE))
-    # Seed a previous search in a test graph without exposing internal state
-    # through the production graph's question-only input.
-    graph = StateGraph(QAState, context_schema=QAContext)
-    graph.add_node(retrieve)
-    graph.add_node(evaluate_evidence)
-    graph.add_node(draft_answer)
-    graph.add_edge(START, "retrieve")
-    graph.add_edge("retrieve", "evaluate_evidence")
-    graph.add_edge("evaluate_evidence", "draft_answer")
-    graph.add_edge("draft_answer", END)
-    output = await graph.compile().ainvoke(
-        state, context=QAContext(search, evaluate, generate)
+    generate = AsyncMock(
+        return_value=(AnswerDraft(answer="Yes.", evidence=evidence), USAGE)
     )
-    search.assert_awaited_once_with(query, "loans.md")
-    assert output["query_history"] == [question, query]
-    assert state["query_history"] == [question]
-    evaluate.assert_awaited_once_with(question, search.return_value, [question, query])
-    generate.assert_awaited_once_with(question, search.return_value)
+    output = await qa_graph.ainvoke(
+        {"question": question, "source": "loans.md"},
+        context=QAContext(search, evaluate, generate),
+    )
+    assert search.await_args_list == [
+        call(question, "loans.md"),
+        call(query, "loans.md"),
+    ]
+    assert evaluate.await_args_list == [
+        call(question, first, [question]),
+        call(question, second, [question, query]),
+    ]
+    generate.assert_awaited_once_with(question, second)
+    result = output["result"]
+    assert result["answered"]
+    assert result["citations"][0]["quote"] == "Seven days."
+    assert result["usage"] == {
+        "model": "fake + other",
+        "prompt_tokens": 9,
+        "completion_tokens": 3,
+        "total_tokens": 12,
+        "latency_ms": 30,
+        "cost": 0.75,
+        "finish_reason": "stop",
+    }
 
 
 async def test_concurrent_runs_have_independent_context_and_state():
@@ -142,17 +149,55 @@ async def test_high_similarity_cannot_override_missing_evidence(sufficient):
     }
 
 
-@pytest.mark.parametrize("sufficient", [False, True])
-async def test_suggestion_is_separate_from_completed_searches(sufficient):
-    question = "How long can I borrow a laptop?"
-    suggestion = "laptop loan period"
+async def test_sufficient_review_ignores_suggestion():
     search = AsyncMock(return_value=[hit("loans.md", "Seven days.")])
-    evidence = [{"passage": 1, "quote": "Seven days."}] if sufficient else []
     review = EvidenceReview(
-        sufficient=sufficient, evidence=evidence, suggested_query=suggestion
+        sufficient=True,
+        evidence=[{"passage": 1, "quote": "Seven days."}],
+        suggested_query="loan period",
     )
     evaluate = AsyncMock(return_value=(review, USAGE))
     generate = AsyncMock(return_value=(AnswerDraft(answer="", evidence=[]), USAGE))
+    await qa_graph.ainvoke(
+        {"question": "How long?", "source": "loans.md"},
+        context=QAContext(search, evaluate, generate),
+    )
+    search.assert_awaited_once()
+    generate.assert_awaited_once_with("How long?", search.return_value)
+
+
+@pytest.mark.parametrize("suggestion", [None, "Late fees?", "  LATE   fees? "])
+async def test_missing_or_repeated_suggestion_stops_after_first_review(suggestion):
+    search = AsyncMock(return_value=[hit("loans.md", "Seven days.")])
+    evaluate = AsyncMock(return_value=(insufficient(suggestion), USAGE))
+    generate = AsyncMock()
+    output = await qa_graph.ainvoke(
+        {"question": "Late fees?", "source": "loans.md"},
+        context=QAContext(search, evaluate, generate),
+    )
+    search.assert_awaited_once()
+    evaluate.assert_awaited_once()
+    generate.assert_not_awaited()
+    assert output["result"]["usage"] == USAGE
+    assert not output["result"]["answered"]
+
+
+async def test_second_miss_stops_even_with_a_fresh_suggestion():
+    question = "Late fees?"
+    suggestion = "overdue charges"
+    search = AsyncMock(
+        side_effect=[
+            [hit("loans.md", "Seven days.")],
+            [hit("loans.md", "Return at the desk.")],
+        ]
+    )
+    evaluate = AsyncMock(
+        side_effect=[
+            (insufficient(suggestion), USAGE | {"cost": None}),
+            (insufficient("penalty amount"), USAGE),
+        ]
+    )
+    generate = AsyncMock()
     states = [
         state
         async for state in qa_graph.astream(
@@ -162,15 +207,15 @@ async def test_suggestion_is_separate_from_completed_searches(sufficient):
         )
     ]
     final = states[-1]
-    search.assert_awaited_once_with(question, "loans.md")
-    assert final["question"] == final["search_query"] == question
-    assert final["query_history"] == [question]
-    assert final["suggested_query"] == (None if sufficient else suggestion)
+    assert search.await_count == evaluate.await_count == 2
+    generate.assert_not_awaited()
+    assert final["question"] == question
+    assert final["search_query"] == suggestion
+    assert final["query_history"] == [question, suggestion]
+    assert final["result"]["usage"]["total_tokens"] == 8
+    assert final["result"]["usage"]["cost"] is None
+    assert not final["result"]["answered"]
     assert "suggested_query" not in final["result"]
-    if sufficient:
-        generate.assert_awaited_once_with(question, search.return_value)
-    else:
-        generate.assert_not_awaited()
 
 
 async def test_invented_quote_fails_validation():

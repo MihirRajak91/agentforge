@@ -1,5 +1,5 @@
 import json
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, call
 
 import httpx
 import pytest
@@ -111,13 +111,13 @@ async def test_question_answering(monkeypatch, supported, trace):
 
     def handle(request):
         requests.append(json.loads(request.content))
-        if len(requests) == 1:
+        if len(requests) == 1 or not supported:
             return completion(
                 json.dumps(
                     {
                         "sufficient": supported,
                         "evidence": draft["evidence"],
-                        "suggested_query": suggestion,
+                        "suggested_query": suggestion if len(requests) == 1 else None,
                     }
                 )
             )
@@ -140,12 +140,17 @@ async def test_question_answering(monkeypatch, supported, trace):
         )
     if trace:
         assert steps == ["retrieve", "evaluate_evidence"] + (
-            ["draft_answer", "verify_citations"] if supported else ["abstain"]
+            ["draft_answer", "verify_citations"]
+            if supported
+            else ["retrieve", "evaluate_evidence", "abstain"]
         )
     assert suggestions == ([suggestion] if trace and not supported else [])
     assert set(result) == {"answered", "answer", "citations", "usage"}
-    retrieval.assert_awaited_once_with("unused", question, "loans.md")
-    assert len(requests) == (2 if supported else 1)
+    searches = [question] if supported else [question, suggestion]
+    assert retrieval.await_args_list == [
+        call("unused", q, "loans.md") for q in searches
+    ]
+    assert len(requests) == 2
     assert all(quote in payload["messages"][-1]["content"] for payload in requests)
     assert requests[0]["response_format"]["json_schema"]["name"] == "EvidenceReview"
     review_input = json.loads(requests[0]["messages"][-1]["content"])
@@ -158,6 +163,9 @@ async def test_question_answering(monkeypatch, supported, trace):
         )
         assert result["citations"][0]["line_start"] == 13
     else:
+        retry_input = json.loads(requests[1]["messages"][-1]["content"])
+        assert retry_input["question"] == question
+        assert retry_input["previous_searches"] == searches
         assert result["citations"] == []
 
 

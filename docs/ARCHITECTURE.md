@@ -107,10 +107,11 @@ Stop the optional service with `docker compose --profile rag stop vectors`. The 
 
 ## Grounded answers
 
-Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. After retrieval, the graph makes one model request to evaluate the evidence. It makes a second request to draft an answer only if the review identifies enough evidence.
+Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. The graph makes one model request per search to evaluate evidence and at most one more to draft an answer. Each graph run uses at most two searches and three model requests.
 
 ```powershell
 uv run python -m scripts.ask --trace "How long can I borrow a laptop?"
+uv run python -m scripts.ask --trace "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?"
 uv run python -m scripts.ask --trace "How much is the late fee for a laptop?"
 ```
 
@@ -135,7 +136,7 @@ Use `uv run python -m scripts.verify_pipeline --live-langchain answer` to test t
 
 The CLI and the worker use the same [compiled graph](../app/rag/graph.py). The optional `--trace` flag prints completed node names in order and any suggested search. The normal answer and verified quotes follow the trace.
 
-The evaluator receives the original question, numbered passages and completed searches. When evidence is missing, the same model call can propose one alternative search of up to 256 characters or return `null`. The graph keeps `suggested_query` separate from `query_history` and the saved answer. It still searches once and abstains if the evidence is insufficient.
+The evaluator receives the original question, numbered passages from the current search and completed searches. When evidence is missing, the same model call can propose one alternative search of up to 256 characters or return `null`. The graph retries retrieval once if the suggestion differs from earlier queries after ignoring case and whitespace differences. It keeps the same source and original question. Only completed searches enter `query_history`. A suggestion printed after the second review cannot trigger a third search.
 
 ```mermaid
 flowchart TD
@@ -143,7 +144,9 @@ flowchart TD
     B --> R[evaluate_evidence]
     R --> S{Sufficient evidence with verified quotes?}
     S -->|Yes| C[draft_answer]
-    S -->|No| F[abstain]
+    S -->|No| T{New query and search remaining?}
+    T -->|Yes| B
+    T -->|No| F[abstain]
     C --> D{Answer and evidence present?}
     D -->|Yes| E[verify_citations]
     D -->|No| F
@@ -151,4 +154,4 @@ flowchart TD
     F --> H[No answer found]
 ```
 
-The graph keeps intermediate passages, the draft and usage in per-run memory. The final result contains only the answer, its status, citations and usage. Usage includes evaluation and any drafting request. If either cost is unknown, the combined cost stays unknown. Runtime context supplies the search, evaluation and generation functions. Missing indexes fail before inference. Invalid quotes fail verification. Transient provider errors propagate to the existing task retry policy. A new attempt starts the graph from the beginning.
+The graph keeps intermediate passages, the draft and usage in per-run memory. The final result contains only the answer, its status, citations and usage. Usage sums tokens, model latency and cost across all reviews and the optional draft. If any cost is unknown, the combined cost stays unknown. Runtime context supplies the search, evaluation and generation functions. Missing indexes fail before inference. Invalid quotes fail verification. Transient provider errors propagate to the existing task retry policy. A new worker attempt starts the graph from the beginning.
