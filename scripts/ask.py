@@ -17,10 +17,17 @@ def show_step(name: str) -> None:
     print(f"Completed {name}", flush=True)
 
 
+def show_suggestion(query: str) -> None:
+    print(f"Suggested search {query!r}", flush=True)
+
+
 async def ask(question: str, source: Path, *, trace: bool = False):
     async with httpx.AsyncClient() as http:
         result = await LangChainLibrary(http, get_settings()).answer(
-            question, source=source.as_posix(), on_step=show_step if trace else None
+            question,
+            source=source.as_posix(),
+            on_step=show_step if trace else None,
+            on_suggestion=show_suggestion if trace else None,
         )
     print(result["answer"])
     for citation in result["citations"]:
@@ -37,7 +44,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question")
     parser.add_argument(
-        "--trace", action="store_true", help="Print each completed LangGraph node"
+        "--trace",
+        action="store_true",
+        help="Print completed nodes and suggested searches",
     )
     parser.add_argument(
         "--source",

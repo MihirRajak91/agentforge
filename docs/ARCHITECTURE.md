@@ -133,7 +133,9 @@ Use `uv run python -m scripts.verify_pipeline --live-langchain answer` to test t
 
 ## LangGraph routing
 
-The CLI and the worker use the same [compiled graph](../app/rag/graph.py). The optional `--trace` flag prints completed node names in order during a single run. The normal answer and verified quotes follow the trace.
+The CLI and the worker use the same [compiled graph](../app/rag/graph.py). The optional `--trace` flag prints completed node names in order and any suggested search. The normal answer and verified quotes follow the trace.
+
+The evaluator receives the original question, numbered passages and completed searches. When evidence is missing, the same model call can propose one alternative search of up to 256 characters or return `null`. The graph keeps `suggested_query` separate from `query_history` and the saved answer. It still searches once and abstains if the evidence is insufficient.
 
 ```mermaid
 flowchart TD

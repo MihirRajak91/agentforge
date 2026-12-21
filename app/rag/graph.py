@@ -32,6 +32,7 @@ class QAState(Question, total=False):
     # Only the search query can change. Drafting always uses the user's question.
     search_query: str
     query_history: Annotated[list[str], operator.add]
+    suggested_query: str | None
     hits: list[SearchHit]
     supporting_hits: list[SearchHit]
     draft: AnswerDraft
@@ -44,7 +45,9 @@ class QAContext:
     """Request-specific operations stay outside the graph's data."""
 
     search: Callable[[str, str], Awaitable[list[SearchHit]]]
-    evaluate: Callable[[str, list[SearchHit]], Awaitable[tuple[EvidenceReview, dict]]]
+    evaluate: Callable[
+        [str, list[SearchHit], list[str]], Awaitable[tuple[EvidenceReview, dict]]
+    ]
     generate: Callable[[str, list[SearchHit]], Awaitable[tuple[AnswerDraft, dict]]]
 
 
@@ -61,7 +64,9 @@ async def retrieve(state: QAState, runtime: Runtime[QAContext]) -> dict:
 
 async def evaluate_evidence(state: QAState, runtime: Runtime[QAContext]) -> dict:
     hits = state["hits"]
-    review, usage = await runtime.context.evaluate(state["question"], hits)
+    review, usage = await runtime.context.evaluate(
+        state["question"], hits, state["query_history"]
+    )
     selected = set()
     if review.sufficient:
         for item in review.evidence:
@@ -69,7 +74,12 @@ async def evaluate_evidence(state: QAState, runtime: Runtime[QAContext]) -> dict
             selected.add(item.passage)
     # Preserve retrieval order, even when several quotes cite the same passage.
     supporting = [hit for i, hit in enumerate(hits, 1) if i in selected]
-    return {"supporting_hits": supporting, "usage": usage}
+    # Only retrieve records completed searches. A suggestion is still a proposal.
+    return {
+        "supporting_hits": supporting,
+        "suggested_query": None if review.sufficient else review.suggested_query,
+        "usage": usage,
+    }
 
 
 def route_evidence(state: QAState) -> Literal["draft_answer", "abstain"]:

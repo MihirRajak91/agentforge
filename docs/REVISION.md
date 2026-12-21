@@ -155,3 +155,16 @@ Cosine similarity can find the same laptop policy for two questions. [`evaluate_
 | How much is the late fee for a laptop? | No fee amount appears. | One model call. The graph stopped before drafting. |
 
 An exact match proves the quote appears in the passage. The reviewer can still misjudge whether it answers the question. The graph checks citations again after drafting. Use the [trace commands](ARCHITECTURE.md#grounded-answers) to see both paths.
+
+## Day 9 step 3
+
+The [evaluator](../app/rag/qa.py) can use wording from the document to suggest another search during the evidence check. The sample library policy calls a laptop and its accessories a “kit”. In one live run the graph held these values after evaluation.
+
+| Field | Value |
+| --- | --- |
+| `question` | How much is the late fee for a laptop? |
+| `search_query` | How much is the late fee for a laptop? |
+| `suggested_query` | Late fee for returning a laptop kit |
+| `query_history` | Only the original question |
+
+The policy never gives a fee, so the graph abstained. Only [`retrieve`](../app/rag/graph.py) appends to history. Run `uv run python -m scripts.ask --trace "How much is the late fee for a laptop?"` to see the suggestion. The model may phrase it differently or return no suggestion.

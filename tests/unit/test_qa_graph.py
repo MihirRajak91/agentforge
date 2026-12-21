@@ -33,7 +33,9 @@ USAGE = {
 
 def reviewer(quote="Seven days.", passage=1):
     review = EvidenceReview(
-        sufficient=True, evidence=[{"passage": passage, "quote": quote}]
+        sufficient=True,
+        evidence=[{"passage": passage, "quote": quote}],
+        suggested_query=None,
     )
     return AsyncMock(return_value=(review, USAGE))
 
@@ -91,7 +93,7 @@ async def test_alternate_query_changes_search_but_preserves_original_question():
     search.assert_awaited_once_with(query, "loans.md")
     assert output["query_history"] == [question, query]
     assert state["query_history"] == [question]
-    evaluate.assert_awaited_once_with(question, search.return_value)
+    evaluate.assert_awaited_once_with(question, search.return_value, [question, query])
     generate.assert_awaited_once_with(question, search.return_value)
 
 
@@ -121,7 +123,10 @@ async def test_concurrent_runs_have_independent_context_and_state():
 async def test_high_similarity_cannot_override_missing_evidence(sufficient):
     search = AsyncMock(return_value=[hit("loans.md", "Seven days.")])
     evaluate = AsyncMock(
-        return_value=(EvidenceReview(sufficient=sufficient, evidence=[]), USAGE)
+        return_value=(
+            EvidenceReview(sufficient=sufficient, evidence=[], suggested_query=None),
+            USAGE,
+        )
     )
     generate = AsyncMock()
     output = await qa_graph.ainvoke(
@@ -135,6 +140,37 @@ async def test_high_similarity_cannot_override_missing_evidence(sufficient):
         "citations": [],
         "usage": USAGE,
     }
+
+
+@pytest.mark.parametrize("sufficient", [False, True])
+async def test_suggestion_is_separate_from_completed_searches(sufficient):
+    question = "How long can I borrow a laptop?"
+    suggestion = "laptop loan period"
+    search = AsyncMock(return_value=[hit("loans.md", "Seven days.")])
+    evidence = [{"passage": 1, "quote": "Seven days."}] if sufficient else []
+    review = EvidenceReview(
+        sufficient=sufficient, evidence=evidence, suggested_query=suggestion
+    )
+    evaluate = AsyncMock(return_value=(review, USAGE))
+    generate = AsyncMock(return_value=(AnswerDraft(answer="", evidence=[]), USAGE))
+    states = [
+        state
+        async for state in qa_graph.astream(
+            {"question": question, "source": "loans.md"},
+            context=QAContext(search, evaluate, generate),
+            stream_mode="values",
+        )
+    ]
+    final = states[-1]
+    search.assert_awaited_once_with(question, "loans.md")
+    assert final["question"] == final["search_query"] == question
+    assert final["query_history"] == [question]
+    assert final["suggested_query"] == (None if sufficient else suggestion)
+    assert "suggested_query" not in final["result"]
+    if sufficient:
+        generate.assert_awaited_once_with(question, search.return_value)
+    else:
+        generate.assert_not_awaited()
 
 
 async def test_invented_quote_fails_validation():

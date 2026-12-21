@@ -102,6 +102,7 @@ async def test_question_answering(monkeypatch, supported, trace):
     retrieval = AsyncMock(return_value=[SearchHit(doc, 0.9)])
     monkeypatch.setattr("app.llm.langchain_library.retrieve", retrieval)
     question = "How long?" if supported else "Late fee?"
+    suggestion = None if supported else "overdue laptop charges"
     draft = {
         "answer": "Seven days." if supported else "",
         "evidence": [{"passage": 1, "quote": quote}] if supported else [],
@@ -112,7 +113,13 @@ async def test_question_answering(monkeypatch, supported, trace):
         requests.append(json.loads(request.content))
         if len(requests) == 1:
             return completion(
-                json.dumps({"sufficient": supported, "evidence": draft["evidence"]})
+                json.dumps(
+                    {
+                        "sufficient": supported,
+                        "evidence": draft["evidence"],
+                        "suggested_query": suggestion,
+                    }
+                )
             )
         return completion(json.dumps(draft))
 
@@ -123,22 +130,32 @@ async def test_question_answering(monkeypatch, supported, trace):
         openrouter_base_url="https://openrouter.ai/api/v1",
     )
     steps = []
+    suggestions = []
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as http:
         result = await LangChainLibrary(http, settings).answer(
-            question, source="loans.md", on_step=steps.append if trace else None
+            question,
+            source="loans.md",
+            on_step=steps.append if trace else None,
+            on_suggestion=suggestions.append if trace else None,
         )
     if trace:
         assert steps == ["retrieve", "evaluate_evidence"] + (
             ["draft_answer", "verify_citations"] if supported else ["abstain"]
         )
+    assert suggestions == ([suggestion] if trace and not supported else [])
     assert set(result) == {"answered", "answer", "citations", "usage"}
     retrieval.assert_awaited_once_with("unused", question, "loans.md")
     assert len(requests) == (2 if supported else 1)
     assert all(quote in payload["messages"][-1]["content"] for payload in requests)
     assert requests[0]["response_format"]["json_schema"]["name"] == "EvidenceReview"
+    review_input = json.loads(requests[0]["messages"][-1]["content"])
+    assert review_input["previous_searches"] == [question]
     assert result["answered"] == supported
     assert result["usage"]["total_tokens"] == 10 * len(requests)
     if supported:
+        assert "previous_searches" not in json.loads(
+            requests[1]["messages"][-1]["content"]
+        )
         assert result["citations"][0]["line_start"] == 13
     else:
         assert result["citations"] == []

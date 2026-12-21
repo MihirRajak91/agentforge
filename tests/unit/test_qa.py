@@ -5,7 +5,13 @@ from langchain_core.documents import Document
 from pydantic import ValidationError
 
 from app.core.exceptions import PermanentTaskError
-from app.rag.qa import NO_ANSWER, AnswerDraft, prompt_input, resolve_answer
+from app.rag.qa import (
+    NO_ANSWER,
+    AnswerDraft,
+    EvidenceReview,
+    prompt_input,
+    resolve_answer,
+)
 from app.rag.store import SearchHit
 
 
@@ -28,6 +34,12 @@ def test_prompt_keeps_local_paths_out(hits):
         "question": "How long?",
         "passages": [{"passage": 1, "text": hits[0].document.page_content}],
     }
+
+
+@pytest.mark.parametrize("query", ["  ", "x" * 257, ["two", "queries"], 42])
+def test_reject_invalid_query_suggestions(query):
+    with pytest.raises(ValidationError):
+        EvidenceReview(sufficient=False, evidence=[], suggested_query=query)
 
 
 def test_resolve_multiline_quote(hits):

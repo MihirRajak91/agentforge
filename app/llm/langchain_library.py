@@ -127,10 +127,12 @@ class LangChainLibrary:
         return {"report": report.model_dump(), "usage": metadata}
 
     async def _evaluate_evidence(
-        self, question: str, hits: list[SearchHit]
+        self, question: str, hits: list[SearchHit], query_history: list[str]
     ) -> tuple[EvidenceReview, dict]:
         return await self._structured(
-            EVALUATION_PROMPT, prompt_input(question, hits), EvidenceReview
+            EVALUATION_PROMPT,
+            prompt_input(question, hits, query_history=query_history),
+            EvidenceReview,
         )
 
     async def _draft_answer(
@@ -146,6 +148,7 @@ class LangChainLibrary:
         *,
         source: str = LIBRARY_SOURCE,
         on_step: Callable[[str], None] | None = None,
+        on_suggestion: Callable[[str], None] | None = None,
     ) -> dict:
         inputs = Question(question=question, source=source)
         context = QAContext(
@@ -153,7 +156,7 @@ class LangChainLibrary:
             evaluate=self._evaluate_evidence,
             generate=self._draft_answer,
         )
-        if on_step is None:
+        if on_step is None and on_suggestion is None:
             output = await qa_graph.ainvoke(inputs, context=context)
             return output["result"]
 
@@ -162,7 +165,10 @@ class LangChainLibrary:
             inputs, context=context, stream_mode="updates"
         ):
             for node, changes in update.items():
-                on_step(node)
+                if on_step is not None:
+                    on_step(node)
+                if on_suggestion is not None and changes.get("suggested_query"):
+                    on_suggestion(changes["suggested_query"])
                 if "result" in changes:
                     result = changes["result"]
         if result is None:

@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 9 step 3 complete.** Codex added [query reformulation](docs/REVISION.md#day-9-step-3) in the existing evidence review request on `feat/agentic-rag`. The CLI trace showed “Late fee for returning a laptop kit” before abstaining. The loan question returned seven days with a line 13 citation. Both live runs reported zero cost with a temporary 60-second timeout. All 199 tests passed with pgvector enabled. No independent learner assessment today. Next is step 4, route an insufficient review with a useful suggestion back to retrieval for one more search. Preserve the original question, stop when no suggestion exists and keep usage accurate across calls.
+
+### Day 9 step 2 record
+
 **21 December 2026. Day 9 step 2 complete.** Codex added [evidence evaluation before drafting](docs/REVISION.md#day-9-step-2) on `feat/agentic-rag`. The live loan question returned seven days with a line 13 citation. The late-fee question stopped after evaluation. Both runs reported zero cost with a temporary 60-second timeout. All 193 tests passed with pgvector enabled. No independent learner assessment today. Next is step 3, reformulate the search query when evidence is insufficient while preserving the original question. Add the retry loop in a later step.
 
 ### Day 9 step 1 record
