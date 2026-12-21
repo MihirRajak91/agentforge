@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 9 step 1 complete.** Codex added internal search query and history fields on `feat/agentic-rag`. The graph still runs a single search. A test supplied an alternate query and verified that history appended both searches while the original question reached the model. All 36 focused tests passed offline. [Revision notes](docs/REVISION.md#day-9-step-1) explain the reducer. Next is step 2, evaluate whether the passages answer the original question. Continue one step at a time.
+
+### Day 8 record
+
 **21 December 2026. Day 8 complete. Next is Day 9 agentic RAG.** Codex implemented a LangGraph StateGraph shared by the CLI and Celery. The [live trace](docs/ARCHITECTURE.md#langgraph-routing) verified the line 13 loan answer and the late-fee abstention. The worker saved the cited answer. All three live calls reported zero cost with a temporary 60-second timeout. All 185 tests passed with vector tests enabled. No independent learner assessment today. The learner asked how HNSW is used. The four-row query plan sorted by cosine distance after a primary key lookup. HNSW performance benchmarking remains open. [Revision notes](docs/REVISION.md#day-8-langgraph) cover state, nodes and branching. Next, add a bounded query reformulation path, keep the original question, track total usage across attempts and test that the graph stops when no new evidence is available.
 
 ### Day 7 record

@@ -1,9 +1,9 @@
+"""Grounded answers with per-run retrieval history and citation checks."""
 
-"""Day 8 — one grounded answer, with an explicit insufficient-evidence branch."""
-
+import operator
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Literal, TypedDict
+from typing import Annotated, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
@@ -23,6 +23,9 @@ class Answer(TypedDict):
 
 
 class QAState(Question, total=False):
+    # Only the search query can change. Drafting always uses the user's question.
+    search_query: str
+    query_history: Annotated[list[str], operator.add]
     hits: list[SearchHit]
     draft: AnswerDraft
     usage: dict
@@ -38,12 +41,14 @@ class QAContext:
 
 
 async def retrieve(state: QAState, runtime: Runtime[QAContext]) -> dict:
-    hits = await runtime.context.search(state["question"], state["source"])
+    query = state.get("search_query", state["question"])
+    hits = await runtime.context.search(query, state["source"])
     if not hits:
         raise PermanentTaskError(
             "No indexed passages for that source. Index it with scripts.vector_search first."
         )
-    return {"hits": hits}
+    # LangGraph appends this one entry to the history via the reducer above.
+    return {"search_query": query, "query_history": [query], "hits": hits}
 
 
 async def draft_answer(state: QAState, runtime: Runtime[QAContext]) -> dict:

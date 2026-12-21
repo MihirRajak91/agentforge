@@ -138,3 +138,9 @@ Three cases matter when debugging. No indexed source is a setup error and skips 
 | Runtime context | `QAContext` supplies functions for this request. Tests substitute fakes. |
 
 The decision happens after drafting. A similar passage may discuss laptops without mentioning a late fee. A claimed quote still needs to match the retrieved text. Run `uv run pytest tests/unit/test_qa_graph.py -q` to check the graph without making live calls.
+
+## Day 9 step 1
+
+In [QAState](../app/rag/graph.py), `question` keeps the user's wording, `search_query` holds the current search and `query_history` records completed searches. The retrieval node returns a one-item list for each search. LangGraph uses `operator.add` to concatenate it with the existing history. Count searches with `len(query_history)`.
+
+The production graph still searches once. The [alternate-query test](../tests/unit/test_qa_graph.py) simulates a second search for “laptop borrowing duration” and checks that drafting still answers “Can I take a computer home for a week?”
