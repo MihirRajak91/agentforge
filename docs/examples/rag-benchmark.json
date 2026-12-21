@@ -1,0 +1,308 @@
+[
+  {
+    "case": "expiry",
+    "question": "How many minutes before an unclaimed reservation expires?",
+    "expected_line": 5,
+    "found": [
+      true
+    ],
+    "correct": true,
+    "answer": "15 minutes",
+    "citations": [
+      {
+        "source": "docs/examples/library.md",
+        "line_start": 5,
+        "line_end": 5,
+        "quote": "Unclaimed reservations expire after 15 minutes."
+      }
+    ],
+    "suggestions": [],
+    "search_ms": [
+      78.45609996002167
+    ],
+    "calls": [
+      [
+        "evaluate_evidence",
+        {
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 410,
+          "completion_tokens": 361,
+          "total_tokens": 771,
+          "finish_reason": "stop",
+          "latency_ms": 5670.050000073388,
+          "cost": 0
+        }
+      ],
+      [
+        "draft_answer",
+        {
+          "model": "liquid/lfm-3-1.7b:free",
+          "prompt_tokens": 171,
+          "completion_tokens": 606,
+          "total_tokens": 777,
+          "finish_reason": "stop",
+          "latency_ms": 3163.5421999963,
+          "cost": 0
+        }
+      ]
+    ],
+    "elapsed_ms": 8979.943500016816
+  },
+  {
+    "case": "selection",
+    "question": "How does the reading club choose its next book?",
+    "expected_line": 17,
+    "found": [
+      true
+    ],
+    "correct": true,
+    "answer": "By a show of hands.",
+    "citations": [
+      {
+        "source": "docs/examples/library.md",
+        "line_start": 17,
+        "line_end": 17,
+        "quote": "The group chooses its next book by a show of hands."
+      }
+    ],
+    "suggestions": [],
+    "search_ms": [
+      131.71129999682307
+    ],
+    "calls": [
+      [
+        "evaluate_evidence",
+        {
+          "model": "liquid/lfm-3-1.7b:free",
+          "prompt_tokens": 405,
+          "completion_tokens": 936,
+          "total_tokens": 1341,
+          "finish_reason": "stop",
+          "latency_ms": 5207.30059989728,
+          "cost": 0
+        }
+      ],
+      [
+        "draft_answer",
+        {
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 173,
+          "completion_tokens": 250,
+          "total_tokens": 423,
+          "finish_reason": "stop",
+          "latency_ms": 4574.854800011963,
+          "cost": 0
+        }
+      ]
+    ],
+    "elapsed_ms": 9938.346900045872
+  },
+  {
+    "case": "loan",
+    "question": "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?",
+    "expected_line": 13,
+    "found": [
+      false,
+      true
+    ],
+    "correct": true,
+    "answer": "You may borrow a laptop for seven days. Passage 1 says: \"Laptop loans last seven days.\"",
+    "citations": [
+      {
+        "source": "docs/examples/library.md",
+        "line_start": 13,
+        "line_end": 13,
+        "quote": "Laptop loans last seven days."
+      }
+    ],
+    "suggestions": [
+      "library laptop borrowing duration"
+    ],
+    "search_ms": [
+      41.95350001100451,
+      108.81250002421439
+    ],
+    "calls": [
+      [
+        "evaluate_evidence",
+        {
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 427,
+          "completion_tokens": 445,
+          "total_tokens": 872,
+          "finish_reason": "stop",
+          "latency_ms": 7528.898799908347,
+          "cost": 0
+        }
+      ],
+      [
+        "evaluate_evidence",
+        {
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 434,
+          "completion_tokens": 189,
+          "total_tokens": 623,
+          "finish_reason": "stop",
+          "latency_ms": 4045.4099000198767,
+          "cost": 0
+        }
+      ],
+      [
+        "draft_answer",
+        {
+          "model": "liquid/lfm-3-1.7b:free",
+          "prompt_tokens": 179,
+          "completion_tokens": 599,
+          "total_tokens": 778,
+          "finish_reason": "stop",
+          "latency_ms": 2692.196000018157,
+          "cost": 0
+        }
+      ]
+    ],
+    "elapsed_ms": 14477.287200046703,
+    "prior_errors": [
+      "Expected stop, got length from liquid/lfm-3-1.7b:free"
+    ]
+  },
+  {
+    "case": "return",
+    "question": "I am coming in for the Sunday opening hours to book a study room. Where should I return a laptop?",
+    "expected_line": 13,
+    "found": [
+      false,
+      true
+    ],
+    "correct": true,
+    "answer": "Return the complete kit (laptop, charger, and protective sleeve) to the technology desk during staffed hours.",
+    "citations": [
+      {
+        "source": "docs/examples/library.md",
+        "line_start": 13,
+        "line_end": 13,
+        "quote": "Return the complete kit to the technology desk during staffed hours."
+      }
+    ],
+    "suggestions": [
+      "Where can I return a laptop or other personal items to the library?"
+    ],
+    "search_ms": [
+      98.39200007263571,
+      41.82899999432266
+    ],
+    "calls": [
+      [
+        "evaluate_evidence",
+        {
+          "model": "liquid/lfm-3-1.7b:free",
+          "prompt_tokens": 422,
+          "completion_tokens": 1444,
+          "total_tokens": 1866,
+          "finish_reason": "stop",
+          "latency_ms": 17877.98330001533,
+          "cost": 0
+        }
+      ],
+      [
+        "evaluate_evidence",
+        {
+          "model": "liquid/lfm-3-1.7b:free",
+          "prompt_tokens": 445,
+          "completion_tokens": 1281,
+          "total_tokens": 1726,
+          "finish_reason": "stop",
+          "latency_ms": 5461.221299949102,
+          "cost": 0
+        }
+      ],
+      [
+        "draft_answer",
+        {
+          "model": "liquid/lfm-3-1.7b:free",
+          "prompt_tokens": 182,
+          "completion_tokens": 850,
+          "total_tokens": 1032,
+          "finish_reason": "stop",
+          "latency_ms": 5832.882500020787,
+          "cost": 0
+        }
+      ]
+    ],
+    "elapsed_ms": 29352.140499977395
+  },
+  {
+    "case": "fee",
+    "question": "How much does the library charge for an overdue laptop?",
+    "expected_line": null,
+    "found": [],
+    "correct": true,
+    "answer": "I couldn't find an answer in the retrieved passages.",
+    "citations": [],
+    "suggestions": [
+      "library overdue laptop fine charge fee",
+      "laptop overdue fine library technology desk"
+    ],
+    "search_ms": [
+      47.41030000150204,
+      53.547400049865246
+    ],
+    "calls": [
+      [
+        "evaluate_evidence",
+        {
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 414,
+          "completion_tokens": 255,
+          "total_tokens": 669,
+          "finish_reason": "stop",
+          "latency_ms": 5282.648800057359,
+          "cost": 0
+        }
+      ],
+      [
+        "evaluate_evidence",
+        {
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 423,
+          "completion_tokens": 1155,
+          "total_tokens": 1578,
+          "finish_reason": "stop",
+          "latency_ms": 19949.05579998158,
+          "cost": 0
+        }
+      ]
+    ],
+    "elapsed_ms": 25358.75939996913
+  },
+  {
+    "case": "capacity",
+    "question": "What is the maximum number of people per study room?",
+    "expected_line": null,
+    "found": [],
+    "correct": true,
+    "answer": "I couldn't find an answer in the retrieved passages.",
+    "citations": [],
+    "suggestions": [
+      "study room maximum occupancy people limit"
+    ],
+    "search_ms": [
+      129.5107000041753,
+      58.448600000701845
+    ],
+    "calls": [
+      [
+        "evaluate_evidence",
+        {
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 411,
+          "completion_tokens": 325,
+          "total_tokens": 736,
+          "finish_reason": "stop",
+          "latency_ms": 5585.554699995555,
+          "cost": 0
+        }
+      ]
+    ],
+    "elapsed_ms": 5800.88680004701
+  }
+]

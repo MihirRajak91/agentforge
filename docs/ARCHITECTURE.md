@@ -172,3 +172,23 @@ Run the [sample questions](#grounded-answers) with `--trace`. A search and a mod
 | Graph elapsed | Wall time for the graph, including retrieval, model calls, routing, validation and trace callbacks. It excludes worker queue time and CLI startup. |
 
 The [usage reducer](../app/rag/graph.py) combines each call into `result.usage`. The [trace collector](../app/llm/langchain_library.py) reads individual node updates during that same run. It retains timings and model usage without passage or query text. The worker stores the aggregate only. Timings are rounded for display after summation.
+
+## Comparing retrieval strategies
+
+Replay the [saved library run](examples/rag-benchmark.json) without database access or model requests.
+
+```powershell
+uv run python -m scripts.benchmark_rag --replay docs/examples/rag-benchmark.json
+```
+
+For a fresh run, [index the sample library](#local-vector-search) and configure the free OpenRouter model. The following command sends six sample questions and retrieved text to OpenRouter. It warms up local embeddings before timing and writes a JSON file with questions, answers, citations, suggested queries and measurements.
+
+```powershell
+uv run python -m scripts.benchmark_rag --save rag-run.json
+```
+
+The [benchmark](../scripts/benchmark_rag.py) runs the production graph once per question. Both strategies share the exact same first review, including the cost of generating a suggested query. When the graph retries, a single-search policy would have abstained. Its measurements end after the first search and review. When the graph finishes without retrying, both strategies share the entire run. This comparison isolates the effect of allowing a second search even if the free router changes models.
+
+An answer passes when both the response and a validated citation covering the expected line contain the reference fact. The checks use regular expressions, so inspect the saved answers for paraphrases, contradictions and unsupported additions. Unanswerable questions require abstention with no citations. Recovery counts initially missed facts retrieved on the second search, independently of answer quality.
+
+The latency column averages search time plus model time per completed question. It excludes graph overhead. Failed requests are reported separately and excluded from both columns. A live run with an unresolved task error exits with a nonzero status. [Revision notes](REVISION.md#day-9-step-7) interpret the sample results.

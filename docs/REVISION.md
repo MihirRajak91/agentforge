@@ -214,3 +214,24 @@ In one live [reading-club and laptop run](ARCHITECTURE.md#grounded-answers), the
 Add the individual updates or read the final total once. Summing the running totals would count the first review three times. The two searches took 819 ms combined. Model calls took 23,044 ms and the entire graph took 23,922 ms. These timings describe one run.
 
 Try `uv run pytest tests/unit/test_ask.py -q` for an offline example with three model calls and one missing cost. The [trace guide](ARCHITECTURE.md#reading-the-usage-trace) explains each timer.
+
+## Day 9 step 7
+
+The [six-question benchmark](ARCHITECTURE.md#comparing-retrieval-strategies) asks what the second search added. The single-search column uses the same first pass as the retry column. Both columns include drafting when the first review found enough evidence.
+
+| Metric | One search | Up to two searches |
+| --- | ---: | ---: |
+| Correct outcomes | 4/6 | 6/6 |
+| Correct cited answers | 2/4 | 4/4 |
+| Correct abstentions | 2/2 | 2/2 |
+| Initially missed facts recovered | 0/2 | 2/2 |
+| Searches | 6 | 10 |
+| Model calls | 8 | 13 |
+| Tokens | 7,455 | 13,192 |
+| Mean search plus model time | 9.24 s | 15.61 s |
+
+The easy questions about reservation expiry and book selection were answered immediately. Two questions with distracting background details missed the laptop policy on the first search. The retry found the seven-day loan period and the technology desk return location. Both strategies abstained on the overdue fee and room capacity.
+
+The capacity retry found no new text, so it added one local search and zero model calls. The fee retry triggered a second review costing 1,578 tokens and still produced no answer. Finding a different passage gives the model another chance, with no guarantee that the source contains the answer.
+
+These six examples deliberately include two known retrieval misses. The 77% increase in tokens and 69% increase in mean time apply to this sample. The free router switched models. One loan request reached the output limit. The [saved run](examples/rag-benchmark.json) records that failure and uses the successful manual rerun for the comparison. The failed attempt's time and usage are excluded.

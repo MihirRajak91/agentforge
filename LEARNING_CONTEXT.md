@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 9 step 7 complete.** Codex added a [paired benchmark](docs/REVISION.md#day-9-step-7) on `feat/agentic-rag` with [offline replay](docs/ARCHITECTURE.md#comparing-retrieval-strategies). The single-search baseline uses each run's first pass. One retry recovered both known misses, improving correct outcomes from 4/6 to 6/6 while adding 77% more tokens. One output-limit failure was recorded and the case rerun. Completed calls reported zero cost with a temporary 60-second timeout. All 217 tests passed with pgvector enabled. No independent learner assessment today. Next is step 8, review the Day 9 changes and finish the branch checks and Git handoff.
+
+### Day 9 step 6 record
+
 **21 December 2026. Day 9 step 6 complete.** Codex added [per-run usage tracing](docs/REVISION.md#day-9-step-6) on `feat/agentic-rag`. The CLI reports search timings, individual model calls, totals and elapsed graph time. The worker result schema stays the same. The live reading-club question recovered the loan answer after two searches and three model calls (3,675 tokens, 23.922 seconds). The overdue-laptop question abstained after one search and one review (1,468 tokens). Both reported zero cost with a temporary 60-second timeout. All 211 tests passed with pgvector enabled. No independent learner assessment today. Next is step 7, benchmark the single-search and bounded retry paths on the same questions. Compare answer quality, call counts, tokens and latency. Account for model variation and first-load overhead.
 
 ### Day 9 step 5 record
