@@ -174,6 +174,19 @@ The table shows the reference passage's position in each ranking. A dash means i
 
 The script warms up each method, rotates their order and measures each query three times per method. It checks that the target rank stays stable. Latency includes query embedding and database work where applicable. Hybrid retrieval computes its own embedding, keyword ranking and RRF scores. The index, embedding weights and database pool are reused. Timing excludes initial setup, including the BM25 build that a fresh hybrid answer incurs. See the [results and limitations](REVISION.md#day-10-step-6).
 
+### Tuning hybrid retrieval
+
+Replay the [saved experiment](examples/retrieval-tuning.json) offline or run the [parameter sweep](../scripts/tune_retrieval.py) against the local library index.
+
+```powershell
+uv run python -m scripts.tune_retrieval --replay docs/examples/retrieval-tuning.json
+uv run python -m scripts.tune_retrieval --save tuning-run.json
+```
+
+Each search takes up to 1, 2, 3, 4 or 10 candidates per retriever. Each candidate earns `1 / (k + rank)` from each list it appears in. The experiment tries `k` values of 0, 5 and 60. It uses the same labels and warm timing boundaries as the retrieval benchmark. After one warm-up, each of the 15 settings runs three times per query in rotating order. Each call embeds the query again. A change in the target rank or its lowest position within a tie stops the run.
+
+The graph takes three passages. The experiment keeps the full fused list so that ties at positions three and four remain visible. The saved `ranks` follow the query order and use the normal chunk key to break ties. The `worst_ranks` place each target last among passages with exactly the same score. An absent target has `null` for both. The Safe@1 and Safe@3 columns count hits that still qualify using those worst ranks. These counts only measure sensitivity to breaking RRF ties. See the [worked example](REVISION.md#day-10-step-7).
+
 ## Grounded answers
 
 Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. The graph requests an evidence review only when a search returns new passage text. It makes at most one more request to draft an answer. Each graph run uses at most two searches and three model requests.

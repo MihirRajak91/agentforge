@@ -329,3 +329,21 @@ For “book drop”, BM25 and hybrid placed the equipment policy first. Dense pl
 The graph sends three passages for review, so the cutoff matters. For the Sunday study-room question about returning a laptop, equipment and reading club tied at 0.03149802 under RRF. Equipment came third by chunk index. This tie accounts for hybrid's one extra Hit@3 over dense retrieval. For the reading-club question about loan duration, both methods put the policy fourth.
 
 These are warm timings on one small document. A top-three hit here covers three quarters of the corpus. Use this sample to diagnose individual rankings and keep the default unchanged until testing on a larger, separate set.
+
+## Day 10 step 7
+
+The [tuning experiment](ARCHITECTURE.md#tuning-hybrid-retrieval) changes two things. Candidate depth controls which passages can earn points. RRF smoothing (`k`) controls how much more a higher rank earns. At `k = 0`, first place earns twice as much as second. At `k = 60`, first earns only about 1.6% more.
+
+All three values of `k` (0, 5 and 60) gave the same target ranks at each depth. Here are the [saved results](examples/retrieval-tuning.json) for `k = 60`. Safe@1 and Safe@3 count hits that stay inside the cutoff even when the correct passage comes last in a tie.
+
+| Candidates per method | Hit@1 | Safe@1 | Hit@3 | Safe@3 | MRR | Mean warm search time |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 14/16 | 10/16 | 14/16 | 14/16 | 0.8750 | 8.606 ms |
+| 2 | 14/16 | 11/16 | 14/16 | 14/16 | 0.8750 | 8.372 ms |
+| 3 | 14/16 | 12/16 | 15/16 | 14/16 | 0.9115 | 7.119 ms |
+| 4 | 14/16 | 12/16 | 15/16 | 14/16 | 0.9115 | 7.678 ms |
+| 10 | 14/16 | 12/16 | 15/16 | 14/16 | 0.9115 | 7.017 ms |
+
+For the Sunday study-room question about returning a laptop, the equipment policy ranks third in BM25 and fourth in dense search. Reading club has the reverse ranks. At depth 2 neither passage gets points. At depth 3 each earns `1/63`. At depth 4 each earns `1/63 + 1/64`. Equipment wins third place by chunk index in both ties. Changing `k` cannot separate two identical sums.
+
+Two runs reproduced all 240 target ranks and worst ranks. The fastest setting changed between runs. With only four chunks, a request for ten candidates can return at most four per method. Keep `candidates = 10` and `k = 60` for now. To measure the benefit of searching deeper, use a larger corpus with held-out questions.

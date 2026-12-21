@@ -3,7 +3,7 @@
 import argparse
 import asyncio
 import json
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean
@@ -93,22 +93,33 @@ def rank_of(
     )
 
 
-def summarize(rows: list[dict], method: str) -> dict:
-    ranks = [row[method]["rank"] for row in rows]
+def summarize_ranks(ranks: Sequence[int | None]) -> dict:
     return {
         "hit1": sum(rank == 1 for rank in ranks),
         "hit3": sum(rank is not None and rank <= 3 for rank in ranks),
         "mrr": mean(1 / rank if rank is not None else 0 for rank in ranks),
+    }
+
+
+def summarize(rows: list[dict], method: str) -> dict:
+    return {
+        **summarize_ranks([row[method]["rank"] for row in rows]),
         "ms": mean(row[method]["ms"] for row in rows),
     }
 
 
+def validated_targets(
+    chunks: Sequence[Document], cases: Sequence[Case]
+) -> list[tuple[str, int]]:
+    [doc] = LocalTextLoader(Path(LIBRARY_SOURCE)).load()
+    if tuple(split_document(doc)) != tuple(chunks):
+        raise ValueError("Re-index docs/examples/library.md before benchmarking.")
+    return [target_chunk(case, chunks) for case in cases]
+
+
 async def measure(retriever: HybridRetriever, cases: Sequence[Case] = CASES) -> dict:
     chunks = retriever.index.documents
-    [doc] = LocalTextLoader(Path(LIBRARY_SOURCE)).load()
-    if tuple(split_document(doc)) != chunks:
-        raise ValueError("Re-index docs/examples/library.md before benchmarking.")
-    targets = [target_chunk(case, chunks) for case in cases]
+    targets = validated_targets(chunks, cases)
     depth = len(chunks)
 
     async def search(method: str, query: str):
@@ -152,14 +163,17 @@ async def measure(retriever: HybridRetriever, cases: Sequence[Case] = CASES) -> 
     }
 
 
-async def collect() -> dict:
+type Experiment = Callable[[HybridRetriever], Awaitable[dict]]
+
+
+async def collect(experiment: Experiment = measure) -> dict:
     embeddings = LocalEmbeddings()
     engine = vector_engine(get_settings().database_url)
     try:
         async with HybridRetriever.open(
             VectorStore(engine), embeddings, LIBRARY_SOURCE
         ) as retriever:
-            return await measure(retriever)
+            return await experiment(retriever)
     finally:
         await engine.dispose()
 
@@ -183,8 +197,10 @@ def report(data: dict) -> None:
         )
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def run_cli(
+    description: str | None, experiment: Experiment, display: Callable[[dict], None]
+) -> None:
+    parser = argparse.ArgumentParser(description=description)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--save", type=Path, help="Save rankings and mean times to JSON")
     group.add_argument("--replay", type=Path, help="Show a saved report offline")
@@ -193,7 +209,7 @@ if __name__ == "__main__":
         data = json.loads(args.replay.read_text(encoding="utf-8"))
     else:
         try:
-            data = asyncio.run(collect())
+            data = asyncio.run(collect(experiment))
         except SQLAlchemyError:
             parser.error(
                 "Check the local pgvector service and index docs/examples/library.md."
@@ -202,4 +218,8 @@ if __name__ == "__main__":
             parser.error(str(exc))
         if args.save:
             args.save.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    report(data)
+    display(data)
+
+
+if __name__ == "__main__":
+    run_cli(__doc__, measure, report)

@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 10 step 7 complete.** Codex added a [hybrid tuning experiment](docs/ARCHITECTURE.md#tuning-hybrid-retrieval) on `feat/hybrid-search`. Two runs reproduced all 240 target ranks and worst ranks across 15 settings. [Depth 3 matched depth 10](docs/REVISION.md#day-10-step-7) on the four chunks. Changing RRF smoothing had no effect on target ranks. One of the 15 top-three hits depended on a tie, and timing varied across runs. The defaults stay unchanged. Both retrieval reports replayed offline and all 262 tests passed with pgvector enabled. No LLM calls or independent learner assessment today. Next is step 8, review the Day 10 changes and finish the branch checks and Git handoff.
+
+### Day 10 step 6 record
+
 **21 December 2026. Day 10 step 6 complete.** Codex added a [retrieval-only benchmark](docs/ARCHITECTURE.md#retrieval-benchmark) on `feat/hybrid-search` with offline replay. The [16-query results](docs/REVISION.md#day-10-step-6) showed Hit@1 of 10/16 for BM25, 11/16 for dense and 14/16 for hybrid. Hybrid's one extra Hit@3 over dense depended on a tie at the cutoff. A second run reproduced all 48 target ranks. All 258 tests passed with pgvector enabled. No LLM calls or independent learner assessment today. Next is step 7, experiment with candidate depth and RRF smoothing, report ties and avoid choosing a production default from this small sample.
 
 ### Day 10 step 5 record
