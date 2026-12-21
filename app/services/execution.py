@@ -15,6 +15,7 @@ from app.core.retry import calculate_retry_delay
 from app.llm.base import LibraryWorkflows, LLMClient
 from app.models.outbox import OutboxEvent
 from app.models.task import Task, TaskStatus
+from app.rag import RetrievalMode
 from app.repositories.outbox import OutboxRepository
 from app.services.heartbeat import HeartbeatService
 
@@ -22,7 +23,6 @@ logger = logging.getLogger(__name__)
 
 
 class TaskExecutionService:
-
     def __init__(
         self,
         db: AsyncSession,
@@ -36,9 +36,7 @@ class TaskExecutionService:
         self.session_factory = session_factory
         self.outbox_repository = OutboxRepository(db)
 
-        self.heartbeat = HeartbeatService(
-            session_factory
-        )
+        self.heartbeat = HeartbeatService(session_factory)
 
     @staticmethod
     def _text(task_input: dict) -> str:
@@ -56,7 +54,7 @@ class TaskExecutionService:
         )
         return response.model_dump()
 
-    async def _dispatch(self, task_type: str, task_input: dict) -> dict:
+    async def _dispatch(self, task_type: str, task_input: dict, config: dict) -> dict:
         if task_type == "llm.summarize":
             return await self.summarize(task_input)
         if task_type.startswith("langchain."):
@@ -64,7 +62,8 @@ class TaskExecutionService:
                 raise PermanentTaskError("Missing library workflows")
             text = self._text(task_input)
             if task_type == "langchain.answer":
-                return await self.library.answer(text)
+                mode = RetrievalMode(config.get("retrieval", RetrievalMode.DENSE))
+                return await self.library.answer(text, retrieval=mode)
             if task_type == "langchain.extract":
                 return await self.library.extract(text)
             if task_type == "langchain.attendance":
@@ -118,6 +117,7 @@ class TaskExecutionService:
                 .returning(
                     Task.type,
                     Task.input,
+                    Task.config,
                     Task.retry_count,
                     Task.max_retries,
                 )
@@ -129,9 +129,11 @@ class TaskExecutionService:
             if row is None:
                 return
 
-            task_type, task_input, retry_count, max_retries = row
+            task_type, task_input, config, retry_count, max_retries = row
 
-        process_task = asyncio.create_task(self._dispatch(task_type, task_input))
+        process_task = asyncio.create_task(
+            self._dispatch(task_type, task_input, config)
+        )
 
         heartbeat_task = asyncio.create_task(
             self.heartbeat.run(task_id, execution_token)
@@ -152,9 +154,7 @@ class TaskExecutionService:
             output = process_task.result()
 
         except RetryableTaskError:
-
             if retry_count < max_retries:
-
                 delay = calculate_retry_delay(retry_count)
                 retry_at = datetime.now(UTC) + timedelta(seconds=delay)
 
@@ -212,9 +212,7 @@ class TaskExecutionService:
             raise
 
         except Exception:
-            logger.exception(
-                "Task execution failed: %s", task_id
-            )
+            logger.exception("Task execution failed: %s", task_id)
 
             # Record failure
             async with self.db.begin():

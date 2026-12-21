@@ -1,10 +1,11 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.task import TaskStatus
+from app.rag import RetrievalMode
 
 
 class TaskCreate(BaseModel):
@@ -15,6 +16,15 @@ class TaskCreate(BaseModel):
     input: dict[str, Any]
 
     config: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def validate_retrieval(self) -> Self:
+        if (
+            self.type == "langchain.answer"
+            and self.config.get("retrieval", RetrievalMode.DENSE) not in RetrievalMode
+        ):
+            raise ValueError("config.retrieval must be dense or hybrid")
+        return self
 
 
 class TaskResponse(BaseModel):

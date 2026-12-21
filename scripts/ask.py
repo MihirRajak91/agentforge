@@ -10,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import get_settings
 from app.core.exceptions import TaskExecutionError
 from app.llm.langchain_library import LangChainLibrary, QAMetrics
+from app.rag import RetrievalMode
 from app.rag.qa import LIBRARY_SOURCE
 
 
@@ -41,12 +42,21 @@ def show_metrics(metrics: QAMetrics, total: dict) -> None:
     )
 
 
-async def ask(question: str, source: Path, *, trace: bool = False):
+async def ask(
+    question: str,
+    source: Path,
+    *,
+    trace: bool = False,
+    retrieval: RetrievalMode = RetrievalMode.DENSE,
+):
     metrics = QAMetrics() if trace else None
+    if trace:
+        print(f"Retrieval {retrieval}", flush=True)
     async with httpx.AsyncClient() as http:
         result = await LangChainLibrary(http, get_settings()).answer(
             question,
             source=source.as_posix(),
+            retrieval=retrieval,
             on_step=show_step if trace else None,
             on_suggestion=show_suggestion if trace else None,
             metrics=metrics,
@@ -69,6 +79,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question")
     parser.add_argument(
+        "--retrieval",
+        type=RetrievalMode,
+        choices=list(RetrievalMode),
+        default=RetrievalMode.DENSE,
+        help="Search strategy for the entire run (default dense)",
+    )
+    parser.add_argument(
         "--trace",
         action="store_true",
         help="Print completed nodes, search suggestions, timings and per-call usage",
@@ -83,7 +100,9 @@ if __name__ == "__main__":
     if not args.question.strip():
         parser.error("Enter a question")
     try:
-        asyncio.run(ask(args.question, args.source, trace=args.trace))
+        asyncio.run(
+            ask(args.question, args.source, trace=args.trace, retrieval=args.retrieval)
+        )
     except TaskExecutionError as exc:
         raise SystemExit(str(exc)) from None
     except SQLAlchemyError, OSError:

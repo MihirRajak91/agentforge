@@ -18,6 +18,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.schema import CreateSchema, DropSchema
 
 from app.core.config import get_settings
+from app.rag import RetrievalMode
 
 
 def configure(schema):
@@ -122,7 +123,7 @@ async def verify(factory, children):
     raise TimeoutError(f"Pipeline did not complete: {previous}")
 
 
-async def verify_live(client, children, task_type):
+async def verify_live(client, children, task_type, retrieval=None):
     from app.llm.extraction import LibraryReport, VisitorCount
     from app.llm.schemas import LLMResponse, LLMUsage
     from scripts.compare_prompts import REPORT
@@ -132,10 +133,13 @@ async def verify_live(client, children, task_type):
     task_text = (
         "How long can I borrow a laptop?" if task_type == "langchain.answer" else REPORT
     )
-    response = client.post(
-        "/tasks", json={"type": task_type, "input": {"text": task_text}}
-    )
+    payload = {"type": task_type, "input": {"text": task_text}}
+    if retrieval is not None:
+        payload["config"] = {"retrieval": retrieval}
+    response = client.post("/tasks", json=payload)
     response.raise_for_status()
+    if retrieval is not None:
+        assert response.json()["config"]["retrieval"] == retrieval
     task_id = response.json()["id"]
     print(task_id, task_type, flush=True)
     previous = None
@@ -181,7 +185,7 @@ async def verify_live(client, children, task_type):
     raise TimeoutError(f"{task_type} did not complete within 180 seconds")
 
 
-async def main(live=False, langchain=None):
+async def main(live=False, langchain=None, retrieval=None):
     schema = "af_verify_" + uuid4().hex
     configure(schema)
     from app.infrastructure.database import create_db_engine, create_session_factory
@@ -238,7 +242,9 @@ async def main(live=False, langchain=None):
                         if langchain == "both"
                         else (langchain,)
                     ):
-                        await verify_live(client, children, f"langchain.{name}")
+                        await verify_live(
+                            client, children, f"langchain.{name}", retrieval
+                        )
                 elif live:
                     await verify_live(client, children, "llm.summarize")
                 else:
@@ -269,5 +275,8 @@ if __name__ == "__main__":
         choices=("extract", "attendance", "both", "answer"),
         help="Run extraction, attendance, both, or a question on the indexed library report",
     )
+    parser.add_argument("--retrieval", type=RetrievalMode, choices=list(RetrievalMode))
     args = parser.parse_args()
-    asyncio.run(main(args.live_summary, args.live_langchain))
+    if args.retrieval and args.live_langchain != "answer":
+        parser.error("--retrieval requires --live-langchain answer")
+    asyncio.run(main(args.live_summary, args.live_langchain, args.retrieval))

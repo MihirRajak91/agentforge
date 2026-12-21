@@ -93,7 +93,7 @@ uv run python -m scripts.bm25_search "400 visitors" --source docs/examples/libra
 
 The [BM25 index](../app/rag/bm25.py) uses the same recursive chunks as vector indexing. It stores one row per chunk in memory. Row IDs map back to the original LangChain documents, including the source, chunk index and line range. Reuse the index inside the `with` block for multiple queries. The CLI rebuilds it from the selected file on each run. Re-index the vector copy after any edits before comparing results.
 
-The query matches any distinct word or number. Terms are quoted individually, so search operators in the input are treated as ordinary words. [SQLite FTS5's BM25 function](https://www.sqlite.org/fts5.html#the_bm25_function) gives better matches lower values. The adapter negates those values and sorts descending, resolving ties by input order. BM25 scores and cosine similarities have different scales. Compare their rankings. The answer graph still uses dense retrieval alone.
+The query matches any distinct word or number. Terms are quoted individually, so search operators in the input are treated as ordinary words. [SQLite FTS5's BM25 function](https://www.sqlite.org/fts5.html#the_bm25_function) gives better matches lower values. The adapter negates those values and sorts descending, resolving ties by input order. BM25 scores and cosine similarities have different scales. Compare their rankings.
 
 ## Local vector search
 
@@ -133,7 +133,7 @@ Each table lists chunks in source order. The BM25, dense and RRF rank columns st
 
 [Reciprocal rank fusion](../app/rag/fusion.py) adds `1 / (k + rank)` for the first occurrence of a chunk in each ranked list. An absent chunk contributes zero for that list. The highest sum wins. Equal totals are ordered by source path and then chunk index. The default `--rrf-k 60` keeps contributions from nearby ranks close together. A smaller nonnegative value gives more weight to the top positions. This setting leaves the number of results unchanged. See the [worked example](REVISION.md#day-10-step-3).
 
-The comparison asks pgvector for the cosine distance of every chunk in the selected source and sorts the results locally. Ties keep chunk order. This is a full ranking for inspecting small documents. The answer graph retains its normal three-result dense search. The CLI makes no changes to the database.
+The comparison asks pgvector for the cosine distance of every chunk in the selected source and sorts the results locally. Ties keep chunk order. This is a full ranking for inspecting small documents. The CLI makes no changes to the database.
 
 ## Hybrid retrieval
 
@@ -157,7 +157,7 @@ async with HybridRetriever.open(store, embeddings, source) as retriever:
     hits = await retriever.search("book drop", candidates=2, limit=1)
 ```
 
-The caller owns the database engine. The retriever releases each PostgreSQL connection after its query and closes SQLite on leaving the block. This design loads all text for one source into memory, so use it for small sources. Reopen after re-indexing. The retriever checks returned dense hits against the keyword snapshot, but it cannot detect every change outside those hits. The answer graph still uses dense search.
+The caller owns the database engine. The retriever releases each PostgreSQL connection after its query and closes SQLite on leaving the block. This design loads all text for one source into memory, so use it for small sources. Reopen after re-indexing. The retriever checks returned dense hits against the keyword snapshot, but it cannot detect every change outside those hits.
 
 ## Grounded answers
 
@@ -165,11 +165,13 @@ Start the [vector service and index the library document](#local-vector-search) 
 
 ```powershell
 uv run python -m scripts.ask --trace "How long can I borrow a laptop?"
-uv run python -m scripts.ask --trace "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?"
+uv run python -m scripts.ask --trace --retrieval hybrid "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?"
 uv run python -m scripts.ask --trace "How much is the late fee for a laptop?"
 ```
 
-The [CLI](../scripts/ask.py) defaults to `docs/examples/library.md`. To ask about a different indexed document, pass `--source` followed by the same path used with `--index`. The local embedding model encodes each search query. PostgreSQL restricts retrieval to that source and returns up to three chunks per search. **The original question, search history and retrieved text go to OpenRouter for review.** Use documents you are comfortable sharing with the provider. Source paths and citation line numbers stay local.
+The [CLI](../scripts/ask.py) defaults to `docs/examples/library.md`. To ask about a different indexed document, pass `--source` followed by the same path used with `--index`. Dense retrieval is the default. With `--retrieval hybrid`, the [search session](../app/rag/qa.py) opens one BM25 index for the run. It fuses up to ten hits from each retriever with RRF using k = 60. Both modes pass up to three passages per search to the same graph and preserve the selected mode on retry.
+
+**The original question, search history and retrieved text go to OpenRouter for review.** Use documents you are comfortable sharing with the provider. Scores, source paths and citation line numbers stay local.
 
 The [LangChain workflow](../app/llm/langchain_library.py) asks whether the passages answer the original question and requests exact quotes. If the reviewer says yes, [quote validation](../app/rag/qa.py) checks each passage number and locates each quote in the indexed text. Only passages with verified quotes reach the drafting model, in retrieval order. The graph checks the draft's citations against this shorter list.
 
@@ -180,11 +182,12 @@ For queued execution, restart the worker with the new code and submit the follow
 ```json
 {
   "type": "langchain.answer",
-  "input": {"text": "How long can I borrow a laptop?"}
+  "input": {"text": "How long can I borrow a laptop?"},
+  "config": {"retrieval": "hybrid"}
 }
 ```
 
-Use `uv run python -m scripts.verify_pipeline --live-langchain answer` to test the API and worker together. It reads the local vector index and uses a temporary schema for task state.
+Omit `config.retrieval` or set it to `dense` for the baseline. The API rejects unsupported retrieval modes on answer tasks with HTTP 422. Use `uv run python -m scripts.verify_pipeline --live-langchain answer --retrieval hybrid` to test the API and worker together. It reads the local vector index and uses a temporary schema for task state.
 
 ## LangGraph routing
 
@@ -220,7 +223,7 @@ Run the [sample questions](#grounded-answers) with `--trace`. A search and a mod
 
 | Measurement | What it includes |
 | --- | --- |
-| Search | Local embedding, including the first model load if needed, and the vector database operation including connection setup and cleanup. |
+| Search | Query embedding, vector search and any keyword scoring and fusion. The first search includes model loading if needed and, in hybrid mode, keyword index setup. |
 | Model call | Node name, actual model, input and output tokens, total tokens, time awaiting the LangChain request and reported cost. |
 | Model total | Usage across all completed reviews and drafting. An unreported cost appears as `unknown`. |
 | Graph elapsed | Wall time for the graph, including retrieval, model calls, routing, validation and trace callbacks. It excludes worker queue time and CLI startup. |

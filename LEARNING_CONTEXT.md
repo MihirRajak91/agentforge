@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 10 step 5 complete.** Codex integrated [hybrid retrieval into LangGraph](docs/REVISION.md#day-10-step-5) on `feat/hybrid-search`. Choose `--retrieval hybrid` in the CLI or `config.retrieval` in a queued answer task. Dense search remains the default. The live hybrid reading-club question needed two searches and returned the seven-day quote on line 13 with 2,265 tokens and zero reported cost. The isolated hybrid FastAPI and Celery check passed and cleaned up. Live checks used a temporary 60-second timeout. All 253 tests passed with pgvector enabled. No independent learner assessment today. Next is step 6, compare BM25, dense and hybrid retrieval on the same labeled questions before tuning.
+
+### Day 10 step 4 record
+
 **21 December 2026. Day 10 step 4 complete.** Codex added a [source-scoped hybrid retriever](docs/ARCHITECTURE.md#hybrid-retrieval) on `feat/hybrid-search`. It builds one in-memory BM25 index per batch from stored passages, runs bounded BM25 and dense searches and limits the output after RRF. The [book drop example](docs/REVISION.md#day-10-step-4) demonstrates how candidate depth changes a tie into a clear winner. The local checks required no LLM calls. All 243 tests passed with pgvector enabled. No independent learner assessment today. Next is step 5, integrate hybrid retrieval into the LangGraph answer path while keeping a dense baseline for comparison. Preserve citations and keep RRF scores distinct from cosine similarity.
 
 ### Day 10 step 3 record

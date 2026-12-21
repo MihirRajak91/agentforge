@@ -13,11 +13,12 @@ from app.core.exceptions import PermanentTaskError
 from app.rag.qa import (
     AnswerDraft,
     EvidenceReview,
+    Passages,
+    Search,
     locate_quote,
     resolve_answer,
     unanswered,
 )
-from app.rag.store import SearchHit
 
 MAX_SEARCHES = 2
 
@@ -56,9 +57,9 @@ class QAState(Question, total=False):
     search_ms: float
     query_history: Annotated[list[str], operator.add]
     suggested_query: str | None
-    hits: list[SearchHit]
+    hits: Passages
     has_new_passages: bool
-    supporting_hits: list[SearchHit]
+    supporting_hits: Passages
     draft: AnswerDraft
     usage: Annotated[dict, combined_usage]
     result: dict
@@ -68,11 +69,11 @@ class QAState(Question, total=False):
 class QAContext:
     """Request-specific operations stay outside the graph's data."""
 
-    search: Callable[[str, str], Awaitable[list[SearchHit]]]
+    search: Search
     evaluate: Callable[
-        [str, list[SearchHit], list[str]], Awaitable[tuple[EvidenceReview, dict]]
+        [str, Passages, list[str]], Awaitable[tuple[EvidenceReview, dict]]
     ]
-    generate: Callable[[str, list[SearchHit]], Awaitable[tuple[AnswerDraft, dict]]]
+    generate: Callable[[str, Passages], Awaitable[tuple[AnswerDraft, dict]]]
 
 
 async def retrieve(state: QAState, runtime: Runtime[QAContext]) -> dict:

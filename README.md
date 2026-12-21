@@ -15,7 +15,7 @@ docker compose --profile rag up -d --wait vectors
 uv run python -m scripts.vector_search --index docs/examples/library.md "How long can I borrow a laptop?"
 ```
 
-With the library report indexed and a free OpenRouter key configured, run `uv run python -m scripts.ask --trace "How long can I borrow a laptop?"` for a [cited answer](docs/ARCHITECTURE.md#grounded-answers). The graph can search twice. Each evidence review sends the original question, search history and up to three passages to OpenRouter. The drafting request includes the question and supporting passages.
+With the library report indexed and a free OpenRouter key configured, run `uv run python -m scripts.ask --trace "How long can I borrow a laptop?"` for a [cited answer](docs/ARCHITECTURE.md#grounded-answers). Dense search is the default. Add `--retrieval hybrid` to combine BM25 and dense rankings. The graph can search twice. Each evidence review sends the original question, search history and up to three passages to OpenRouter. The drafting request includes the question and supporting passages.
 
 To compare one search with a second attempt, replay the [six-question benchmark](docs/ARCHITECTURE.md#comparing-retrieval-strategies) offline. This uses the saved results and requires no API key or running services.
 

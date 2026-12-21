@@ -6,8 +6,21 @@ from app.infrastructure.database import create_db_engine, create_session_factory
 from app.llm.base import LibraryWorkflows
 from app.llm.schemas import LLMResponse
 from app.models.task import Task, TaskStatus
+from app.rag import RetrievalMode
 from app.repositories.task import TaskRepository
 from app.services.execution import TaskExecutionService
+
+
+@pytest.mark.parametrize("invalid", ["unknown", None, 12, ["hybrid"]])
+def test_invalid_retrieval_mode_rejected_before_queueing(client, invalid):
+    payload = {
+        "type": "langchain.answer",
+        "input": {"text": "Laptop loan duration?"},
+        "config": {"retrieval": invalid},
+    }
+    response = client.post("/tasks", json=payload)
+    assert response.status_code == 422
+    assert "config.retrieval" in response.text
 
 
 @pytest.mark.asyncio
@@ -51,28 +64,29 @@ async def test_summary_saved_once(test_settings, clean_tasks):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "task_type,method,expected",
+    "task_type,method,config,expected",
     [
-        ("langchain.answer", "answer", {"answered": False, "citations": []}),
-        ("langchain.attendance", "attendance", {"minimum": 401}),
-        ("langchain.extract", "extract", {"report": {"trial_duration_weeks": 6}}),
+        ("langchain.answer", "answer", {}, {"answered": False, "citations": []}),
+        ("langchain.answer", "answer", {"retrieval": "hybrid"}, {"answered": True}),
+        ("langchain.attendance", "attendance", {}, {"minimum": 401}),
+        ("langchain.extract", "extract", {}, {"report": {"trial_duration_weeks": 6}}),
     ],
 )
 async def test_library_task_saved_once(
-    test_settings, clean_tasks, task_type, method, expected
+    test_settings, clean_tasks, task_type, method, config, expected
 ):
     engine = create_db_engine(test_settings)
     factory = create_session_factory(engine)
     text = "Over 400 visitors attended a six-week trial."
     try:
         async with factory.begin() as db:
-            task = Task(type=task_type, input={"text": text})
+            task = Task(type=task_type, input={"text": text}, config=config)
             await TaskRepository(db).create(task)
             task_id = task.id
 
         async with factory() as db:
 
-            async def run_workflow(document):
+            async def run_workflow(document, **kwargs):
                 assert not db.in_transaction()
                 assert document == text
                 return expected
@@ -83,7 +97,12 @@ async def test_library_task_saved_once(
             service = TaskExecutionService(db, factory, library=library)
             await service.execute(task_id)
             await service.execute(task_id)
-            workflow.assert_awaited_once_with(text)
+            if method == "answer":
+                workflow.assert_awaited_once_with(
+                    text, retrieval=RetrievalMode(config.get("retrieval", "dense"))
+                )
+            else:
+                workflow.assert_awaited_once_with(text)
             saved = await db.get(Task, task_id)
             assert saved.status == TaskStatus.COMPLETED
             assert saved.result == expected

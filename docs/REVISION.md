@@ -300,3 +300,16 @@ The [hybrid retriever](../app/rag/hybrid.py) takes up to `candidates` passages f
 | 2 | Equipment, study rooms | Reading club, equipment | Equipment gets 1/61 + 1/62 and wins outright. |
 
 With two candidates, four ranking entries refer to three distinct chunks. Setting `limit=1` still lets both rankings contribute to the winning score of 0.03252247. For “borrowed computer”, only dense retrieval found matches. The same equipment passage ranked first with 0.01639344.
+
+## Day 10 step 5
+
+[`LangChainLibrary.answer`](../app/llm/langchain_library.py) chooses a search function once per answer and passes it into the graph through `QAContext`. This keeps one set of rules for checking evidence, retrying and verifying quotes. The graph reads each hit's document. Dense hits keep their cosine similarity and hybrid hits keep their RRF score.
+
+| Mode | First search | Retry |
+| --- | --- | --- |
+| `dense` (default) | Return up to three cosine matches. | Embed the new query and search the same source. |
+| `hybrid` | Build the keyword index, fuse up to ten results per method and return up to three passages. | Reuse the keyword index and rerun both searches for the new query. |
+
+In a [live hybrid run](ARCHITECTURE.md#grounded-answers), the reading-club question still needed a second search. The query “library laptop borrowing duration loan period” found [the seven-day policy](examples/library.md#L13). Two reviews and one draft used 2,265 tokens. This is one example, so compare the two methods on a shared set of questions before choosing a default.
+
+The [offline tests](../tests/unit/test_hybrid_qa.py) cover a passage promoted from fourth place, a retry with reordered text, missing sources and cleanup after a provider error.

@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
+from contextlib import AsyncExitStack, asynccontextmanager
 from functools import lru_cache
 
 from langchain_core.prompts import ChatPromptTemplate
@@ -9,7 +11,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.exceptions import PermanentTaskError
 from app.rag.embeddings import LocalEmbeddings
+from app.rag.fusion import FusedHit
+from app.rag.hybrid import HybridRetriever
 from app.rag.store import SearchHit, VectorStore, vector_engine
+
+type Passages = Sequence[SearchHit | FusedHit]
+type Search = Callable[[str, str], Awaitable[Passages]]
 
 LIBRARY_SOURCE = "docs/examples/library.md"
 NO_ANSWER = "I couldn't find an answer in the retrieved passages."
@@ -97,8 +104,30 @@ async def retrieve(database_url: str, question: str, source: str) -> list[Search
         await engine.dispose()
 
 
+@asynccontextmanager
+async def hybrid_search(database_url: str) -> AsyncIterator[Search]:
+    """Keep a keyword snapshot for one run. Count setup in its first search."""
+    async with AsyncExitStack() as stack:
+        retriever = None
+
+        async def search(query: str, source: str) -> list[FusedHit]:
+            nonlocal retriever
+            if retriever is None:
+                embeddings = await asyncio.to_thread(_embeddings)
+                engine = vector_engine(database_url)
+                stack.push_async_callback(engine.dispose)
+                retriever = await stack.enter_async_context(
+                    HybridRetriever.open(VectorStore(engine), embeddings, source)
+                )
+            if source != retriever.source:
+                raise PermanentTaskError("Cannot switch sources during an answer")
+            return await retriever.search(query)
+
+        yield search
+
+
 def prompt_input(
-    question: str, hits: list[SearchHit], *, query_history: list[str] | None = None
+    question: str, hits: Passages, *, query_history: list[str] | None = None
 ) -> dict[str, str]:
     passages = [
         {"passage": i, "text": hit.document.page_content}
@@ -114,7 +143,7 @@ def unanswered() -> dict:
     return {"answered": False, "answer": NO_ANSWER, "citations": []}
 
 
-def locate_quote(item: Evidence, hits: list[SearchHit]) -> tuple[SearchHit, int]:
+def locate_quote(item: Evidence, hits: Passages) -> tuple[SearchHit | FusedHit, int]:
     if item.passage > len(hits):
         raise PermanentTaskError("Citation refers to an unknown passage")
     hit = hits[item.passage - 1]
@@ -124,7 +153,7 @@ def locate_quote(item: Evidence, hits: list[SearchHit]) -> tuple[SearchHit, int]
     return hit, offset
 
 
-def resolve_answer(draft: AnswerDraft, hits: list[SearchHit]) -> dict:
+def resolve_answer(draft: AnswerDraft, hits: Passages) -> dict:
     if not draft.has_evidence:
         return unanswered()
 

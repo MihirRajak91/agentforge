@@ -2,7 +2,7 @@
 
 import asyncio
 from collections.abc import Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from dataclasses import dataclass, field
 from functools import partial
 from time import perf_counter
@@ -20,6 +20,7 @@ from app.llm.extraction import LibraryReport, VisitorCount
 from app.llm.langchain_model import openrouter_model
 from app.llm.schemas import LLMUsage
 from app.llm.tools import minimum_visitors
+from app.rag import RetrievalMode
 from app.rag.graph import QAContext, Question, qa_graph
 from app.rag.qa import (
     EVALUATION_PROMPT,
@@ -27,10 +28,11 @@ from app.rag.qa import (
     QA_PROMPT,
     AnswerDraft,
     EvidenceReview,
+    Passages,
+    hybrid_search,
     prompt_input,
     retrieve,
 )
-from app.rag.store import SearchHit
 
 _COUNTS = (
     "Preserve the original number. 'Over 20' means greater_than 20, "
@@ -149,7 +151,7 @@ class LangChainLibrary:
         return {"report": report.model_dump(), "usage": metadata}
 
     async def _evaluate_evidence(
-        self, question: str, hits: list[SearchHit], query_history: list[str]
+        self, question: str, hits: Passages, query_history: list[str]
     ) -> tuple[EvidenceReview, dict]:
         return await self._structured(
             EVALUATION_PROMPT,
@@ -158,7 +160,7 @@ class LangChainLibrary:
         )
 
     async def _draft_answer(
-        self, question: str, hits: list[SearchHit]
+        self, question: str, hits: Passages
     ) -> tuple[AnswerDraft, dict]:
         return await self._structured(
             QA_PROMPT, prompt_input(question, hits), AnswerDraft
@@ -169,16 +171,32 @@ class LangChainLibrary:
         question: str,
         *,
         source: str = LIBRARY_SOURCE,
+        retrieval: RetrievalMode = RetrievalMode.DENSE,
         on_step: Callable[[str], None] | None = None,
         on_suggestion: Callable[[str], None] | None = None,
         metrics: QAMetrics | None = None,
     ) -> dict:
         inputs = Question(question=question, source=source)
-        context = QAContext(
-            search=partial(retrieve, self.settings.database_url),
-            evaluate=self._evaluate_evidence,
-            generate=self._draft_answer,
+        database_url = self.settings.database_url
+        session = (
+            hybrid_search(database_url)
+            if RetrievalMode(retrieval) == RetrievalMode.HYBRID
+            else nullcontext(partial(retrieve, database_url))
         )
+        async with session as search:
+            context = QAContext(search, self._evaluate_evidence, self._draft_answer)
+            return await self._run_graph(
+                inputs, context, on_step, on_suggestion, metrics
+            )
+
+    @staticmethod
+    async def _run_graph(
+        inputs: Question,
+        context: QAContext,
+        on_step: Callable[[str], None] | None,
+        on_suggestion: Callable[[str], None] | None,
+        metrics: QAMetrics | None,
+    ) -> dict:
         if on_step is None and on_suggestion is None and metrics is None:
             output = await qa_graph.ainvoke(inputs, context=context)
             return output["result"]
