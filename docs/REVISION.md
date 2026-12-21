@@ -124,3 +124,17 @@ Compare the same two [library questions](ARCHITECTURE.md#grounded-answers) with 
 The [retrieval code](../app/rag/qa.py) numbers the top three passages. The model supplies an answer and quotes with passage numbers. Python checks for an exact match and counts newlines from the stored chunk's starting line. This narrows the citation from lines 11–13 to line 13.
 
 Three cases matter when debugging. No indexed source is a setup error and skips the model. Missing evidence yields an unanswered result with no citations. A fabricated quote or an invalid passage number fails validation. Exact matching confirms where the quote came from. A person or an evaluator still has to check whether the quote supports the answer.
+
+## Day 8 LangGraph
+
+[Run both traced questions](ARCHITECTURE.md#grounded-answers). Both search the same library document and call the model once. The loan duration goes through `verify_citations`. The missing late fee goes through `abstain`.
+
+| Concept | Where it appears in [graph.py](../app/rag/graph.py) |
+| --- | --- |
+| State | `QAState` holds the question, source, retrieved hits, draft, usage and result. |
+| Node | Each function reads state and returns the fields that changed. |
+| Edge | Retrieval leads to drafting. |
+| Conditional edge | `route_draft` chooses a branch based on the presence of an answer and evidence. |
+| Runtime context | `QAContext` supplies functions for this request. Tests substitute fakes. |
+
+The decision happens after drafting. A similar passage may discuss laptops without mentioning a late fee. A claimed quote still needs to match the retrieved text. Run `uv run pytest tests/unit/test_qa_graph.py -q` to check the graph without making live calls.

@@ -110,8 +110,8 @@ Stop the optional service with `docker compose --profile rag stop vectors`. The 
 Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. These two commands each make one model request when retrieval succeeds.
 
 ```powershell
-uv run python -m scripts.ask "How long can I borrow a laptop?"
-uv run python -m scripts.ask "How much is the late fee for a laptop?"
+uv run python -m scripts.ask --trace "How long can I borrow a laptop?"
+uv run python -m scripts.ask --trace "How much is the late fee for a laptop?"
 ```
 
 The [CLI](../scripts/ask.py) defaults to `docs/examples/library.md`. To ask about a different indexed document, pass `--source` followed by the same path used with `--index`. The local embedding model encodes the question. PostgreSQL restricts retrieval to that source and returns up to three chunks. **The question and retrieved text go to OpenRouter.** Use documents you are comfortable sharing with the provider. Source paths and citation line numbers stay local.
@@ -128,3 +128,20 @@ For queued execution, restart the worker with the new code and submit the follow
 ```
 
 Use `uv run python -m scripts.verify_pipeline --live-langchain answer` to test the API and worker together. It reads the local vector index and uses a temporary schema for task state.
+
+## LangGraph routing
+
+The CLI and the worker use the same [compiled graph](../app/rag/graph.py). The optional `--trace` flag prints completed node names in order during a single run. The normal answer and verified quotes follow the trace.
+
+```mermaid
+flowchart TD
+    A[Question and source] --> B[retrieve]
+    B --> C[draft_answer]
+    C --> D{Answer and evidence present?}
+    D -->|Yes| E[verify_citations]
+    D -->|No| F[abstain]
+    E --> G[Cited answer]
+    F --> H[No answer found]
+```
+
+The graph keeps intermediate passages, the draft and usage in per-run memory. The final result contains only the answer, its status, citations and usage. Runtime context supplies the search and generation functions. Missing indexes fail before inference. Invalid quotes fail verification. Transient provider errors propagate to the existing task retry policy. A new attempt starts the graph from the beginning.

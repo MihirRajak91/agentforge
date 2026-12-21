@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 8 complete. Next is Day 9 agentic RAG.** Codex implemented a LangGraph StateGraph shared by the CLI and Celery. The [live trace](docs/ARCHITECTURE.md#langgraph-routing) verified the line 13 loan answer and the late-fee abstention. The worker saved the cited answer. All three live calls reported zero cost with a temporary 60-second timeout. All 185 tests passed with vector tests enabled. No independent learner assessment today. The learner asked how HNSW is used. The four-row query plan sorted by cosine distance after a primary key lookup. HNSW performance benchmarking remains open. [Revision notes](docs/REVISION.md#day-8-langgraph) cover state, nodes and branching. Next, add a bounded query reformulation path, keep the original question, track total usage across attempts and test that the graph stops when no new evidence is available.
+
+### Day 7 record
+
 **21 December 2026. Day 7 complete. Next is Day 8 LangGraph.** Codex added [grounded question answering](docs/ARCHITECTURE.md#grounded-answers) to the CLI and worker. A live loan question returned seven days with an exact quote on line 13. A late-fee question returned no answer with no citations after a connection failure and a manual rerun. The isolated worker check exited early once and passed on rerun with a 60-second timeout override. The cause of the early exit remains unknown. All 179 tests passed with pgvector enabled. No independent learner assessment today. Keep sessions build-first. [Revision notes](docs/REVISION.md#day-7-grounded-answers) explain why an exact quote does not prove the conclusion. Next, turn retrieval, answer drafting and citation validation into LangGraph nodes with an explicit insufficient-evidence branch.
 
 ### Day 6 record
@@ -178,7 +182,7 @@ The [developer handover](docs/HANDOVER.md) contains setup, API examples, a code 
 
 ## Remaining roadmap
 
-The **21 study days** are milestones with flexible timing. Days 1 through 7 have working implementations. LangChain starts on Day 3 and LangGraph moves to Day 8.
+The **21 study days** are milestones with flexible timing. Days 1 through 8 have working implementations. LangChain starts on Day 3 and LangGraph on Day 8.
 
 | Day | Focus | Evidence to produce |
 | --- | --- | --- |
