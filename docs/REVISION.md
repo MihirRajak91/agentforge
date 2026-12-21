@@ -144,3 +144,14 @@ The decision happens after drafting. A similar passage may discuss laptops witho
 In [QAState](../app/rag/graph.py), `question` keeps the user's wording, `search_query` holds the current search and `query_history` records completed searches. The retrieval node returns a one-item list for each search. LangGraph uses `operator.add` to concatenate it with the existing history. Count searches with `len(query_history)`.
 
 The production graph still searches once. The [alternate-query test](../tests/unit/test_qa_graph.py) simulates a second search for “laptop borrowing duration” and checks that drafting still answers “Can I take a computer home for a week?”
+
+## Day 9 step 2
+
+Cosine similarity can find the same laptop policy for two questions. [`evaluate_evidence`](../app/rag/graph.py) asks whether the passages contain the facts needed to answer the original question. The graph checks the reviewer's quotes and sends only the matching passages to the drafting model.
+
+| Question | What the passage says | Live result |
+| --- | --- | --- |
+| How long can I borrow a laptop? | “Laptop loans last seven days.” | Two model calls. The answer cited [line 13](examples/library.md#L13). |
+| How much is the late fee for a laptop? | No fee amount appears. | One model call. The graph stopped before drafting. |
+
+An exact match proves the quote appears in the passage. The reviewer can still misjudge whether it answers the question. The graph checks citations again after drafting. Use the [trace commands](ARCHITECTURE.md#grounded-answers) to see both paths.

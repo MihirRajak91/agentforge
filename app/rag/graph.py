@@ -9,7 +9,13 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
 from app.core.exceptions import PermanentTaskError
-from app.rag.qa import AnswerDraft, resolve_answer, unanswered
+from app.rag.qa import (
+    AnswerDraft,
+    EvidenceReview,
+    locate_quote,
+    resolve_answer,
+    unanswered,
+)
 from app.rag.store import SearchHit
 
 
@@ -27,6 +33,7 @@ class QAState(Question, total=False):
     search_query: str
     query_history: Annotated[list[str], operator.add]
     hits: list[SearchHit]
+    supporting_hits: list[SearchHit]
     draft: AnswerDraft
     usage: dict
     result: dict
@@ -37,6 +44,7 @@ class QAContext:
     """Request-specific operations stay outside the graph's data."""
 
     search: Callable[[str, str], Awaitable[list[SearchHit]]]
+    evaluate: Callable[[str, list[SearchHit]], Awaitable[tuple[EvidenceReview, dict]]]
     generate: Callable[[str, list[SearchHit]], Awaitable[tuple[AnswerDraft, dict]]]
 
 
@@ -51,9 +59,43 @@ async def retrieve(state: QAState, runtime: Runtime[QAContext]) -> dict:
     return {"search_query": query, "query_history": [query], "hits": hits}
 
 
+async def evaluate_evidence(state: QAState, runtime: Runtime[QAContext]) -> dict:
+    hits = state["hits"]
+    review, usage = await runtime.context.evaluate(state["question"], hits)
+    selected = set()
+    if review.sufficient:
+        for item in review.evidence:
+            locate_quote(item, hits)
+            selected.add(item.passage)
+    # Preserve retrieval order, even when several quotes cite the same passage.
+    supporting = [hit for i, hit in enumerate(hits, 1) if i in selected]
+    return {"supporting_hits": supporting, "usage": usage}
+
+
+def route_evidence(state: QAState) -> Literal["draft_answer", "abstain"]:
+    return "draft_answer" if state["supporting_hits"] else "abstain"
+
+
 async def draft_answer(state: QAState, runtime: Runtime[QAContext]) -> dict:
-    draft, usage = await runtime.context.generate(state["question"], state["hits"])
-    return {"draft": draft, "usage": usage}
+    draft, usage = await runtime.context.generate(
+        state["question"], state["supporting_hits"]
+    )
+    return {"draft": draft, "usage": combined_usage(state["usage"], usage)}
+
+
+def combined_usage(review: dict, draft: dict) -> dict:
+    """Report both requests, including when the free router switches models."""
+    total = draft.copy()
+    for key in ("prompt_tokens", "completion_tokens", "total_tokens", "latency_ms"):
+        total[key] = review[key] + draft[key]
+    total["cost"] = (
+        None
+        if review["cost"] is None or draft["cost"] is None
+        else review["cost"] + draft["cost"]
+    )
+    if review["model"] != draft["model"]:
+        total["model"] = f"{review['model']} + {draft['model']}"
+    return total
 
 
 def route_draft(state: QAState) -> Literal["verify_citations", "abstain"]:
@@ -61,7 +103,7 @@ def route_draft(state: QAState) -> Literal["verify_citations", "abstain"]:
 
 
 def verify_citations(state: QAState) -> Answer:
-    validated = resolve_answer(state["draft"], state["hits"])
+    validated = resolve_answer(state["draft"], state["supporting_hits"])
     return {"result": {**validated, "usage": state["usage"]}}
 
 
@@ -74,11 +116,13 @@ def build_graph():
         QAState, context_schema=QAContext, input_schema=Question, output_schema=Answer
     )
     graph.add_node(retrieve)
+    graph.add_node(evaluate_evidence)
     graph.add_node(draft_answer)
     graph.add_node(verify_citations)
     graph.add_node(abstain)
     graph.add_edge(START, "retrieve")
-    graph.add_edge("retrieve", "draft_answer")
+    graph.add_edge("retrieve", "evaluate_evidence")
+    graph.add_conditional_edges("evaluate_evidence", route_evidence)
     graph.add_conditional_edges("draft_answer", route_draft)
     graph.add_edge("verify_citations", END)
     graph.add_edge("abstain", END)

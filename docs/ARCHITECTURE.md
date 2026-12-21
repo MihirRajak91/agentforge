@@ -107,7 +107,7 @@ Stop the optional service with `docker compose --profile rag stop vectors`. The 
 
 ## Grounded answers
 
-Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. These two commands each make one model request when retrieval succeeds.
+Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. After retrieval, the graph makes one model request to evaluate the evidence. It makes a second request to draft an answer only if the review identifies enough evidence.
 
 ```powershell
 uv run python -m scripts.ask --trace "How long can I borrow a laptop?"
@@ -116,7 +116,9 @@ uv run python -m scripts.ask --trace "How much is the late fee for a laptop?"
 
 The [CLI](../scripts/ask.py) defaults to `docs/examples/library.md`. To ask about a different indexed document, pass `--source` followed by the same path used with `--index`. The local embedding model encodes the question. PostgreSQL restricts retrieval to that source and returns up to three chunks. **The question and retrieved text go to OpenRouter.** Use documents you are comfortable sharing with the provider. Source paths and citation line numbers stay local.
 
-The [LangChain workflow](../app/llm/langchain_library.py) asks for an answer and supporting quotes. [Citation resolution](../app/rag/qa.py) checks each passage number and locates the exact quote in the indexed text. A blank answer or missing evidence yields `answered=false`. A nonexistent passage or fabricated quote fails validation. A quote can be genuine and still fail to support the conclusion, so inspect the evidence for important claims. Re-index after editing a document to refresh the line numbers.
+The [LangChain workflow](../app/llm/langchain_library.py) asks whether the passages answer the original question and requests exact quotes. If the reviewer says yes, [quote validation](../app/rag/qa.py) checks each passage number and locates each quote in the indexed text. Only passages with verified quotes reach the drafting model, in retrieval order. The graph checks the draft's citations against this shorter list.
+
+Insufficient evidence, missing quotes or a blank answer yield `answered=false`. A nonexistent passage or fabricated quote fails validation. A quote can be genuine and still fail to support the conclusion, so inspect the evidence for important claims. Re-index after editing a document to refresh the line numbers.
 
 For queued execution, restart the worker with the new code and submit the following body to `POST /tasks`. The worker only searches the sample library document. Poll `GET /tasks/{id}` for `result.answer`, `result.citations`, `result.answered` and `result.usage`.
 
@@ -136,12 +138,15 @@ The CLI and the worker use the same [compiled graph](../app/rag/graph.py). The o
 ```mermaid
 flowchart TD
     A[Question and source] --> B[retrieve]
-    B --> C[draft_answer]
+    B --> R[evaluate_evidence]
+    R --> S{Sufficient evidence with verified quotes?}
+    S -->|Yes| C[draft_answer]
+    S -->|No| F[abstain]
     C --> D{Answer and evidence present?}
     D -->|Yes| E[verify_citations]
-    D -->|No| F[abstain]
+    D -->|No| F
     E --> G[Cited answer]
     F --> H[No answer found]
 ```
 
-The graph keeps intermediate passages, the draft and usage in per-run memory. The final result contains only the answer, its status, citations and usage. Runtime context supplies the search and generation functions. Missing indexes fail before inference. Invalid quotes fail verification. Transient provider errors propagate to the existing task retry policy. A new attempt starts the graph from the beginning.
+The graph keeps intermediate passages, the draft and usage in per-run memory. The final result contains only the answer, its status, citations and usage. Usage includes evaluation and any drafting request. If either cost is unknown, the combined cost stays unknown. Runtime context supplies the search, evaluation and generation functions. Missing indexes fail before inference. Invalid quotes fail verification. Transient provider errors propagate to the existing task retry policy. A new attempt starts the graph from the beginning.

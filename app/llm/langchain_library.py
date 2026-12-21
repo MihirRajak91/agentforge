@@ -21,9 +21,11 @@ from app.llm.schemas import LLMUsage
 from app.llm.tools import minimum_visitors
 from app.rag.graph import QAContext, Question, qa_graph
 from app.rag.qa import (
+    EVALUATION_PROMPT,
     LIBRARY_SOURCE,
     QA_PROMPT,
     AnswerDraft,
+    EvidenceReview,
     prompt_input,
     retrieve,
 )
@@ -124,6 +126,13 @@ class LangChainLibrary:
         )
         return {"report": report.model_dump(), "usage": metadata}
 
+    async def _evaluate_evidence(
+        self, question: str, hits: list[SearchHit]
+    ) -> tuple[EvidenceReview, dict]:
+        return await self._structured(
+            EVALUATION_PROMPT, prompt_input(question, hits), EvidenceReview
+        )
+
     async def _draft_answer(
         self, question: str, hits: list[SearchHit]
     ) -> tuple[AnswerDraft, dict]:
@@ -141,6 +150,7 @@ class LangChainLibrary:
         inputs = Question(question=question, source=source)
         context = QAContext(
             search=partial(retrieve, self.settings.database_url),
+            evaluate=self._evaluate_evidence,
             generate=self._draft_answer,
         )
         if on_step is None:

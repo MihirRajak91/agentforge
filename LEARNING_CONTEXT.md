@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 9 step 2 complete.** Codex added [evidence evaluation before drafting](docs/REVISION.md#day-9-step-2) on `feat/agentic-rag`. The live loan question returned seven days with a line 13 citation. The late-fee question stopped after evaluation. Both runs reported zero cost with a temporary 60-second timeout. All 193 tests passed with pgvector enabled. No independent learner assessment today. Next is step 3, reformulate the search query when evidence is insufficient while preserving the original question. Add the retry loop in a later step.
+
+### Day 9 step 1 record
+
 **21 December 2026. Day 9 step 1 complete.** Codex added internal search query and history fields on `feat/agentic-rag`. The graph still runs a single search. A test supplied an alternate query and verified that history appended both searches while the original question reached the model. All 36 focused tests passed offline. [Revision notes](docs/REVISION.md#day-9-step-1) explain the reducer. Next is step 2, evaluate whether the passages answer the original question. Continue one step at a time.
 
 ### Day 8 record

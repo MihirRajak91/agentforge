@@ -110,6 +110,10 @@ async def test_question_answering(monkeypatch, supported, trace):
 
     def handle(request):
         requests.append(json.loads(request.content))
+        if len(requests) == 1:
+            return completion(
+                json.dumps({"sufficient": supported, "evidence": draft["evidence"]})
+            )
         return completion(json.dumps(draft))
 
     settings = Settings(
@@ -124,17 +128,16 @@ async def test_question_answering(monkeypatch, supported, trace):
             question, source="loans.md", on_step=steps.append if trace else None
         )
     if trace:
-        assert steps == [
-            "retrieve",
-            "draft_answer",
-            "verify_citations" if supported else "abstain",
-        ]
+        assert steps == ["retrieve", "evaluate_evidence"] + (
+            ["draft_answer", "verify_citations"] if supported else ["abstain"]
+        )
     assert set(result) == {"answered", "answer", "citations", "usage"}
     retrieval.assert_awaited_once_with("unused", question, "loans.md")
-    [payload] = requests
-    assert quote in payload["messages"][-1]["content"]
+    assert len(requests) == (2 if supported else 1)
+    assert all(quote in payload["messages"][-1]["content"] for payload in requests)
+    assert requests[0]["response_format"]["json_schema"]["name"] == "EvidenceReview"
     assert result["answered"] == supported
-    assert result["usage"]["total_tokens"] == 10
+    assert result["usage"]["total_tokens"] == 10 * len(requests)
     if supported:
         assert result["citations"][0]["line_start"] == 13
     else:
