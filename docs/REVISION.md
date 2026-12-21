@@ -198,3 +198,19 @@ Run the [trace commands](ARCHITECTURE.md#grounded-answers) for a live comparison
 In a live run, “How much does the library charge for an overdue laptop?” and its rewrite both returned passages starting on lines 11, 1 and 7. The trace was `retrieve → evaluate_evidence → retrieve → abstain`. Two searches used one model call and 2,338 tokens. The model may choose a different rewrite on another run.
 
 The check compares exact text. A paraphrase or whitespace edit counts as new. The [graph tests](../tests/unit/test_qa_graph.py) cover repeats, changed rankings, subsets and recovery with one new passage.
+
+## Day 9 step 6
+
+The [graph](../app/rag/graph.py) uses `usage: Annotated[dict, combined_usage]`. A reviewer or drafter returns the usage for **one call**. LangGraph applies the reducer to update the **running total**. The CLI reads the individual updates with `stream_mode="updates"`.
+
+In one live [reading-club and laptop run](ARCHITECTURE.md#grounded-answers), the second search recovered the seven-day policy. The free router used three different models.
+
+| Completed node | Tokens in this update | Running total |
+| --- | ---: | ---: |
+| First evidence review | 1,517 | 1,517 |
+| Second evidence review | 1,621 | 3,138 |
+| Draft answer | 537 | 3,675 |
+
+Add the individual updates or read the final total once. Summing the running totals would count the first review three times. The two searches took 819 ms combined. Model calls took 23,044 ms and the entire graph took 23,922 ms. These timings describe one run.
+
+Try `uv run pytest tests/unit/test_ask.py -q` for an offline example with three model calls and one missing cost. The [trace guide](ARCHITECTURE.md#reading-the-usage-trace) explains each timer.

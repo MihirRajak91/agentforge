@@ -3,6 +3,7 @@
 import operator
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from time import perf_counter
 from typing import Annotated, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -21,6 +22,25 @@ from app.rag.store import SearchHit
 MAX_SEARCHES = 2
 
 
+def combined_usage(previous: dict, current: dict) -> dict:
+    """Reduce individual model updates into the running total in graph state."""
+    if not previous:
+        return current
+    total = current.copy()
+    for key in ("prompt_tokens", "completion_tokens", "total_tokens", "latency_ms"):
+        total[key] = previous[key] + current[key]
+    total["cost"] = (
+        None
+        if previous["cost"] is None or current["cost"] is None
+        else previous["cost"] + current["cost"]
+    )
+    models = previous["model"].split(" + ")
+    if current["model"] not in models:
+        models.append(current["model"])
+    total["model"] = " + ".join(models)
+    return total
+
+
 class Question(TypedDict):
     question: str
     source: str
@@ -33,13 +53,14 @@ class Answer(TypedDict):
 class QAState(Question, total=False):
     # Only the search query can change. Drafting always uses the user's question.
     search_query: str
+    search_ms: float
     query_history: Annotated[list[str], operator.add]
     suggested_query: str | None
     hits: list[SearchHit]
     has_new_passages: bool
     supporting_hits: list[SearchHit]
     draft: AnswerDraft
-    usage: dict
+    usage: Annotated[dict, combined_usage]
     result: dict
 
 
@@ -56,7 +77,9 @@ class QAContext:
 
 async def retrieve(state: QAState, runtime: Runtime[QAContext]) -> dict:
     query = state.get("suggested_query") or state["question"]
+    start = perf_counter()
     hits = await runtime.context.search(query, state["source"])
+    search_ms = (perf_counter() - start) * 1000
     if not hits:
         raise PermanentTaskError(
             "No indexed passages for that source. Index it with scripts.vector_search first."
@@ -65,6 +88,7 @@ async def retrieve(state: QAState, runtime: Runtime[QAContext]) -> dict:
     previous = {hit.document.page_content for hit in state.get("hits", [])}
     return {
         "search_query": query,
+        "search_ms": search_ms,
         "query_history": [query],
         "hits": hits,
         "has_new_passages": any(
@@ -93,7 +117,7 @@ async def evaluate_evidence(state: QAState, runtime: Runtime[QAContext]) -> dict
     return {
         "supporting_hits": supporting,
         "suggested_query": None if review.sufficient else review.suggested_query,
-        "usage": combined_usage(state.get("usage"), usage),
+        "usage": usage,
     }
 
 
@@ -114,26 +138,7 @@ async def draft_answer(state: QAState, runtime: Runtime[QAContext]) -> dict:
     draft, usage = await runtime.context.generate(
         state["question"], state["supporting_hits"]
     )
-    return {"draft": draft, "usage": combined_usage(state["usage"], usage)}
-
-
-def combined_usage(previous: dict | None, current: dict) -> dict:
-    """Include every review and draft in this graph run."""
-    if previous is None:
-        return current
-    total = current.copy()
-    for key in ("prompt_tokens", "completion_tokens", "total_tokens", "latency_ms"):
-        total[key] = previous[key] + current[key]
-    total["cost"] = (
-        None
-        if previous["cost"] is None or current["cost"] is None
-        else previous["cost"] + current["cost"]
-    )
-    models = previous["model"].split(" + ")
-    if current["model"] not in models:
-        models.append(current["model"])
-    total["model"] = " + ".join(models)
-    return total
+    return {"draft": draft, "usage": usage}
 
 
 def route_draft(state: QAState) -> Literal["verify_citations", "abstain"]:

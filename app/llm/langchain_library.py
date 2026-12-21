@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import Callable
 from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
 from functools import partial
 from time import perf_counter
 
@@ -81,6 +82,27 @@ def usage(message: AIMessage, start: float, expected: str) -> dict:
     ).model_dump()
 
 
+@dataclass
+class QAMetrics:
+    """One graph run's measurements. Use separate instances for concurrent runs."""
+
+    search_ms: list[float] = field(default_factory=list)
+    calls: list[tuple[str, dict]] = field(default_factory=list)
+    elapsed_ms: float = 0.0
+
+    def reset(self) -> None:
+        self.search_ms.clear()
+        self.calls.clear()
+        self.elapsed_ms = 0.0
+
+    def record(self, node: str, changes: dict) -> None:
+        if "search_ms" in changes:
+            self.search_ms.append(changes["search_ms"])
+        # Streamed updates contain only this call. The final result holds the sum.
+        if "usage" in changes:
+            self.calls.append((node, changes["usage"].copy()))
+
+
 class LangChainLibrary:
     def __init__(self, http: httpx.AsyncClient, settings: Settings):
         self.http = http
@@ -149,6 +171,7 @@ class LangChainLibrary:
         source: str = LIBRARY_SOURCE,
         on_step: Callable[[str], None] | None = None,
         on_suggestion: Callable[[str], None] | None = None,
+        metrics: QAMetrics | None = None,
     ) -> dict:
         inputs = Question(question=question, source=source)
         context = QAContext(
@@ -156,21 +179,28 @@ class LangChainLibrary:
             evaluate=self._evaluate_evidence,
             generate=self._draft_answer,
         )
-        if on_step is None and on_suggestion is None:
+        if on_step is None and on_suggestion is None and metrics is None:
             output = await qa_graph.ainvoke(inputs, context=context)
             return output["result"]
 
         result = None
+        if metrics is not None:
+            metrics.reset()
+        start = perf_counter()
         async for update in qa_graph.astream(
             inputs, context=context, stream_mode="updates"
         ):
             for node, changes in update.items():
+                if metrics is not None:
+                    metrics.record(node, changes)
                 if on_step is not None:
                     on_step(node)
                 if on_suggestion is not None and changes.get("suggested_query"):
                     on_suggestion(changes["suggested_query"])
                 if "result" in changes:
                     result = changes["result"]
+        if metrics is not None:
+            metrics.elapsed_ms = (perf_counter() - start) * 1000
         if result is None:
             raise PermanentTaskError("Graph ended without an answer")
         return result

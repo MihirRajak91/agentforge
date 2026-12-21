@@ -134,7 +134,7 @@ Use `uv run python -m scripts.verify_pipeline --live-langchain answer` to test t
 
 ## LangGraph routing
 
-The CLI and the worker use the same [compiled graph](../app/rag/graph.py). The optional `--trace` flag prints completed node names in order and any suggested search. The normal answer and verified quotes follow the trace.
+The CLI and the worker use the same [compiled graph](../app/rag/graph.py). With `--trace`, the CLI prints completed nodes in order and any suggested search, then the answer, verified quotes and a usage breakdown.
 
 The evaluator receives the original question, numbered passages from the current search and completed searches. When evidence is missing, the same model call can propose one alternative search of up to 256 characters or return `null`. The graph retries retrieval once if the suggestion differs from earlier queries after ignoring case and whitespace differences. It keeps the same source and original question. Only completed searches enter `query_history`. A suggestion printed after the second review cannot trigger a third search.
 
@@ -159,3 +159,16 @@ flowchart TD
 ```
 
 The graph keeps intermediate passages, the draft and usage in per-run memory. The final result contains only the answer, its status, citations and usage. Usage sums tokens, model latency and cost across all reviews and the optional draft. If any cost is unknown, the combined cost stays unknown. Runtime context supplies the search, evaluation and generation functions. Missing indexes fail before inference. Invalid quotes fail verification. Transient provider errors propagate to the existing task retry policy. A new worker attempt starts the graph from the beginning.
+
+## Reading the usage trace
+
+Run the [sample questions](#grounded-answers) with `--trace`. A search and a model call are counted separately. A second search that returns the same passages adds retrieval time and no model tokens.
+
+| Measurement | What it includes |
+| --- | --- |
+| Search | Local embedding, including the first model load if needed, and the vector database operation including connection setup and cleanup. |
+| Model call | Node name, actual model, input and output tokens, total tokens, time awaiting the LangChain request and reported cost. |
+| Model total | Usage across all completed reviews and drafting. An unreported cost appears as `unknown`. |
+| Graph elapsed | Wall time for the graph, including retrieval, model calls, routing, validation and trace callbacks. It excludes worker queue time and CLI startup. |
+
+The [usage reducer](../app/rag/graph.py) combines each call into `result.usage`. The [trace collector](../app/llm/langchain_library.py) reads individual node updates during that same run. It retains timings and model usage without passage or query text. The worker stores the aggregate only. Timings are rounded for display after summation.

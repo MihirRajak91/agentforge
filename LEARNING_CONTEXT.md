@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 9 step 6 complete.** Codex added [per-run usage tracing](docs/REVISION.md#day-9-step-6) on `feat/agentic-rag`. The CLI reports search timings, individual model calls, totals and elapsed graph time. The worker result schema stays the same. The live reading-club question recovered the loan answer after two searches and three model calls (3,675 tokens, 23.922 seconds). The overdue-laptop question abstained after one search and one review (1,468 tokens). Both reported zero cost with a temporary 60-second timeout. All 211 tests passed with pgvector enabled. No independent learner assessment today. Next is step 7, benchmark the single-search and bounded retry paths on the same questions. Compare answer quality, call counts, tokens and latency. Account for model variation and first-load overhead.
+
+### Day 9 step 5 record
+
 **21 December 2026. Day 9 step 5 complete.** Codex added a [check for repeated passages](docs/REVISION.md#day-9-step-5) on `feat/agentic-rag`. Two searches for an overdue laptop charge returned the same passages. The live graph skipped the second review and abstained after one model call, with 2,338 tokens and zero reported cost under a temporary 60-second timeout. All 208 tests passed with pgvector enabled. No independent learner assessment today. Next is step 6, review cumulative usage across the different paths. Step 4 already sums tokens, cost and model latency. Use the trace to make the number of searches and model calls easy to compare before benchmarking.
 
 ### Day 9 step 4 record

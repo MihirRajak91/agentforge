@@ -7,7 +7,7 @@ from langchain_core.documents import Document
 
 from app.core.config import Settings
 from app.core.exceptions import PermanentTaskError, RetryableTaskError
-from app.llm.langchain_library import LangChainLibrary
+from app.llm.langchain_library import LangChainLibrary, QAMetrics
 from app.rag.store import SearchHit
 
 pytestmark = pytest.mark.asyncio
@@ -139,12 +139,14 @@ async def test_question_answering(monkeypatch, supported, new_passage, trace):
     )
     steps = []
     suggestions = []
+    metrics = QAMetrics() if trace else None
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as http:
         result = await LangChainLibrary(http, settings).answer(
             question,
             source="loans.md",
             on_step=steps.append if trace else None,
             on_suggestion=suggestions.append if trace else None,
+            metrics=metrics,
         )
     if trace:
         expected = ["retrieve", "evaluate_evidence"]
@@ -156,6 +158,19 @@ async def test_question_answering(monkeypatch, supported, new_passage, trace):
                 expected.append("evaluate_evidence")
             expected.append("abstain")
         assert steps == expected
+        assert len(metrics.search_ms) == retrieval.await_count
+        assert all(ms >= 0 for ms in metrics.search_ms)
+        assert [node for node, _ in metrics.calls] == [
+            name for name in steps if name in {"evaluate_evidence", "draft_answer"}
+        ]
+        assert len(metrics.calls) == len(requests)
+        assert all(call_usage["total_tokens"] == 10 for _, call_usage in metrics.calls)
+        assert sum(u["latency_ms"] for _, u in metrics.calls) == pytest.approx(
+            result["usage"]["latency_ms"]
+        )
+        assert (
+            metrics.elapsed_ms >= sum(metrics.search_ms) + result["usage"]["latency_ms"]
+        )
     assert suggestions == ([suggestion] if trace and not supported else [])
     assert set(result) == {"answered", "answer", "citations", "usage"}
     searches = [question] if supported else [question, suggestion]
@@ -180,6 +195,32 @@ async def test_question_answering(monkeypatch, supported, new_passage, trace):
             assert retry_input["question"] == question
             assert retry_input["previous_searches"] == searches
         assert result["citations"] == []
+
+
+async def test_metrics_only_are_scoped_to_one_run(monkeypatch):
+    passage = SearchHit(Document(page_content="Private passage."), 0.8)
+    monkeypatch.setattr(
+        "app.llm.langchain_library.retrieve", AsyncMock(return_value=[passage])
+    )
+    response = json.dumps(
+        {"sufficient": False, "evidence": [], "suggested_query": None}
+    )
+    settings = Settings(
+        database_url="unused",
+        openrouter_api_key="fake",
+        openrouter_model="openrouter/free",
+    )
+    metrics = QAMetrics()
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: completion(response))
+    ) as http:
+        library = LangChainLibrary(http, settings)
+        for question in ("Late fees?", "Replacement costs?"):
+            result = await library.answer(question, metrics=metrics)
+            assert len(metrics.search_ms) == 1
+            assert metrics.calls == [("evaluate_evidence", result["usage"])]
+            assert "Private passage." not in repr(metrics)
+            assert question not in repr(metrics)
 
 
 async def test_unindexed_source_skips_openrouter(monkeypatch):
