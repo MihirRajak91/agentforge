@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 10 step 3 complete.** Codex added [reciprocal rank fusion](docs/REVISION.md#day-10-step-3) to the comparison CLI on `feat/hybrid-search`. For “book drop” the equipment policy ranked first with 0.03252247 using the default `k = 60`. For “borrowed computer” the fused list preserved dense order because there were no keyword hits. All 234 tests passed with pgvector enabled. No independent learner assessment today. Next is step 4, build a reusable hybrid retriever that combines bounded candidate lists and returns the top fused passages. Keep the answer graph unchanged until step 5.
+
+### Day 10 step 2 record
+
 **21 December 2026. Day 10 step 2 complete.** Codex built a [side-by-side ranking CLI](docs/ARCHITECTURE.md#comparing-bm25-and-dense-rankings) on `feat/hybrid-search`. It checks the local chunks against the selected pgvector source and shows all BM25 and cosine ranks. The [book drop example](docs/REVISION.md#day-10-step-2) ranked equipment first with BM25 and second with dense retrieval. The normal graph still retrieves three passages. All 229 tests passed with pgvector enabled. No independent learner assessment today. Next is step 3, implement reciprocal rank fusion using source and chunk index, with a zero contribution from a missing rank. Keep graph integration for a later step.
 
 ### Day 10 step 1 record

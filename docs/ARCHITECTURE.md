@@ -126,11 +126,14 @@ Start the [vector service and index the library](#local-vector-search) first. Ru
 ```powershell
 uv run python -m scripts.compare_retrieval
 uv run python -m scripts.compare_retrieval "technology desk" "15" --source docs/examples/library.md
+uv run python -m scripts.compare_retrieval "book drop" --rrf-k 1
 ```
 
-Each table lists chunks in source order. The two rank columns start at 1. A dash means the keyword query matched no term in that chunk. The command joins ranks by source path and chunk index so identical text at two locations stays distinct. It checks that local text and metadata match the indexed documents. If they differ, refresh the vector index for that source.
+Each table lists chunks in source order. The BM25, dense and RRF rank columns start at 1. A dash means the keyword query matched no term in that chunk. The command joins ranks by source path and chunk index so identical text at two locations stays distinct. It checks that local text and metadata match the indexed documents. If they differ, refresh the vector index for that source.
 
-The comparison asks pgvector for the cosine distance of every chunk in the selected source and sorts the results locally. Ties keep chunk order. This is a full ranking for inspecting small documents. The answer graph retains its normal three-result search. The CLI makes no changes to the database.
+[Reciprocal rank fusion](../app/rag/fusion.py) adds `1 / (k + rank)` for the first occurrence of a chunk in each ranked list. An absent chunk contributes zero for that list. The highest sum wins. Equal totals are ordered by source path and then chunk index. The default `--rrf-k 60` keeps contributions from nearby ranks close together. A smaller nonnegative value gives more weight to the top positions. This setting leaves the number of results unchanged. See the [worked example](REVISION.md#day-10-step-3).
+
+The comparison asks pgvector for the cosine distance of every chunk in the selected source and sorts the results locally. Ties keep chunk order. This is a full ranking for inspecting small documents. The answer graph retains its normal three-result dense search. The CLI makes no changes to the database.
 
 ## Grounded answers
 

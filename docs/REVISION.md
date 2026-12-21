@@ -274,3 +274,18 @@ Run `uv run python -m scripts.compare_retrieval "book drop"` after [indexing the
 The [equipment policy](examples/library.md#L13) contains “outdoor book drop”. Only 0.0052 separates the top two displayed cosine scores, and the keyword ranking favors equipment. Try `borrowed computer` to see how the table handles a query with no keyword matches. A missing BM25 rank differs from a weak match.
 
 The [comparison](ARCHITECTURE.md#comparing-bm25-and-dense-rankings) keeps both scores separate because they have different scales. The next step uses the two rank positions to combine the lists.
+
+## Day 10 step 3
+
+For “book drop”, the equipment policy and reading club each placed first in one list. The equipment policy won because its other rank was second while the reading club's was third.
+
+[`reciprocal_rank_fusion`](../app/rag/fusion.py) uses each passage's position in each list. With `k = 60`, first place contributes `1/61`, second place contributes `1/62` and a missing match contributes zero.
+
+| Final rank | Passage | BM25 + dense contribution | RRF score |
+| ---: | --- | --- | ---: |
+| 1 | Borrowing equipment | 1/61 + 1/62 | 0.03252247 |
+| 2 | Reading club | 1/63 + 1/61 | 0.03226646 |
+| 3 | Study rooms | 1/62 + 1/63 | 0.03200205 |
+| 4 | Sunday opening hours | 0 + 1/64 | 0.01562500 |
+
+Try `uv run python -m scripts.compare_retrieval "book drop" "borrowed computer"`. The second query has no BM25 matches, so the fused order follows the dense order. Repeat with `--rrf-k 1` to see the gap between the top two “book drop” scores grow. RRF scores express relative order within a query. They do not measure the probability that a passage answers the question.

@@ -25,8 +25,28 @@ def test_comparison_joins_by_chunk_even_when_text_repeats():
     dense = [SearchHit(docs[1], 0.9), SearchHit(docs[0], 0.2)]
     lexical = [BM25Hit(docs[0], 1.5), BM25Hit(docs[1], 1.5)]
     _, first, second = comparison(docs, lexical, dense).splitlines()
-    assert first.split() == ["0", "1-1", "1", "1.5", "2", "0.2000", "Repeated"]
-    assert second.split() == ["1", "2-2", "2", "1.5", "1", "0.9000", "Repeated"]
+    assert first.split() == [
+        "0",
+        "1-1",
+        "1",
+        "1.5",
+        "2",
+        "0.2000",
+        "1",
+        "0.03252247",
+        "Repeated",
+    ]
+    assert second.split() == [
+        "1",
+        "2-2",
+        "2",
+        "1.5",
+        "1",
+        "0.9000",
+        "2",
+        "0.03252247",
+        "Repeated",
+    ]
 
 
 def test_no_keyword_hits_still_shows_every_dense_result():
@@ -35,10 +55,11 @@ def test_no_keyword_hits_still_shows_every_dense_result():
     dense = [SearchHit(chunk, 0.1) for chunk in chunks]
     with BM25Index(chunks) as index:
         lexical = index.search("borrowed computer", limit=len(chunks))
-    rows = comparison(chunks, lexical, dense).splitlines()[1:]
+    rows = comparison(chunks, lexical, dense, k=1).splitlines()[1:]
     assert len(rows) == 4
     for rank, row in enumerate(rows, 1):
         assert row.split()[2:5] == ["-", "-", str(rank)]
+        assert row.split()[6:8] == [str(rank), f"{1 / (1 + rank):.8f}"]
     assert rows[0].endswith("Study rooms")
 
 
