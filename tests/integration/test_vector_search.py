@@ -10,6 +10,7 @@ from sqlalchemy.schema import CreateSchema, DropSchema
 
 from app.core.config import get_settings
 from app.rag.embeddings import DIMENSIONS, LocalEmbeddings
+from app.rag.hybrid import HybridRetriever
 from app.rag.ingestion import LocalTextLoader, split_document
 from app.rag.store import VectorStore, vector_engine
 
@@ -75,6 +76,17 @@ async def test_local_retrieval_and_reindexing():
         for chunk in other:
             chunk.metadata["source"] = "other.md"
         await store.replace_source(other, [vectors[0]] * len(other))
+        assert await store.source_documents(doc.metadata["source"]) == chunks[:1]
+        await store.replace_source(chunks, vectors)
+        async with HybridRetriever.open(store, model, doc.metadata["source"]) as hybrid:
+            [equipment] = await hybrid.search("book drop", candidates=2, limit=1)
+            assert equipment.document == chunks[2]
+            assert equipment.score == pytest.approx(1 / 61 + 1 / 62)
+            [dense_only] = await hybrid.search(
+                "borrowed computer", candidates=2, limit=1
+            )
+            assert dense_only.document == chunks[2]
+            assert dense_only.score == pytest.approx(1 / 61)
         assert len(await store.search(vectors[0], source="other.md")) == 3
         ranked = await store.search(vectors[0], source="other.md", limit=None)
         assert [hit.document for hit in ranked] == other

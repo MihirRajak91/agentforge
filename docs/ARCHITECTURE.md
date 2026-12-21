@@ -135,6 +135,30 @@ Each table lists chunks in source order. The BM25, dense and RRF rank columns st
 
 The comparison asks pgvector for the cosine distance of every chunk in the selected source and sorts the results locally. Ties keep chunk order. This is a full ranking for inspecting small documents. The answer graph retains its normal three-result dense search. The CLI makes no changes to the database.
 
+## Hybrid retrieval
+
+After [indexing the library](#local-vector-search), use the [hybrid CLI](../scripts/hybrid_search.py) to return the highest-ranked passages. It needs the local vector service and embedding model. It makes no OpenRouter calls.
+
+```powershell
+uv run python -m scripts.hybrid_search "book drop" "borrowed computer" --candidates 2 --limit 1
+uv run python -m scripts.hybrid_search "book drop" --candidates 1 --limit 2
+```
+
+| Option | Default | Purpose |
+| --- | ---: | --- |
+| `--candidates` | 10 | Maximum hits each retriever contributes to fusion |
+| `--limit` | 3 | Maximum distinct passages returned after fusion |
+| `--rrf-k` | 60 | Smoothing constant in the reciprocal rank calculation |
+
+Use `--source` with the path supplied to `scripts.vector_search --index`. [HybridRetriever](../app/rag/hybrid.py) reads the indexed text and metadata for that source and embedding revision from PostgreSQL. It builds one in-memory SQLite BM25 index for the batch. Each search combines the two candidate lists by source and chunk index and returns `FusedHit` objects with the original document metadata and RRF score.
+
+```python
+async with HybridRetriever.open(store, embeddings, source) as retriever:
+    hits = await retriever.search("book drop", candidates=2, limit=1)
+```
+
+The caller owns the database engine. The retriever releases each PostgreSQL connection after its query and closes SQLite on leaving the block. This design loads all text for one source into memory, so use it for small sources. Reopen after re-indexing. The retriever checks returned dense hits against the keyword snapshot, but it cannot detect every change outside those hits. The answer graph still uses dense search.
+
 ## Grounded answers
 
 Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. The graph requests an evidence review only when a search returns new passage text. It makes at most one more request to draft an answer. Each graph run uses at most two searches and three model requests.

@@ -102,6 +102,17 @@ class VectorStore:
             await conn.execute(delete(chunks).where(chunks.c.source == source))
             await conn.execute(chunks.insert(), rows)
 
+    async def source_documents(self, source: str) -> list[Document]:
+        """Read the indexed text for one source and embedding revision, without vectors."""
+        statement = (
+            select(chunks.c.content, chunks.c.metadata)
+            .where(chunks.c.source == source, chunks.c.model == MODEL_ID)
+            .order_by(chunks.c.chunk_index)
+        )
+        async with self.engine.connect() as conn:
+            rows = await conn.execute(statement)
+            return [Document(page_content=text, metadata=meta) for text, meta in rows]
+
     async def search(
         self, vector: list[float], *, limit: int | None = 3, source: str | None = None
     ) -> list[SearchHit]:

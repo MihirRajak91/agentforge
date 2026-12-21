@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 10 step 4 complete.** Codex added a [source-scoped hybrid retriever](docs/ARCHITECTURE.md#hybrid-retrieval) on `feat/hybrid-search`. It builds one in-memory BM25 index per batch from stored passages, runs bounded BM25 and dense searches and limits the output after RRF. The [book drop example](docs/REVISION.md#day-10-step-4) demonstrates how candidate depth changes a tie into a clear winner. The local checks required no LLM calls. All 243 tests passed with pgvector enabled. No independent learner assessment today. Next is step 5, integrate hybrid retrieval into the LangGraph answer path while keeping a dense baseline for comparison. Preserve citations and keep RRF scores distinct from cosine similarity.
+
+### Day 10 step 3 record
+
 **21 December 2026. Day 10 step 3 complete.** Codex added [reciprocal rank fusion](docs/REVISION.md#day-10-step-3) to the comparison CLI on `feat/hybrid-search`. For “book drop” the equipment policy ranked first with 0.03252247 using the default `k = 60`. For “borrowed computer” the fused list preserved dense order because there were no keyword hits. All 234 tests passed with pgvector enabled. No independent learner assessment today. Next is step 4, build a reusable hybrid retriever that combines bounded candidate lists and returns the top fused passages. Keep the answer graph unchanged until step 5.
 
 ### Day 10 step 2 record

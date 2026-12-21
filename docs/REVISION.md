@@ -289,3 +289,14 @@ For “book drop”, the equipment policy and reading club each placed first in 
 | 4 | Sunday opening hours | 0 + 1/64 | 0.01562500 |
 
 Try `uv run python -m scripts.compare_retrieval "book drop" "borrowed computer"`. The second query has no BM25 matches, so the fused order follows the dense order. Repeat with `--rrf-k 1` to see the gap between the top two “book drop” scores grow. RRF scores express relative order within a query. They do not measure the probability that a passage answers the question.
+
+## Day 10 step 4
+
+The [hybrid retriever](../app/rag/hybrid.py) takes up to `candidates` passages from **each** search, fuses the lists, then keeps the first `limit` passages. Try the [two commands](ARCHITECTURE.md#hybrid-retrieval) with “book drop”.
+
+| Candidates per method | BM25 list | Dense list | Fused outcome |
+| ---: | --- | --- | --- |
+| 1 | Equipment | Reading club | Each gets 1/61. Equipment comes first by chunk index. |
+| 2 | Equipment, study rooms | Reading club, equipment | Equipment gets 1/61 + 1/62 and wins outright. |
+
+With two candidates, four ranking entries refer to three distinct chunks. Setting `limit=1` still lets both rankings contribute to the winning score of 0.03252247. For “borrowed computer”, only dense retrieval found matches. The same equipment passage ranked first with 0.01639344.
