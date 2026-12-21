@@ -1,10 +1,52 @@
 # AgentForge learning context
 
-**Updated 20 December 2026 · Nepal time · Project baseline `f96c73f` on `main`**
+**Updated 21 December 2026 · Nepal time · Project baseline `f96c73f` on `main`**
 
 ## Resume here
 
-**20 December 2026 update.** Day 1 is in progress. OpenRouter free access confirmed via standalone request. Learner identified provider coupling and the purpose of ABCs. Codex implemented the Protocol, schema, free-only adapter and worker routing for `llm.summarize` with `input.text`. All 86 tests passed including fake-provider execution. Existing `summarization` remains simulated. Revisit why awaiting HTTP frees the event loop while a connection can stay occupied. Next, submit and poll one live summary through the API with worker and Beat running. Explain what happens on timeout and why a retry can duplicate inference.
+**21 December 2026. Day 7 complete. Next is Day 8 LangGraph.** Codex added [grounded question answering](docs/ARCHITECTURE.md#grounded-answers) to the CLI and worker. A live loan question returned seven days with an exact quote on line 13. A late-fee question returned no answer with no citations after a connection failure and a manual rerun. The isolated worker check exited early once and passed on rerun with a 60-second timeout override. The cause of the early exit remains unknown. All 179 tests passed with pgvector enabled. No independent learner assessment today. Keep sessions build-first. [Revision notes](docs/REVISION.md#day-7-grounded-answers) explain why an exact quote does not prove the conclusion. Next, turn retrieval, answer drafting and citation validation into LangGraph nodes with an explicit insufficient-evidence branch.
+
+### Day 6 record
+
+**20 December 2026. Day 6 complete. Next is Day 7 grounded answers with citations.** Codex implemented [local Model2Vec embeddings and pgvector search](docs/ARCHITECTURE.md#local-vector-search) using the LangChain Embeddings interface. The separate vectors service on 5433 holds four recursive library chunks. The [four test questions](docs/REVISION.md#day-6-embeddings-and-pgvector) retrieved the correct top passage. All 166 tests passed with vector testing enabled and the cached model offline. No independent learner assessment today. Keep the build-first format. Reuse the stored chunks, include source and line references, and test an unanswered question. A similarity score alone cannot establish that a passage answers the question.
+
+### Day 5 record
+
+**20 December 2026. Day 5 complete. Next is Day 6 embeddings and pgvector.** Codex built an offline LangChain loader for UTF-8 Markdown and plain text. The [comparison](docs/REVISION.md#day-5-document-loading-and-chunking) yielded three fixed and four recursive chunks. The recursive Sunday section preserved “Over 400” at lines 7–9. All 158 tests passed including coverage, repeated text, Unicode and Windows line endings. No independent learner assessment today. Keep the build-first format. Next, check local pgvector availability and choose a free embedding path for the four recursive library chunks. No embeddings or database changes yet.
+
+### Day 4 record
+
+**20 December 2026. Day 4 complete. Next is Day 5 document loading and chunking.** Codex implemented and ran [interactive streaming](docs/ARCHITECTURE.md#interactive-streaming) with LangChain callbacks and FastAPI SSE. A free GLM-5.3 request produced 25 text chunks, 491 tokens, zero reported cost and 11.74 s server TTFT over 12.86 s total. All 147 tests passed including simulated disconnect and timeout. No independent learner assessment today. [Revision](docs/REVISION.md#day-4-streaming) covers why chunks and tokens differ. Next, load one local document, preserve source metadata and compare chunk boundaries. Keep the build-first format.
+
+### Day 3 step 6 record
+
+**20 December 2026. Day 3 complete. Next is Day 4 streaming, callbacks and usage.** Codex added two LangChain workflows alongside the raw OpenRouter adapter. Both completed through FastAPI TestClient, real Beat and worker processes, Redis and PostgreSQL. Attendance returned 401 in one request (864 tokens, 7.00 s). The first extraction failed a combined response check, so the precise cause is unknown. The rerun preserved the strict lower bound and six-week duration (994 tokens, 11.42 s). Both successful calls reported zero cost. All 138 tests passed. See [quick revision](docs/REVISION.md#day-3-step-6) and [demo](docs/ARCHITECTURE.md#langchain-tasks). No independent learner assessment today. Keep the lessons build-first and reserve quizzes for interview sessions.
+
+### Day 3 step 5 record
+
+**20 December 2026. Day 3 step 5 complete.** Codex implemented one read-only attendance tool and ran it via OpenRouter. Two free requests returned a validated call and a final explanation of the minimum of 401. All 59 unit tests passed. [Tool notes](docs/REVISION.md#day-3-step-5) cover the boundaries. Next is step 6, integrating the workflow with AgentForge's worker and testing it offline. Keep teaching through small working examples.
+
+### Day 3 steps 3 and 4 record
+
+**20 December 2026. Day 3 steps 3 and 4 complete.** Codex implemented structured requests and local validation and ran two free GLM extractions. The first returned at_least for “over 400”. The second returned greater_than after clearer definitions and a prompt example. The sample check independently catches the first error. All 45 unit tests passed. See [revision notes](docs/REVISION.md#day-3-steps-3-and-4). Next is one controlled tool call with validated arguments, followed by worker integration. Keep the build-first format.
+
+### Day 3 step 2 record
+
+**20 December 2026. Day 3 step 2 complete.** Generated the schema offline with `uv run python -m scripts.preview_schema`. All 10 extraction tests passed. Step 3 is to request structured output for the library report from a compatible free model. No live extraction yet.
+
+### Day 3 step 1 record
+
+**20 December 2026. Day 3 step 1 complete.** Codex added LibraryReport and VisitorCount in app/llm/extraction.py. All 41 unit tests passed. No live extraction yet. Next, send the schema and Day 2 report to a free model, parse the response and compare facts against the source. Continue one implementation step at a time.
+
+### Day 2 record
+
+**20 December 2026. Day 2 experiment complete. Next is Day 3 structured output.** Codex implemented and ran four free requests on one pinned model. All 31 unit tests passed. [Review the comparison](docs/REVISION.md#day-2-prompt-experiment). Zero-shot covered the required facts with 92 input tokens versus 201 with examples. No independent learner assessment today. Avoid inferring a general sampling effect from one run. Next, extract and validate the library decision, date and visitor count while preserving the lower bound. Keep the build-first format.
+
+### Day 1 record
+
+**20 December 2026. Day 1 implementation verified.** Build first, keep revision short and reserve interview questions for dedicated sessions. See [architecture](docs/ARCHITECTURE.md) and [revision](docs/REVISION.md).
+
+The learner identified provider coupling and event loop closure. Codex implemented the adapter, tests and live check. The prior suite passed 86 tests. The live FastAPI TestClient, Beat and Celery run returned a one-sentence library summary via nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free in 25.92 seconds including polling. Provider latency was 2447 ms, 193 tokens, zero reported cost. Independent timeout explanation remains unassessed. Revisit the difference between a read timeout and a total deadline during streaming.
 
 ### Original session plan (superseded by update above)
 
@@ -136,22 +178,22 @@ The [developer handover](docs/HANDOVER.md) contains setup, API examples, a code 
 
 ## Remaining roadmap
 
-The latest **21 study days** replace the earlier 30-day, six-week and four-week outlines for sequencing. Treat days as milestones, not calendar deadlines. Day 1 is next. Prior professional familiarity and completed theory count as preparation. None of the following applied milestones is recorded as finished in AgentForge.
+The **21 study days** are milestones with flexible timing. Days 1 through 7 have working implementations. LangChain starts on Day 3 and LangGraph moves to Day 8.
 
 | Day | Focus | Evidence to produce |
 | --- | --- | --- |
 | 1 | Async LLM integration | One real task plus a fake-provider test |
 | 2 | Prompt design and sampling | Reusable prompt templates and a small comparison |
-| 3 | Structured outputs and tool calling | Validated Pydantic response and controlled tool call |
-| 4 | Streaming, timeouts, retry policy and usage | Streaming path with latency, tokens and cost accounting |
-| 5 | Ingestion and chunking | Reproducible document processing with source metadata |
+| 3 | LangChain, structured outputs and tool calling | Validated Pydantic response and controlled tool call |
+| 4 | Streaming, callbacks, timeouts and retry policy | Streaming path with latency, tokens and cost accounting |
+| 5 | Document loaders and chunking | Reproducible document processing with source metadata |
 | 6 | Embeddings and pgvector | Indexed chunks with a tested similarity query |
-| 7 | Semantic retrieval | Grounded answer with citations |
-| 8 | BM25 and hybrid search | Compare dense, lexical and combined retrieval |
-| 9 | Query transformation and reranking | Evaluate candidate recall and final ranking separately |
-| 10 | RAG evaluation | Golden queries, retrieval metrics, faithfulness, latency and cost |
-| 11 | Tools and ReAct | Bounded custom agent loop with failure handling |
-| 12 | LangGraph | Stateful branching workflow |
+| 7 | RAG with LangChain | Grounded answer with citations |
+| 8 | LangGraph | Stateful branching workflow |
+| 9 | Agentic RAG and ReAct | Bounded retrieval loop with failure handling |
+| 10 | BM25 and hybrid search | Compare dense, lexical and combined retrieval |
+| 11 | Query transformation and reranking | Evaluate candidate recall and final ranking separately |
+| 12 | RAG evaluation | Golden queries, retrieval metrics, faithfulness, latency and cost |
 | 13 | Memory and persistence | Resume a conversation from a checkpoint |
 | 14 | MCP | Working client and server with scoped tools |
 | 15 | Multi-agent workflows | Demonstrate orchestration and justify the extra complexity |

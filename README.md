@@ -4,7 +4,18 @@ An extensible AI task execution and agent orchestration platform built with Pyth
 
 **New to the project?** Start with the [developer handover](docs/HANDOVER.md) for local setup, a first request, the code map, and troubleshooting.
 
-The current backend runs tasks through PostgreSQL, Redis, and Celery. The processor simulates work for ten seconds and echoes its input. The AI features below are planned.
+AgentForge streams interactive answers over `POST /llm/stream` and runs background summaries, structured extraction and attendance calculations through PostgreSQL, Redis and Celery. The simulator remains available for offline pipeline checks.
+
+With local settings and a free OpenRouter key configured, run `uv run python -m scripts.stream_demo` for one live answer. See [streaming and background tasks](docs/ARCHITECTURE.md#interactive-streaming) for the API and offline tests.
+
+For [local semantic search](docs/ARCHITECTURE.md#local-vector-search), start the separate pgvector service and index the example report. The embedding model downloads once. No OpenRouter key is needed for search.
+
+```powershell
+docker compose --profile rag up -d --wait vectors
+uv run python -m scripts.vector_search --index docs/examples/library.md "How long can I borrow a laptop?"
+```
+
+With the library report indexed and a free OpenRouter key configured, run `uv run python -m scripts.ask "How long can I borrow a laptop?"` for a [cited answer](docs/ARCHITECTURE.md#grounded-answers). This sends your question and up to three passages to OpenRouter.
 
 ## Overview
 

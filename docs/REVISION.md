@@ -1,0 +1,126 @@
+﻿# Day 1 revision
+
+**What did we build?** A background task that turns a document into one sentence. [Trace the request](ARCHITECTURE.md) when you need to change it.
+
+| Symptom or decision | What to remember |
+| --- | --- |
+| HTTP 200 with no answer | Check finish_reason and content. Our first standalone call exhausted 256 tokens on reasoning. Retrying unchanged can waste another request. |
+| Heartbeats stall | Awaiting HTTP lets the loop run other coroutines. The request may still occupy a connection. |
+| Provider times out | HTTPX limits individual waits. asyncio.timeout bounds the whole call. The service schedules a bounded retry through the outbox. |
+| Duplicate inference | A local timeout can leave remote work running. An execution token protects the database result but cannot prevent a second provider charge. |
+| Swapping providers | A compatible async generate method satisfies the Protocol. Inject a fake for tests. |
+| Unknown cost | None means unreported. Zero means the provider reported no charge. |
+
+## Evidence from 20 December 2026
+
+The live demo took 25.92 seconds from submission to observed completion, including startup and polling. The provider call took 2.45 seconds. The free NVIDIA model used 65 prompt and 128 completion tokens at zero reported cost. The summary preserved the trial duration, attendance and board decision.
+
+For Day 2, compare two prompt templates on the same report. Record the selected model because model changes can affect the comparison.
+
+## Day 2 prompt experiment
+
+Run `uv run python -m scripts.compare_prompts` to send four sample requests using the same free NVIDIA model. The [templates](../app/llm/prompts.py) set the rules in a system message and put the report in the final user message. The [experiment](../scripts/compare_prompts.py) adds two example user and assistant pairs for few-shot prompting. It leaves the worker prompt unchanged.
+
+On 20 December 2026 we used `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`. All four calls reported zero cost. Each row is one observation on the same library report. The goal was one sentence within 25 words, leading with the decision and preserving dates, duration and attendance.
+
+| Change from baseline | Temperature | Top-p | Input tokens | Completion tokens | Seconds | Observations |
+|---|---:|---:|---:|---:|---:|---|
+| Zero-shot baseline | 0.2 | 1.0 | 92 | 338 | 6.57 | Preserved all key facts and student detail |
+| Two examples | 0.2 | 1.0 | 201 | 421 | 6.16 | Named the library explicitly, awkward final phrase |
+| Higher temperature | 0.9 | 1.0 | 92 | 1613 | 29.28 | Appended an unwanted word count |
+| Lower top-p | 0.2 | 0.8 | 92 | 417 | 7.40 | Omitted that most visitors were students |
+
+### Outputs in table order
+
+1. The board voted to keep Sunday hours through June’s end after a six‑week trial attracting over 400 mostly student visitors.
+2. The board voted to keep Sunday library hours through June’s end after a six‑week trial with over 400 visitors mostly students.
+3. The board voted to keep Sunday hours through end of June after a six-week trial with over 400 visitors, mostly students. (22 words)
+4. The board voted to keep Sunday hours through the end of June after a six‑week trial with over 400 visitors.
+
+Temperature changes how strongly sampling favors likely tokens. Top-p limits sampling to a set of likely tokens reaching the chosen cumulative probability. Compare each variant with the baseline. One run per setting cannot establish a reliable speed or quality difference. Completion tokens can include reasoning, so a short answer can still take a long time.
+
+Keep the zero-shot prompt as a baseline for this report. The examples added 109 input tokens without improving coverage of the required facts. For Day 3, validate the decision, end date and attendance as separate fields. Preserve the distinction between over 400 and exactly 400.
+
+## Day 3 step 1
+
+[LibraryReport](../app/llm/extraction.py) defines the expected fields. Use `LibraryReport.model_validate_json(raw_json)` to parse a model answer. The phrase "over 400" maps to count 400 and comparison greater_than. An exact count of 400 also fits the schema but contradicts the report. Check factual accuracy separately.
+
+Run `uv run pytest tests/unit/test_extraction.py -q` for the offline examples.
+
+## Day 3 step 2
+
+Run `uv run python -m scripts.preview_schema` to see the output contract. Pydantic generates it from `LibraryReport.model_json_schema()`. Follow the visitors field's `$ref` to `$defs.VisitorCount` to find the allowed comparison values under `enum`. Keep validating replies locally because Python rules like trimming whitespace are absent from this schema.
+
+## Day 3 steps 3 and 4
+
+Run `uv run python -m scripts.extract_report` for one live call with the sample library report. The [client](../app/llm/openrouter.py) sends the generated schema in `response_format` and validates the returned JSON with the same Pydantic model. Malformed or incomplete output raises `PermanentTaskError`. The [demo](../scripts/extract_report.py) separately checks the known trial duration and attendance. The other facts were reviewed manually.
+
+Both runs used `z-ai/glm-5.3:free` and reported zero cost. The first took 23.83 seconds and 1,302 tokens. It returned `at_least`, which allows exactly 400. After adding comparison definitions and an unrelated example, the second took 18.33 seconds and 1,545 tokens. It returned `greater_than`, which matches “over 400”. Both values passed schema validation. The offline regression test keeps this distinction visible even if the free router changes models.
+
+## Day 3 step 5
+
+Run `uv run python -m scripts.call_tool` for the live demo or `uv run pytest tests/unit/test_tools.py -q` for the offline tests.
+
+1. The [client](../app/llm/openrouter.py) requests one tool call. The model supplies a name, call ID and JSON arguments.
+2. [AttendanceCall](../app/llm/tools.py) accepts only `minimum_visitors` and parses the arguments into a strict VisitorCount. Python computes 401 for “over 400” and 400 for “at least 400”.
+3. The client returns the result with the matching call ID, disables further calls and asks for the final sentence. Use the computed minimum for application logic. The sentence is an explanation.
+
+In the live run, Nemotron 3.5 Lightning requested the calculation and Nemotron 3.5 Super VL explained the result. Together they used 992 tokens and reported zero cost. The demo checks the sample arguments and result. Valid arguments can still misrepresent a different source.
+
+## Day 3 step 6
+
+Start with [LangChainLibrary](../app/llm/langchain_library.py). The pipe operator passes the prompt template's messages to the configured model. Calling `ainvoke` runs the chain asynchronously.
+
+| Operation | What LangChain handles | What AgentForge handles |
+| --- | --- | --- |
+| `with_structured_output(LibraryReport)` | Send the schema and parse the reply | Reject partial JSON, check the finish reason and store the report |
+| `bind_tools([attendance_tool])` | Describe the Python tool and read the model's proposed call | Check the name, arguments and call count, then invoke the tool once |
+
+The attendance workflow returns 401 directly. The earlier raw example used another model call to explain the result. Skipping that explanation saves one request regardless of framework. The worker owns the HTTP session and the task retry policy. [Run the demo](ARCHITECTURE.md#langchain-tasks).
+
+## Day 4 streaming
+
+[Run the live demo](ARCHITECTURE.md#interactive-streaming). LangChain's `astream()` yields answer chunks. FastAPI turns each nonempty text chunk into an SSE delta. A [per-request callback](../app/llm/streaming.py) measures time to first visible text and records provider usage. Continue reading after the finish reason because usage may arrive in a separate chunk.
+
+The live example returned 25 text chunks and reported 468 completion tokens. Chunk boundaries and token boundaries differ. Use provider usage for accounting. Missing cost stays unknown and reported zero remains zero.
+
+The server measured 11.74 seconds to first visible text and 12.86 seconds overall. The client saw its first text after 11.86 seconds, including request setup and delivery. Streaming let the reader start before completion. Retrying automatically after a partial answer could repeat text and incur another charge.
+
+## Day 5 document loading and chunking
+
+[Run the comparison](ARCHITECTURE.md#local-document-ingestion). Look for the words “Over 400” in the [source](examples/library.md#sunday-opening-hours). A retrieval system might present just one chunk to the model.
+
+| Strategy | Chunks | Repeated characters | What a single chunk contains |
+| --- | ---: | ---: | --- |
+| Fixed width | 3 | 48 | Chunk 1 begins with “400 visitors” and omits “Over”. Chunk 0 ends mid-sentence. |
+| Recursive | 4 | 0 | Chunk 1 keeps the section heading, “Over 400 visitors” and the board decision together on lines 7–9. |
+
+Both runs used a 320-character limit and a 24-character overlap target. The recursive splitter could keep each section intact, so it repeated no text. These settings illustrate a boundary problem. Test retrieval quality on more questions before choosing sizes for larger documents.
+
+## Day 6 embeddings and pgvector
+
+[Run the demo](ARCHITECTURE.md#local-vector-search). Each document chunk and each question becomes a list of 256 numbers using the same local embedding model. PostgreSQL ranks nearby vectors by cosine distance. The displayed score is `1 - distance`. It measures similarity, not the probability that a passage answers the question.
+
+| Question | First matching lines | Cosine similarity |
+| --- | --- | ---: |
+| How can I reserve a study space? | 1–5, study rooms | 0.4832 |
+| How many people attended the weekend trial? | 7–9, Sunday hours | 0.4644 |
+| What is the deadline for returning a borrowed computer? | 11–13, equipment | 0.4343 |
+| What time is the monthly book discussion? | 15–17, reading club | 0.4810 |
+
+The third question retrieved “Laptop loans last seven days” without using “laptop”. All four sample questions ranked the intended section first. This small check cannot establish a general confidence threshold or speed improvement from HNSW. PostgreSQL can choose a sequential scan on a tiny table.
+
+The search CLI returns passages directly. Day 7 adds a separate answer step.
+
+## Day 7 grounded answers
+
+Compare the same two [library questions](ARCHITECTURE.md#grounded-answers) with `scripts.vector_search` and `scripts.ask`. Search finds similar text. The answer step decides whether those passages support a reply.
+
+| Question | Observed result |
+| --- | --- |
+| How long can I borrow a laptop? | Seven days. The exact quote “Laptop loans last seven days.” appears on line 13. |
+| How much is the late fee for a laptop? | No answer found. The equipment policy discusses laptops but gives no late fee. |
+
+The [retrieval code](../app/rag/qa.py) numbers the top three passages. The model supplies an answer and quotes with passage numbers. Python checks for an exact match and counts newlines from the stored chunk's starting line. This narrows the citation from lines 11–13 to line 13.
+
+Three cases matter when debugging. No indexed source is a setup error and skips the model. Missing evidence yields an unanswered result with no citations. A fabricated quote or an invalid passage number fails validation. Exact matching confirms where the quote came from. A person or an evaluator still has to check whether the quote supports the answer.

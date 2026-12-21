@@ -9,6 +9,7 @@ from app.infrastructure.database import (
     create_db_engine,
     create_session_factory,
 )
+from app.llm.langchain_library import LangChainLibrary
 from app.llm.openrouter import OpenRouterClient
 from app.repositories.task import TaskRepository
 from app.services.execution import TaskExecutionService
@@ -55,6 +56,7 @@ async def execute_task(
                 db,
                 session_factory,
                 llm_client=OpenRouterClient(http, settings),
+                library=LangChainLibrary(http, settings),
             )
 
             await service.execute(

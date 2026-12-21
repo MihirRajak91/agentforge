@@ -31,7 +31,9 @@ def configure(schema):
 
     @event.listens_for(Engine, "do_connect")
     def set_schema(dialect, record, args, kwargs):
-        kwargs["server_settings"] = {"search_path": schema}
+        # The separate vector database keeps its existing library index.
+        if kwargs.get("database") != "agentforge_vectors":
+            kwargs["server_settings"] = {"search_path": schema}
 
     from app.infrastructure.celery_app import celery_app
 
@@ -120,21 +122,22 @@ async def verify(factory, children):
     raise TimeoutError(f"Pipeline did not complete: {previous}")
 
 
-async def verify_summary(client, children):
-    from app.llm.schemas import LLMResponse
+async def verify_live(client, children, task_type):
+    from app.llm.extraction import LibraryReport, VisitorCount
+    from app.llm.schemas import LLMResponse, LLMUsage
+    from scripts.compare_prompts import REPORT
+    from scripts.extract_report import check_sample
 
-    document = (
-        "The library ran a six-week trial of Sunday opening hours. "
-        "Over 400 visitors used the new hours, mostly students. "
-        "The board voted to keep Sunday hours through the end of June."
-    )
     start = time.monotonic()
+    task_text = (
+        "How long can I borrow a laptop?" if task_type == "langchain.answer" else REPORT
+    )
     response = client.post(
-        "/tasks", json={"type": "llm.summarize", "input": {"text": document}}
+        "/tasks", json={"type": task_type, "input": {"text": task_text}}
     )
     response.raise_for_status()
     task_id = response.json()["id"]
-    print(task_id, document, flush=True)
+    print(task_id, task_type, flush=True)
     previous = None
     while time.monotonic() - start < 180:
         if not all(child.is_alive() for child in children):
@@ -147,16 +150,38 @@ async def verify_summary(client, children):
             print(f"{time.monotonic() - start:.2f}s {status}", flush=True)
             previous = status
         if status == "completed":
-            result = LLMResponse.model_validate(task["result"])
-            print(json.dumps(result.model_dump()), flush=True)
+            result = task["result"]
+            print(json.dumps(result), flush=True)
+            if task_type == "llm.summarize":
+                LLMResponse.model_validate(result)
+            else:
+                LLMUsage.model_validate(result["usage"])
+                if task_type == "langchain.extract":
+                    check_sample(LibraryReport.model_validate(result["report"]))
+                elif task_type == "langchain.answer":
+                    if not result["answered"] or not any(
+                        c["source"] == "docs/examples/library.md"
+                        and c["line_start"] <= 13 <= c["line_end"]
+                        and "seven days" in c["quote"]
+                        for c in result["citations"]
+                    ):
+                        raise ValueError(
+                            "Expected a citation for the laptop loan period"
+                        )
+                elif (
+                    VisitorCount.model_validate(result["arguments"])
+                    != VisitorCount(count=400, comparison="greater_than")
+                    or result["minimum"] != 401
+                ):
+                    raise ValueError("Wrong minimum attendance for sample")
             return
         if status in ("failed", "cancelled"):
             raise RuntimeError(task["error"] or status)
         await asyncio.sleep(1)
-    raise TimeoutError("Summary did not complete within 180 seconds")
+    raise TimeoutError(f"{task_type} did not complete within 180 seconds")
 
 
-async def main(live=False):
+async def main(live=False, langchain=None):
     schema = "af_verify_" + uuid4().hex
     configure(schema)
     from app.infrastructure.database import create_db_engine, create_session_factory
@@ -177,7 +202,7 @@ async def main(live=False):
     with tempfile.TemporaryDirectory() as directory:
         try:
             with TestClient(create_app()) as client:
-                if not live:
+                if not live and not langchain:
                     for case in ("normal", "retry"):
                         response = client.post(
                             "/tasks",
@@ -201,14 +226,21 @@ async def main(live=False):
                         )
                 schedule = str(Path(directory) / "beat")
                 for target, args in [
-                    (worker, (schema, live)),
+                    (worker, (schema, bool(live or langchain))),
                     (beat, (schema, schedule)),
                 ]:
                     child = ctx.Process(target=target, args=args)
                     child.start()
                     children.append(child)
-                if live:
-                    await verify_summary(client, children)
+                if langchain:
+                    for name in (
+                        ("attendance", "extract")
+                        if langchain == "both"
+                        else (langchain,)
+                    ):
+                        await verify_live(client, children, f"langchain.{name}")
+                elif live:
+                    await verify_live(client, children, "llm.summarize")
                 else:
                     await verify(factory, children)
         finally:
@@ -226,9 +258,16 @@ async def main(live=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
         "--live-summary",
         action="store_true",
         help="Send a sample document to OpenRouter via the worker",
     )
-    asyncio.run(main(parser.parse_args().live_summary))
+    group.add_argument(
+        "--live-langchain",
+        choices=("extract", "attendance", "both", "answer"),
+        help="Run extraction, attendance, both, or a question on the indexed library report",
+    )
+    args = parser.parse_args()
+    asyncio.run(main(args.live_summary, args.live_langchain))

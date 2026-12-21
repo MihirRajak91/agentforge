@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.routers.health import router as health_router
+from app.api.routers.stream import router as stream_router
 from app.api.routers.tasks import router as task_router
 from app.core.config import get_settings
 from app.core.lifespan import lifespan
@@ -18,6 +19,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(task_router)
+    app.include_router(stream_router)
 
     return app
 

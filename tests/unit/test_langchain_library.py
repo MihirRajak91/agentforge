@@ -1,0 +1,211 @@
+import json
+from unittest.mock import AsyncMock
+
+import httpx
+import pytest
+from langchain_core.documents import Document
+
+from app.core.config import Settings
+from app.core.exceptions import PermanentTaskError, RetryableTaskError
+from app.llm.langchain_library import LangChainLibrary
+from app.rag.store import SearchHit
+
+pytestmark = pytest.mark.asyncio
+VISITORS = {"count": 400, "comparison": "greater_than"}
+REPORT = {
+    "decision": "Keep Sunday hours",
+    "trial_duration_weeks": 6,
+    "visitors": VISITORS,
+    "primary_audience": "students",
+    "extension_until": "end of June",
+}
+
+
+def tool_call(name="minimum_visitors", args=None):
+    return {
+        "type": "function",
+        "id": "call-1",
+        "function": {
+            "name": name,
+            "arguments": json.dumps(args if args is not None else VISITORS),
+        },
+    }
+
+
+def completion(content=None, calls=None, finish="stop"):
+    message = {"role": "assistant", "content": content}
+    if calls is not None:
+        message["tool_calls"] = calls
+        finish = "tool_calls"
+    return httpx.Response(
+        200,
+        json={
+            "id": "test-1",
+            "object": "chat.completion",
+            "created": 1,
+            "system_fingerprint": None,
+            "model": "fake:free",
+            "choices": [{"index": 0, "message": message, "finish_reason": finish}],
+            "usage": {
+                "prompt_tokens": 3,
+                "completion_tokens": 7,
+                "total_tokens": 10,
+                "cost": 0,
+            },
+        },
+    )
+
+
+async def run_workflow(response, requests, *, extract=False, model="openrouter/free"):
+    def handle(request):
+        assert str(request.url) == "https://openrouter.ai/api/v1/chat/completions"
+        requests.append(json.loads(request.content))
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    settings = Settings(
+        database_url="unused",
+        openrouter_api_key="fake",
+        openrouter_model=model,
+        openrouter_base_url="https://openrouter.ai/api/v1",
+    )
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as http:
+        library = LangChainLibrary(http, settings)
+        method = library.extract if extract else library.attendance
+        result = await method("Over 400 visitors.")
+        assert not http.is_closed
+        return result
+
+
+async def test_extract():
+    requests = []
+    result = await run_workflow(completion(json.dumps(REPORT)), requests, extract=True)
+    assert result["report"] == REPORT
+    assert result["usage"]["total_tokens"] == 10
+    assert result["usage"]["model"] == "fake:free"
+    assert result["usage"]["cost"] == 0
+    [payload] = requests
+    assert payload["model"] == "openrouter/free"
+    assert payload["response_format"]["type"] == "json_schema"
+    assert payload["response_format"]["json_schema"]["strict"]
+    assert payload["messages"][-1]["content"] == "Over 400 visitors."
+
+
+@pytest.mark.parametrize("supported", [True, False])
+async def test_question_answering(monkeypatch, supported):
+    quote = "Laptop loans last seven days."
+    doc = Document(
+        page_content=quote, metadata={"source": "loans.md", "line_start": 13}
+    )
+    retrieval = AsyncMock(return_value=[SearchHit(doc, 0.9)])
+    monkeypatch.setattr("app.llm.langchain_library.retrieve", retrieval)
+    question = "How long?" if supported else "Late fee?"
+    draft = {
+        "answer": "Seven days." if supported else "",
+        "evidence": [{"passage": 1, "quote": quote}] if supported else [],
+    }
+    requests = []
+
+    def handle(request):
+        requests.append(json.loads(request.content))
+        return completion(json.dumps(draft))
+
+    settings = Settings(
+        database_url="unused",
+        openrouter_api_key="fake",
+        openrouter_model="openrouter/free",
+        openrouter_base_url="https://openrouter.ai/api/v1",
+    )
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as http:
+        result = await LangChainLibrary(http, settings).answer(
+            question, source="loans.md"
+        )
+    retrieval.assert_awaited_once_with("unused", question, "loans.md")
+    [payload] = requests
+    assert quote in payload["messages"][-1]["content"]
+    assert result["answered"] == supported
+    assert result["usage"]["total_tokens"] == 10
+    if supported:
+        assert result["citations"][0]["line_start"] == 13
+    else:
+        assert result["citations"] == []
+
+
+async def test_unindexed_source_skips_openrouter(monkeypatch):
+    monkeypatch.setattr(
+        "app.llm.langchain_library.retrieve", AsyncMock(return_value=[])
+    )
+    settings = Settings(database_url="unused", openrouter_api_key=None)
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: pytest.fail("Unexpected model call"))
+    ) as http:
+        with pytest.raises(PermanentTaskError, match="No indexed passages"):
+            await LangChainLibrary(http, settings).answer(
+                "How long?", source="unknown.md"
+            )
+
+
+async def test_attendance_one_request():
+    requests = []
+    result = await run_workflow(completion(calls=[tool_call()]), requests)
+    [payload] = requests
+    assert payload["tool_choice"] == "required"
+    assert payload["tools"][0]["function"]["name"] == "minimum_visitors"
+    assert result["arguments"] == VISITORS
+    assert result["minimum"] == 401
+
+
+@pytest.mark.parametrize(
+    "calls",
+    [
+        [],
+        [tool_call(), tool_call()],
+        [tool_call("unknown")],
+        [tool_call(args=VISITORS | {"extra": 42})],
+        [tool_call(args=VISITORS | {"count": "400"})],
+        [tool_call(args=VISITORS | {"comparison": "maybe"})],
+    ],
+)
+async def test_rejected_tool_calls(calls):
+    with pytest.raises(PermanentTaskError):
+        await run_workflow(completion(calls=calls), [])
+
+
+@pytest.mark.parametrize(
+    "content,finish",
+    [
+        (json.dumps(REPORT)[:-1], "stop"),
+        (json.dumps(REPORT), "length"),
+        ("{}", "stop"),
+    ],
+)
+async def test_rejected_extraction(content, finish):
+    with pytest.raises(PermanentTaskError):
+        await run_workflow(completion(content, finish=finish), [], extract=True)
+
+
+@pytest.mark.parametrize(
+    "status,error",
+    [(401, PermanentTaskError), (429, RetryableTaskError), (503, RetryableTaskError)],
+)
+async def test_no_sdk_retry(status, error):
+    requests = []
+    with pytest.raises(error):
+        await run_workflow(
+            httpx.Response(status, json={"error": {"message": "test", "code": status}}),
+            requests,
+        )
+    assert len(requests) == 1
+
+
+async def test_timeout():
+    with pytest.raises(RetryableTaskError):
+        await run_workflow(httpx.ReadTimeout("timeout"), [])
+
+
+async def test_reject_paid_model():
+    requests = []
+    with pytest.raises(PermanentTaskError):
+        await run_workflow(completion(), requests, model="paid")
+    assert not requests

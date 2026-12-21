@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import (
 from app.core.config import get_settings
 from app.core.exceptions import PermanentTaskError, RetryableTaskError
 from app.core.retry import calculate_retry_delay
-from app.llm.base import LLMClient
+from app.llm.base import LibraryWorkflows, LLMClient
 from app.models.outbox import OutboxEvent
 from app.models.task import Task, TaskStatus
 from app.repositories.outbox import OutboxRepository
@@ -28,8 +28,10 @@ class TaskExecutionService:
         db: AsyncSession,
         session_factory: async_sessionmaker,
         llm_client: LLMClient | None = None,
+        library: LibraryWorkflows | None = None,
     ):
         self.llm_client = llm_client
+        self.library = library
         self.db = db
         self.session_factory = session_factory
         self.outbox_repository = OutboxRepository(db)
@@ -38,16 +40,37 @@ class TaskExecutionService:
             session_factory
         )
 
-    async def summarize(self, task_input: dict) -> dict:
+    @staticmethod
+    def _text(task_input: dict) -> str:
         text = task_input.get("text")
         if not isinstance(text, str) or not text.strip():
             raise PermanentTaskError("Expected non-empty input.text")
+        return text
+
+    async def summarize(self, task_input: dict) -> dict:
+        text = self._text(task_input)
         if self.llm_client is None:
             raise PermanentTaskError("Missing LLM client")
         response = await self.llm_client.generate(
             f"Summarize the following text in one sentence.\n\n{text}"
         )
         return response.model_dump()
+
+    async def _dispatch(self, task_type: str, task_input: dict) -> dict:
+        if task_type == "llm.summarize":
+            return await self.summarize(task_input)
+        if task_type.startswith("langchain."):
+            if self.library is None:
+                raise PermanentTaskError("Missing library workflows")
+            text = self._text(task_input)
+            if task_type == "langchain.answer":
+                return await self.library.answer(text)
+            if task_type == "langchain.extract":
+                return await self.library.extract(text)
+            if task_type == "langchain.attendance":
+                return await self.library.attendance(text)
+            raise PermanentTaskError("Unsupported LangChain task")
+        return await self.process(task_input)
 
     async def process(self, task_input: dict) -> dict:
         # Simulate AI execution
@@ -108,8 +131,7 @@ class TaskExecutionService:
 
             task_type, task_input, retry_count, max_retries = row
 
-        processor = self.summarize if task_type == "llm.summarize" else self.process
-        process_task = asyncio.create_task(processor(task_input))
+        process_task = asyncio.create_task(self._dispatch(task_type, task_input))
 
         heartbeat_task = asyncio.create_task(
             self.heartbeat.run(task_id, execution_token)

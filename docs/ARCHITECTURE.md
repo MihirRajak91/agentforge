@@ -1,0 +1,130 @@
+﻿# AgentForge architecture
+
+## Follow one summary
+
+1. FastAPI accepts `POST /tasks` with `{"type":"llm.summarize","input":{"text":"..."}}`. The [task service](../app/services/task.py) saves the task and an outbox event together. A 202 response means accepted.
+2. Beat schedules the [publisher](../app/services/publisher.py). It sends the task ID through Redis to a [Celery worker](../app/workers/tasks.py).
+3. The [execution service](../app/services/execution.py) claims the task and commits. It starts a heartbeat and asks the injected [LLM client](../app/llm/base.py) for a summary. The provider call runs outside the claim transaction.
+4. [OpenRouter](../app/llm/openrouter.py) selects a free model. The adapter checks the finish reason and validates the [response](../app/llm/schemas.py). The worker owns and closes the HTTP client for this task.
+5. The service checks ownership before saving the result. Poll `GET /tasks/{id}` for `status` and `result.content`.
+
+## Run the demo
+
+With local PostgreSQL, Redis, a configured agentforge_test database and OpenRouter credentials, run this from the repository root.
+
+```powershell
+uv run python -m scripts.verify_pipeline --live-summary
+```
+
+The script uses FastAPI TestClient in process, starts real Beat and worker processes and sends a fictional library report to OpenRouter. It prints the result before deleting its temporary schema and queue keys. The task ID is temporary. The free router can select a different model each time.
+
+Omit the flag to run the simulated retry and recovery checks. The older task type `summarization` still uses the simulator. See [handover](HANDOVER.md) for local setup.
+
+## LangChain tasks
+
+The [worker](../app/workers/tasks.py) injects [LangChainLibrary](../app/llm/langchain_library.py) alongside the raw HTTP client. Both use the same free-only settings. After updating dependencies with `uv sync`, restart any existing workers to load the new task routes.
+
+Send this body to `POST /tasks` and poll `GET /tasks/{id}`.
+
+```json
+{
+  "type": "langchain.attendance",
+  "input": {
+    "text": "The library ran a six-week trial of Sunday opening hours. Over 400 visitors used the new hours, mostly students. The board voted to keep Sunday hours through the end of June."
+  }
+}
+```
+
+| Task type | What to read on completion |
+| --- | --- |
+| `langchain.attendance` | `result.arguments` holds the model's interpretation. Python calculates `result.minimum` from it. |
+| `langchain.extract` | `result.report` contains the validated library decision, duration, visitors, audience and deadline. |
+
+Both return model, token counts, timing and reported cost under `result.usage`. Only the library example has a known answer for the verification script to check. Review extracted facts before relying on them for other documents.
+
+Run `uv run python -m scripts.verify_pipeline --live-langchain both` for an isolated demo. Replace `both` with `attendance` or `extract` to test one route. Each workflow makes one model request per attempt. The SDK's automatic retries are disabled so AgentForge schedules transient retries.
+
+## Interactive streaming
+
+Run the [demo](../scripts/stream_demo.py) with local project settings and `OPENROUTER_MODEL=openrouter/free`. It starts a temporary loopback Uvicorn server, sends one prompt to OpenRouter and prints the answer as it arrives. No worker or Beat process is needed.
+
+```powershell
+uv run python -m scripts.stream_demo "Explain connection pooling in two sentences."
+```
+
+For an existing local API, send `POST /llm/stream` with a JSON body like `{"prompt":"Explain connection pooling."}`. The prompt accepts 1 to 16,000 characters after trimming. Use a streaming HTTP client that supports POST. The [route](../app/api/routers/stream.py) returns `text/event-stream` with JSON data on each event.
+
+| Event | Client action |
+| --- | --- |
+| `delta` | Append `data.text` exactly, including spaces and newlines. |
+| `done` | Mark the answer complete. Read the model, finish reason, timings, token counts and cost. |
+| `error` | Mark any displayed text incomplete. Read `data.code` and any available metrics. |
+
+Invalid input and missing credentials can fail before streaming begins. Once headers have been sent, HTTP 200 alone cannot confirm completion. A connection that ends without a terminal event leaves the answer incomplete.
+
+The API uses one overall deadline for model reads and disables automatic retries. Closing the connection cancels local streaming and releases the request's HTTP client. Remote generation may continue. No task row is created and reconnecting cannot resume a stream. Use the background routes for persisted results. Keep this unauthenticated API local.
+
+Run `uv run pytest tests/unit/test_stream.py -q` to exercise the stream with mock provider data.
+
+## Local document ingestion
+
+From the project root, compare the [fictional library report](examples/library.md) or pass your own UTF-8 Markdown or plain text file.
+
+```powershell
+uv run python -m scripts.compare_chunks
+uv run python -m scripts.compare_chunks docs/ARCHITECTURE.md --size 500 --overlap 50
+```
+
+The [loader and splitters](../app/rag/ingestion.py) produce LangChain documents in memory. The [comparison script](../scripts/compare_chunks.py) prints their text and locations locally. It does not call a provider, create embeddings or write to a database.
+
+The loader removes a UTF-8 byte order mark and normalizes line endings. For each chunk, `source` identifies the input path and `chunk_index` starts at zero. Slice the loaded text with `text[start_index:end_index]` to recover the exact chunk. The line range is one-based and inclusive.
+
+Both strategies measure characters. The recursive splitter prefers Markdown section breaks, then paragraphs, lines, spaces and individual characters. Overlap is a target. If repeated text produces ambiguous offsets that fail the coverage check, the splitter retries without overlap. The loader rejects empty files and the splitter rejects any result with missing non-whitespace text.
+
+## Local vector search
+
+The optional `rag` Compose profile runs PostgreSQL 16 with pgvector in a separate database named `agentforge_vectors` on `127.0.0.1:5433`. It has its own `vector_data` volume. It expects the local Compose credentials used in `DATABASE_URL` to match `POSTGRES_USER` and `POSTGRES_PASSWORD`. Task migrations still target the original database on port 5432.
+
+```powershell
+docker compose --profile rag up -d --wait vectors
+uv run python -m scripts.vector_search --index docs/examples/library.md "How long can I borrow a laptop?"
+uv run python -m scripts.vector_search "What time is the monthly book discussion?" --limit 1
+```
+
+1. The [embedding adapter](../app/rag/embeddings.py) downloads a pinned revision of `minishlab/potion-base-8M` from Hugging Face on first use. The CPU model encodes chunks and questions locally. After caching, set `$env:HF_HUB_OFFLINE = "1"` to enforce offline operation.
+2. The [search CLI](../scripts/vector_search.py) initializes the extension, table and HNSW cosine index. Passing `--index` replaces the chunks for that source path in one transaction. Use a consistent path from the repository root to avoid indexing a file under multiple names.
+3. The [store](../app/rag/store.py) persists the text, source metadata, model revision and 256-dimensional embedding. Searches rank chunks across all indexed documents for that model by ascending cosine distance. The CLI prints similarity, source line ranges and the original passages.
+
+To run [the live retrieval test](../tests/integration/test_vector_search.py) in its own temporary schema, start the service and run the following from PowerShell.
+
+```powershell
+$env:AGENTFORGE_TEST_VECTORS = "1"
+uv run pytest tests/integration/test_vector_search.py -qs
+Remove-Item Env:AGENTFORGE_TEST_VECTORS
+```
+
+Stop the optional service with `docker compose --profile rag stop vectors`. The indexed text and vectors remain on the local volume.
+
+## Grounded answers
+
+Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. These two commands each make one model request when retrieval succeeds.
+
+```powershell
+uv run python -m scripts.ask "How long can I borrow a laptop?"
+uv run python -m scripts.ask "How much is the late fee for a laptop?"
+```
+
+The [CLI](../scripts/ask.py) defaults to `docs/examples/library.md`. To ask about a different indexed document, pass `--source` followed by the same path used with `--index`. The local embedding model encodes the question. PostgreSQL restricts retrieval to that source and returns up to three chunks. **The question and retrieved text go to OpenRouter.** Use documents you are comfortable sharing with the provider. Source paths and citation line numbers stay local.
+
+The [LangChain workflow](../app/llm/langchain_library.py) asks for an answer and supporting quotes. [Citation resolution](../app/rag/qa.py) checks each passage number and locates the exact quote in the indexed text. A blank answer or missing evidence yields `answered=false`. A nonexistent passage or fabricated quote fails validation. A quote can be genuine and still fail to support the conclusion, so inspect the evidence for important claims. Re-index after editing a document to refresh the line numbers.
+
+For queued execution, restart the worker with the new code and submit the following body to `POST /tasks`. The worker only searches the sample library document. Poll `GET /tasks/{id}` for `result.answer`, `result.citations`, `result.answered` and `result.usage`.
+
+```json
+{
+  "type": "langchain.answer",
+  "input": {"text": "How long can I borrow a laptop?"}
+}
+```
+
+Use `uv run python -m scripts.verify_pipeline --live-langchain answer` to test the API and worker together. It reads the local vector index and uses a temporary schema for task state.

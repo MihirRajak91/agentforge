@@ -1,0 +1,157 @@
+"""LangChain workflows for library reports, using the worker's HTTP session."""
+
+import asyncio
+from contextlib import asynccontextmanager
+from time import perf_counter
+
+import httpx
+from langchain_core.messages import AIMessage
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.tools import tool
+from openrouter.errors import OpenRouterError
+from pydantic import BaseModel
+
+from app.core.config import Settings
+from app.core.exceptions import PermanentTaskError, RetryableTaskError
+from app.llm.extraction import LibraryReport, VisitorCount
+from app.llm.langchain_model import openrouter_model
+from app.llm.schemas import LLMUsage
+from app.llm.tools import minimum_visitors
+from app.rag.qa import (
+    LIBRARY_SOURCE,
+    QA_PROMPT,
+    AnswerDraft,
+    prompt_input,
+    resolve_answer,
+    retrieve,
+)
+
+_COUNTS = (
+    "Preserve the original number. 'Over 20' means greater_than 20, "
+    "whereas '20 or more' means at_least 20."
+)
+REPORT_PROMPT = ChatPromptTemplate.from_messages(
+    [
+        (
+            "system",
+            "Extract the library trial facts as JSON. Keep the deadline as written. "
+            + _COUNTS,
+        ),
+        ("human", "{text}"),
+    ]
+)
+ATTENDANCE_PROMPT = ChatPromptTemplate.from_messages(
+    [
+        ("system", "Call minimum_visitors once for this report. " + _COUNTS),
+        ("human", "{text}"),
+    ]
+)
+
+
+@tool("minimum_visitors", args_schema=VisitorCount, return_direct=True)
+def attendance_tool(count: int, comparison: str) -> int:
+    """Calculate minimum possible attendance from the reported count and comparison."""
+    return minimum_visitors(VisitorCount(count=count, comparison=comparison))
+
+
+def usage(message: AIMessage, start: float, expected: str) -> dict:
+    meta = message.response_metadata
+    tokens = message.usage_metadata
+    if meta.get("finish_reason") != expected:
+        raise PermanentTaskError(
+            f"Expected {expected}, got {meta.get('finish_reason')} from {meta.get('model_name')}"
+        )
+    if not tokens:
+        raise PermanentTaskError("Missing token usage")
+    if message.invalid_tool_calls:
+        raise PermanentTaskError("Malformed tool call")
+    return LLMUsage(
+        model=meta.get("model_name"),
+        prompt_tokens=tokens["input_tokens"],
+        completion_tokens=tokens["output_tokens"],
+        total_tokens=tokens["total_tokens"],
+        finish_reason=expected,
+        latency_ms=(perf_counter() - start) * 1000,
+        cost=meta.get("cost"),
+    ).model_dump()
+
+
+class LangChainLibrary:
+    def __init__(self, http: httpx.AsyncClient, settings: Settings):
+        self.http = http
+        self.settings = settings
+
+    @asynccontextmanager
+    async def _model(self):
+        with openrouter_model(self.http, self.settings) as model:
+            try:
+                async with asyncio.timeout(self.settings.llm_timeout):
+                    yield model
+            except TimeoutError, httpx.TransportError:
+                raise RetryableTaskError("OpenRouter connection failed") from None
+            except OpenRouterError as exc:
+                status = exc.status_code
+                if status in (408, 429) or status >= 500:
+                    raise RetryableTaskError(f"OpenRouter HTTP {status}") from None
+                raise PermanentTaskError(
+                    f"Invalid OpenRouter response (HTTP {status})"
+                ) from None
+            except ValueError, TypeError, KeyError:
+                raise PermanentTaskError("Invalid LangChain response") from None
+
+    async def _structured[T: BaseModel](
+        self, prompt: ChatPromptTemplate, inputs: dict[str, str], schema: type[T]
+    ) -> tuple[T, dict]:
+        async with self._model() as model:
+            chain = prompt | model.with_structured_output(
+                schema, method="json_schema", strict=True, include_raw=True
+            )
+            start = perf_counter()
+            result = await chain.ainvoke(inputs)
+            raw = result["raw"]
+            metadata = usage(raw, start, "stop")
+            if result["parsing_error"] or raw.tool_calls:
+                raise PermanentTaskError("Invalid structured output")
+            # Reject partial JSON that a lenient parser might have repaired.
+            return schema.model_validate_json(raw.content), metadata
+
+    async def extract(self, text: str) -> dict:
+        report, metadata = await self._structured(
+            REPORT_PROMPT, {"text": text}, LibraryReport
+        )
+        return {"report": report.model_dump(), "usage": metadata}
+
+    async def answer(self, question: str, *, source: str = LIBRARY_SOURCE) -> dict:
+        hits = await retrieve(self.settings.database_url, question, source)
+        if not hits:
+            raise PermanentTaskError(
+                "No indexed passages for that source. Index it with scripts.vector_search first."
+            )
+        draft, metadata = await self._structured(
+            QA_PROMPT, prompt_input(question, hits), AnswerDraft
+        )
+        return {**resolve_answer(draft, hits), "usage": metadata}
+
+    async def attendance(self, text: str) -> dict:
+        async with self._model() as model:
+            chain = ATTENDANCE_PROMPT | model.bind_tools(
+                [attendance_tool], tool_choice="required"
+            )
+            start = perf_counter()
+            message = await chain.ainvoke({"text": text})
+            metadata = usage(message, start, "tool_calls")
+            if len(message.tool_calls) != 1:
+                raise PermanentTaskError("Expected exactly one attendance tool call")
+            call = message.tool_calls[0]
+            if (
+                call["name"] != attendance_tool.name
+                or not (call.get("id") or "").strip()
+            ):
+                raise PermanentTaskError("Invalid attendance tool call")
+            args = VisitorCount.model_validate(call["args"])
+            minimum = await attendance_tool.ainvoke(args.model_dump())
+            return {
+                "arguments": args.model_dump(),
+                "minimum": minimum,
+                "usage": metadata,
+            }
