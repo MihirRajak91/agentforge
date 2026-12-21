@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 9 complete.** The [architecture review](docs/REVISION.md#day-9-step-8) covers the retrieval limit, evidence checks and worker retry boundary on `feat/agentic-rag`. All 217 tests passed with pgvector enabled. The saved benchmark replayed offline. The isolated FastAPI and Celery check completed with a line 13 citation and removed its test resources. The live check used a temporary 60-second model timeout. No independent learner assessment today. Next is Day 10, BM25 and hybrid search. Start by ranking the same library chunks with BM25 and compare the top results against dense retrieval before combining them.
+
+### Day 9 step 7 record
+
 **21 December 2026. Day 9 step 7 complete.** Codex added a [paired benchmark](docs/REVISION.md#day-9-step-7) on `feat/agentic-rag` with [offline replay](docs/ARCHITECTURE.md#comparing-retrieval-strategies). The single-search baseline uses each run's first pass. One retry recovered both known misses, improving correct outcomes from 4/6 to 6/6 while adding 77% more tokens. One output-limit failure was recorded and the case rerun. Completed calls reported zero cost with a temporary 60-second timeout. All 217 tests passed with pgvector enabled. No independent learner assessment today. Next is step 8, review the Day 9 changes and finish the branch checks and Git handoff.
 
 ### Day 9 step 6 record

@@ -235,3 +235,15 @@ The easy questions about reservation expiry and book selection were answered imm
 The capacity retry found no new text, so it added one local search and zero model calls. The fee retry triggered a second review costing 1,578 tokens and still produced no answer. Finding a different passage gives the model another chance, with no guarantee that the source contains the answer.
 
 These six examples deliberately include two known retrieval misses. The 77% increase in tokens and 69% increase in mean time apply to this sample. The free router switched models. One loan request reached the output limit. The [saved run](examples/rag-benchmark.json) records that failure and uses the successful manual rerun for the comparison. The failed attempt's time and usage are excluded.
+
+## Day 9 step 8
+
+Follow the [graph diagram](ARCHITECTURE.md#langgraph-routing) from the original question to the saved answer. Three decisions control the work.
+
+| Decision | Where to look | Example |
+| --- | --- | --- |
+| Did the search find new text? | [`route_retrieval`](../app/rag/graph.py) | The capacity retry returned the same passages, so the graph skipped another review. |
+| Is there enough support to draft? | [`route_evidence`](../app/rag/graph.py) | The first laptop search missed the policy. A new query found it on the second search. |
+| Does the draft have verifiable citations? | [`route_draft`](../app/rag/graph.py) and [`resolve_answer`](../app/rag/qa.py) | A blank draft returns no answer. A fabricated quote fails validation. |
+
+An insufficient review can change the search query once within a graph run. A transient provider error can trigger a separate worker attempt starting from the original question. The two-search limit and reported usage apply to one graph run. Exact quote validation establishes that the source contains the words. Whether those words support the conclusion still requires judgment.

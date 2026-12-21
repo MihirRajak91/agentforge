@@ -115,7 +115,7 @@ uv run python -m scripts.ask --trace "I am visiting the library on Sunday for re
 uv run python -m scripts.ask --trace "How much is the late fee for a laptop?"
 ```
 
-The [CLI](../scripts/ask.py) defaults to `docs/examples/library.md`. To ask about a different indexed document, pass `--source` followed by the same path used with `--index`. The local embedding model encodes the question. PostgreSQL restricts retrieval to that source and returns up to three chunks. **The question and retrieved text go to OpenRouter.** Use documents you are comfortable sharing with the provider. Source paths and citation line numbers stay local.
+The [CLI](../scripts/ask.py) defaults to `docs/examples/library.md`. To ask about a different indexed document, pass `--source` followed by the same path used with `--index`. The local embedding model encodes each search query. PostgreSQL restricts retrieval to that source and returns up to three chunks per search. **The original question, search history and retrieved text go to OpenRouter for review.** Use documents you are comfortable sharing with the provider. Source paths and citation line numbers stay local.
 
 The [LangChain workflow](../app/llm/langchain_library.py) asks whether the passages answer the original question and requests exact quotes. If the reviewer says yes, [quote validation](../app/rag/qa.py) checks each passage number and locates each quote in the indexed text. Only passages with verified quotes reach the drafting model, in retrieval order. The graph checks the draft's citations against this shorter list.
 
