@@ -93,7 +93,8 @@ async def test_extract():
 
 
 @pytest.mark.parametrize("supported", [True, False])
-async def test_question_answering(monkeypatch, supported):
+@pytest.mark.parametrize("trace", [False, True])
+async def test_question_answering(monkeypatch, supported, trace):
     quote = "Laptop loans last seven days."
     doc = Document(
         page_content=quote, metadata={"source": "loans.md", "line_start": 13}
@@ -117,10 +118,18 @@ async def test_question_answering(monkeypatch, supported):
         openrouter_model="openrouter/free",
         openrouter_base_url="https://openrouter.ai/api/v1",
     )
+    steps = []
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as http:
         result = await LangChainLibrary(http, settings).answer(
-            question, source="loans.md"
+            question, source="loans.md", on_step=steps.append if trace else None
         )
+    if trace:
+        assert steps == [
+            "retrieve",
+            "draft_answer",
+            "verify_citations" if supported else "abstain",
+        ]
+    assert set(result) == {"answered", "answer", "citations", "usage"}
     retrieval.assert_awaited_once_with("unused", question, "loans.md")
     [payload] = requests
     assert quote in payload["messages"][-1]["content"]

@@ -43,6 +43,10 @@ class AnswerDraft(BaseModel):
     answer: str
     evidence: list[Evidence]
 
+    @property
+    def has_evidence(self) -> bool:
+        return bool(self.answer and self.evidence)
+
 
 @lru_cache(maxsize=1)
 def _embeddings() -> LocalEmbeddings:
@@ -72,9 +76,13 @@ def prompt_input(question: str, hits: list[SearchHit]) -> dict[str, str]:
     }
 
 
+def unanswered() -> dict:
+    return {"answered": False, "answer": NO_ANSWER, "citations": []}
+
+
 def resolve_answer(draft: AnswerDraft, hits: list[SearchHit]) -> dict:
-    if not draft.answer or not draft.evidence:
-        return {"answered": False, "answer": NO_ANSWER, "citations": []}
+    if not draft.has_evidence:
+        return unanswered()
 
     citations = []
     for item in draft.evidence:

@@ -13,10 +13,14 @@ from app.llm.langchain_library import LangChainLibrary
 from app.rag.qa import LIBRARY_SOURCE
 
 
-async def ask(question: str, source: Path):
+def show_step(name: str) -> None:
+    print(f"Completed {name}", flush=True)
+
+
+async def ask(question: str, source: Path, *, trace: bool = False):
     async with httpx.AsyncClient() as http:
         result = await LangChainLibrary(http, get_settings()).answer(
-            question, source=source.as_posix()
+            question, source=source.as_posix(), on_step=show_step if trace else None
         )
     print(result["answer"])
     for citation in result["citations"]:
@@ -33,6 +37,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question")
     parser.add_argument(
+        "--trace", action="store_true", help="Print each completed LangGraph node"
+    )
+    parser.add_argument(
         "--source",
         type=Path,
         default=Path(LIBRARY_SOURCE),
@@ -42,7 +49,7 @@ if __name__ == "__main__":
     if not args.question.strip():
         parser.error("Enter a question")
     try:
-        asyncio.run(ask(args.question, args.source))
+        asyncio.run(ask(args.question, args.source, trace=args.trace))
     except TaskExecutionError as exc:
         raise SystemExit(str(exc)) from None
     except SQLAlchemyError, OSError:

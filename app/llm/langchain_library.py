@@ -1,7 +1,9 @@
 """LangChain workflows for library reports, using the worker's HTTP session."""
 
 import asyncio
+from collections.abc import Callable
 from contextlib import asynccontextmanager
+from functools import partial
 from time import perf_counter
 
 import httpx
@@ -17,14 +19,15 @@ from app.llm.extraction import LibraryReport, VisitorCount
 from app.llm.langchain_model import openrouter_model
 from app.llm.schemas import LLMUsage
 from app.llm.tools import minimum_visitors
+from app.rag.graph import QAContext, Question, qa_graph
 from app.rag.qa import (
     LIBRARY_SOURCE,
     QA_PROMPT,
     AnswerDraft,
     prompt_input,
-    resolve_answer,
     retrieve,
 )
+from app.rag.store import SearchHit
 
 _COUNTS = (
     "Preserve the original number. 'Over 20' means greater_than 20, "
@@ -121,16 +124,40 @@ class LangChainLibrary:
         )
         return {"report": report.model_dump(), "usage": metadata}
 
-    async def answer(self, question: str, *, source: str = LIBRARY_SOURCE) -> dict:
-        hits = await retrieve(self.settings.database_url, question, source)
-        if not hits:
-            raise PermanentTaskError(
-                "No indexed passages for that source. Index it with scripts.vector_search first."
-            )
-        draft, metadata = await self._structured(
+    async def _draft_answer(
+        self, question: str, hits: list[SearchHit]
+    ) -> tuple[AnswerDraft, dict]:
+        return await self._structured(
             QA_PROMPT, prompt_input(question, hits), AnswerDraft
         )
-        return {**resolve_answer(draft, hits), "usage": metadata}
+
+    async def answer(
+        self,
+        question: str,
+        *,
+        source: str = LIBRARY_SOURCE,
+        on_step: Callable[[str], None] | None = None,
+    ) -> dict:
+        inputs = Question(question=question, source=source)
+        context = QAContext(
+            search=partial(retrieve, self.settings.database_url),
+            generate=self._draft_answer,
+        )
+        if on_step is None:
+            output = await qa_graph.ainvoke(inputs, context=context)
+            return output["result"]
+
+        result = None
+        async for update in qa_graph.astream(
+            inputs, context=context, stream_mode="updates"
+        ):
+            for node, changes in update.items():
+                on_step(node)
+                if "result" in changes:
+                    result = changes["result"]
+        if result is None:
+            raise PermanentTaskError("Graph ended without an answer")
+        return result
 
     async def attendance(self, text: str) -> dict:
         async with self._model() as model:
