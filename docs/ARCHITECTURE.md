@@ -81,6 +81,20 @@ The loader removes a UTF-8 byte order mark and normalizes line endings. For each
 
 Both strategies measure characters. The recursive splitter prefers Markdown section breaks, then paragraphs, lines, spaces and individual characters. Overlap is a target. If repeated text produces ambiguous offsets that fail the coverage check, the splitter retries without overlap. The loader rejects empty files and the splitter rejects any result with missing non-whitespace text.
 
+## Local BM25 search
+
+Run [keyword search](../scripts/bm25_search.py) on a Markdown or text file using a Python build with SQLite FTS5. The default source is `docs/examples/library.md`. No database service, embedding weights or API key are needed.
+
+```powershell
+uv run python -m scripts.bm25_search "book drop" --limit 1
+uv run python -m scripts.bm25_search "borrowed computer"
+uv run python -m scripts.bm25_search "400 visitors" --source docs/examples/library.md
+```
+
+The [BM25 index](../app/rag/bm25.py) uses the same recursive chunks as vector indexing. It stores one row per chunk in memory. Row IDs map back to the original LangChain documents, including the source, chunk index and line range. Reuse the index inside the `with` block for multiple queries. The CLI rebuilds it from the selected file on each run. Re-index the vector copy after any edits before comparing results.
+
+The query matches any distinct word or number. Terms are quoted individually, so search operators in the input are treated as ordinary words. [SQLite FTS5's BM25 function](https://www.sqlite.org/fts5.html#the_bm25_function) gives better matches lower values. The adapter negates those values and sorts descending, resolving ties by input order. BM25 scores and cosine similarities have different scales. Compare their rankings. The answer graph still uses dense retrieval alone.
+
 ## Local vector search
 
 The optional `rag` Compose profile runs PostgreSQL 16 with pgvector in a separate database named `agentforge_vectors` on `127.0.0.1:5433`. It has its own `vector_data` volume. It expects the local Compose credentials used in `DATABASE_URL` to match `POSTGRES_USER` and `POSTGRES_PASSWORD`. Task migrations still target the original database on port 5432.

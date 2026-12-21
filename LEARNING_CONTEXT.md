@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 10 step 1 complete.** Codex added [local BM25 search](docs/ARCHITECTURE.md#local-bm25-search) on `feat/hybrid-search`, branched from Day 9 commit `36b645e`. SQLite FTS5 ranks the same four recursive library chunks in memory. In the [sample comparison](docs/REVISION.md#day-10-step-1), BM25 ranked the equipment policy first for “book drop” and dense retrieval found it for “borrowed computer”. The answer graph is unchanged. All 222 tests passed with pgvector enabled. No independent learner assessment today. Continue one step at a time as on Day 9. Next is step 2, build a repeatable side-by-side comparison of BM25 and dense rankings by source and chunk index before combining them with reciprocal rank fusion.
+
+### Day 9 record
+
 **21 December 2026. Day 9 complete.** The [architecture review](docs/REVISION.md#day-9-step-8) covers the retrieval limit, evidence checks and worker retry boundary on `feat/agentic-rag`. All 217 tests passed with pgvector enabled. The saved benchmark replayed offline. The isolated FastAPI and Celery check completed with a line 13 citation and removed its test resources. The live check used a temporary 60-second model timeout. No independent learner assessment today. Next is Day 10, BM25 and hybrid search. Start by ranking the same library chunks with BM25 and compare the top results against dense retrieval before combining them.
 
 ### Day 9 step 7 record

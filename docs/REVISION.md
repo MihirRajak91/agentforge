@@ -247,3 +247,15 @@ Follow the [graph diagram](ARCHITECTURE.md#langgraph-routing) from the original 
 | Does the draft have verifiable citations? | [`route_draft`](../app/rag/graph.py) and [`resolve_answer`](../app/rag/qa.py) | A blank draft returns no answer. A fabricated quote fails validation. |
 
 An insufficient review can change the search query once within a graph run. A transient provider error can trigger a separate worker attempt starting from the original question. The two-search limit and reported usage apply to one graph run. Exact quote validation establishes that the source contains the words. Whether those words support the conclusion still requires judgment.
+
+## Day 10 step 1
+
+Run `uv run python -m scripts.bm25_search "book drop"`. Three of the four chunks contain “book”. Only the equipment policy contains “drop”, which helps it rank first. The [BM25 scorer](https://www.sqlite.org/fts5.html#the_bm25_function) considers how rare each term is across chunks, how often it appears within a chunk and how long that chunk is. Repetition helps less with each additional occurrence.
+
+| Query | First BM25 match | First dense match |
+| --- | --- | --- |
+| `book drop` | [Borrowing equipment](examples/library.md#L13) | [Reading club](examples/library.md#L17) |
+| `borrowed computer` | No matching terms | [Borrowing equipment](examples/library.md#L13) |
+| `400 visitors` | [Sunday opening hours](examples/library.md#L9) | [Sunday opening hours](examples/library.md#L9) |
+
+The policy says “Laptop loans last seven days.” The keyword search does not expand “computer” into “laptop” or “borrowed” into “loans”. Dense retrieval found the connection here. These are examples from the same four chunks. Run the [local search commands](ARCHITECTURE.md#local-bm25-search) or [offline tests](../tests/unit/test_bm25.py) to revisit them.
