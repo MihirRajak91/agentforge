@@ -36,6 +36,7 @@ class QAState(Question, total=False):
     query_history: Annotated[list[str], operator.add]
     suggested_query: str | None
     hits: list[SearchHit]
+    has_new_passages: bool
     supporting_hits: list[SearchHit]
     draft: AnswerDraft
     usage: dict
@@ -60,8 +61,20 @@ async def retrieve(state: QAState, runtime: Runtime[QAContext]) -> dict:
         raise PermanentTaskError(
             "No indexed passages for that source. Index it with scripts.vector_search first."
         )
-    # LangGraph appends this one entry to the history via the reducer above.
-    return {"search_query": query, "query_history": [query], "hits": hits}
+    # The reviewer sees passage text. A new score or rank adds no evidence.
+    previous = {hit.document.page_content for hit in state.get("hits", [])}
+    return {
+        "search_query": query,
+        "query_history": [query],
+        "hits": hits,
+        "has_new_passages": any(
+            hit.document.page_content not in previous for hit in hits
+        ),
+    }
+
+
+def route_retrieval(state: QAState) -> Literal["evaluate_evidence", "abstain"]:
+    return "evaluate_evidence" if state["has_new_passages"] else "abstain"
 
 
 async def evaluate_evidence(state: QAState, runtime: Runtime[QAContext]) -> dict:
@@ -146,7 +159,7 @@ def build_graph():
     graph.add_node(verify_citations)
     graph.add_node(abstain)
     graph.add_edge(START, "retrieve")
-    graph.add_edge("retrieve", "evaluate_evidence")
+    graph.add_conditional_edges("retrieve", route_retrieval)
     graph.add_conditional_edges("evaluate_evidence", route_evidence)
     graph.add_conditional_edges("draft_answer", route_draft)
     graph.add_edge("verify_citations", END)

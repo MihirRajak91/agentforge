@@ -64,19 +64,23 @@ async def test_second_search_recovers_answer_to_original_question():
     question = "Can I take a computer home for a week?"
     query = "laptop borrowing duration"
     first = [hit("loans.md", "Bring a library card.")]
-    second = [hit("loans.md", "Seven days.")]
+    second = [first[0], hit("loans.md", "Seven days.")]
     search = AsyncMock(side_effect=[first, second])
-    evidence = [{"passage": 1, "quote": "Seven days."}]
-    review = EvidenceReview(sufficient=True, evidence=evidence, suggested_query=None)
+    review = EvidenceReview(
+        sufficient=True,
+        evidence=[{"passage": 2, "quote": "Seven days."}],
+        suggested_query=None,
+    )
     evaluate = AsyncMock(
         side_effect=[
             (insufficient(query), USAGE | {"cost": 0.25}),
             (review, USAGE | {"model": "other", "cost": 0.5}),
         ]
     )
-    generate = AsyncMock(
-        return_value=(AnswerDraft(answer="Yes.", evidence=evidence), USAGE)
+    draft = AnswerDraft(
+        answer="Yes.", evidence=[{"passage": 1, "quote": "Seven days."}]
     )
+    generate = AsyncMock(return_value=(draft, USAGE))
     output = await qa_graph.ainvoke(
         {"question": question, "source": "loans.md"},
         context=QAContext(search, evaluate, generate),
@@ -89,7 +93,7 @@ async def test_second_search_recovers_answer_to_original_question():
         call(question, first, [question]),
         call(question, second, [question, query]),
     ]
-    generate.assert_awaited_once_with(question, second)
+    generate.assert_awaited_once_with(question, [second[1]])
     result = output["result"]
     assert result["answered"]
     assert result["citations"][0]["quote"] == "Seven days."
@@ -180,6 +184,53 @@ async def test_missing_or_repeated_suggestion_stops_after_first_review(suggestio
     generate.assert_not_awaited()
     assert output["result"]["usage"] == USAGE
     assert not output["result"]["answered"]
+
+
+@pytest.mark.parametrize(
+    "texts",
+    [
+        ("A", "B", "C"),
+        ("B", "C", "A"),
+        ("C", "A"),
+        ("A", "A", "B"),
+    ],
+    ids=["same", "reordered", "subset", "duplicates"],
+)
+async def test_search_without_new_passage_text_skips_second_review(texts):
+    question = "Late fees?"
+    query = "overdue charges"
+    first = [hit("loans.md", text) for text in ("A", "B", "C")]
+    second = [
+        SearchHit(
+            Document(
+                page_content=text, metadata={"source": "loans.md", "line_start": i}
+            ),
+            0.5,
+        )
+        for i, text in enumerate(texts, 1)
+    ]
+    search = AsyncMock(side_effect=[first, second])
+    evaluate = AsyncMock(return_value=(insufficient(query), USAGE))
+    generate = AsyncMock()
+    states = [
+        state
+        async for state in qa_graph.astream(
+            {"question": question, "source": "loans.md"},
+            context=QAContext(search, evaluate, generate),
+            stream_mode="values",
+        )
+    ]
+    final = states[-1]
+    assert final["query_history"] == [question, query]
+    assert final["hits"] == second
+    evaluate.assert_awaited_once_with(question, first, [question])
+    generate.assert_not_awaited()
+    assert final["result"] == {
+        "answered": False,
+        "answer": NO_ANSWER,
+        "citations": [],
+        "usage": USAGE,
+    }
 
 
 async def test_second_miss_stops_even_with_a_fresh_suggestion():

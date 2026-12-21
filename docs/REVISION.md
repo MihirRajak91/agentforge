@@ -184,3 +184,17 @@ An earlier run found the policy but still abstained. We clarified how the evalua
 The late-fee example tried “laptop overdue fine” and abstained after two reviews. Even a new suggestion cannot override `MAX_SEARCHES = 2`. A missing or repeated suggestion stops the graph sooner. A worker retry after a provider error starts a separate graph run.
 
 Run the [trace commands](ARCHITECTURE.md#grounded-answers) for a live comparison or `uv run pytest tests/unit/test_qa_graph.py -q` for deterministic examples.
+
+## Day 9 step 5
+
+[`route_evidence`](../app/rag/graph.py) checks whether the suggested query is worth trying. After the search, `route_retrieval` checks whether it found any new passage text. For a first search that returned A, B and C, the second search can take either path.
+
+| Second search | Decision |
+| --- | --- |
+| B, C, A | Abstain. Only the order changed. |
+| A, C | Abstain. Both passages were already reviewed. |
+| B, C, D | Review B, C and D together. D is new. |
+
+In a live run, “How much does the library charge for an overdue laptop?” and its rewrite both returned passages starting on lines 11, 1 and 7. The trace was `retrieve → evaluate_evidence → retrieve → abstain`. Two searches used one model call and 2,338 tokens. The model may choose a different rewrite on another run.
+
+The check compares exact text. A paraphrase or whitespace edit counts as new. The [graph tests](../tests/unit/test_qa_graph.py) cover repeats, changed rankings, subsets and recovery with one new passage.

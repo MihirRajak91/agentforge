@@ -107,7 +107,7 @@ Stop the optional service with `docker compose --profile rag stop vectors`. The 
 
 ## Grounded answers
 
-Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. The graph makes one model request per search to evaluate evidence and at most one more to draft an answer. Each graph run uses at most two searches and three model requests.
+Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. The graph requests an evidence review only when a search returns new passage text. It makes at most one more request to draft an answer. Each graph run uses at most two searches and three model requests.
 
 ```powershell
 uv run python -m scripts.ask --trace "How long can I borrow a laptop?"
@@ -138,15 +138,19 @@ The CLI and the worker use the same [compiled graph](../app/rag/graph.py). The o
 
 The evaluator receives the original question, numbered passages from the current search and completed searches. When evidence is missing, the same model call can propose one alternative search of up to 256 characters or return `null`. The graph retries retrieval once if the suggestion differs from earlier queries after ignoring case and whitespace differences. It keeps the same source and original question. Only completed searches enter `query_history`. A suggestion printed after the second review cannot trigger a third search.
 
+After retrieval, the graph compares exact passage text with the previous search. If every passage was already reviewed, the graph abstains and keeps the first review's usage. This includes reordered results, subsets and changes to scores or metadata. If any passage is new, the evaluator sees the entire current result set in retrieval order.
+
 ```mermaid
 flowchart TD
     A[Question and source] --> B[retrieve]
-    B --> R[evaluate_evidence]
+    B --> N{Any new passage text?}
+    N -->|Yes| R[evaluate_evidence]
+    N -->|No| F[abstain]
     R --> S{Sufficient evidence with verified quotes?}
     S -->|Yes| C[draft_answer]
     S -->|No| T{New query and search remaining?}
     T -->|Yes| B
-    T -->|No| F[abstain]
+    T -->|No| F
     C --> D{Answer and evidence present?}
     D -->|Yes| E[verify_citations]
     D -->|No| F

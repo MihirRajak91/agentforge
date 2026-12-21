@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**21 December 2026. Day 9 step 5 complete.** Codex added a [check for repeated passages](docs/REVISION.md#day-9-step-5) on `feat/agentic-rag`. Two searches for an overdue laptop charge returned the same passages. The live graph skipped the second review and abstained after one model call, with 2,338 tokens and zero reported cost under a temporary 60-second timeout. All 208 tests passed with pgvector enabled. No independent learner assessment today. Next is step 6, review cumulative usage across the different paths. Step 4 already sums tokens, cost and model latency. Use the trace to make the number of searches and model calls easy to compare before benchmarking.
+
+### Day 9 step 4 record
+
 **21 December 2026. Day 9 step 4 complete.** Codex added a [bounded retrieval loop](docs/REVISION.md#day-9-step-4) on `feat/agentic-rag`. It permits two searches, skips repeated wording after case and whitespace normalization and sums usage across reviews and drafting. The live reading-club question initially abstained despite retrieving the loan rule. After clarifying the review prompt, a rerun recovered the line 13 answer on the second search. The late-fee run stopped after two searches. Live runs reported zero cost with a temporary 60-second timeout. All 202 tests passed with pgvector enabled. No independent learner assessment today. Next is step 5, detect when a different query returns the same passages and skip the redundant review. Keep the current two-search limit.
 
 ### Day 9 step 3 record

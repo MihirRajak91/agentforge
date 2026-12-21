@@ -92,14 +92,22 @@ async def test_extract():
     assert payload["messages"][-1]["content"] == "Over 400 visitors."
 
 
-@pytest.mark.parametrize("supported", [True, False])
+@pytest.mark.parametrize(
+    "supported,new_passage",
+    [(True, False), (False, False), (False, True)],
+    ids=["first-answer", "repeated-passages", "new-passage"],
+)
 @pytest.mark.parametrize("trace", [False, True])
-async def test_question_answering(monkeypatch, supported, trace):
+async def test_question_answering(monkeypatch, supported, new_passage, trace):
     quote = "Laptop loans last seven days."
     doc = Document(
         page_content=quote, metadata={"source": "loans.md", "line_start": 13}
     )
-    retrieval = AsyncMock(return_value=[SearchHit(doc, 0.9)])
+    first = [SearchHit(doc, 0.9)]
+    second = first.copy()
+    if new_passage:
+        second.append(SearchHit(Document(page_content="Return at the desk."), 0.6))
+    retrieval = AsyncMock(side_effect=[first, second])
     monkeypatch.setattr("app.llm.langchain_library.retrieve", retrieval)
     question = "How long?" if supported else "Late fee?"
     suggestion = None if supported else "overdue laptop charges"
@@ -139,18 +147,22 @@ async def test_question_answering(monkeypatch, supported, trace):
             on_suggestion=suggestions.append if trace else None,
         )
     if trace:
-        assert steps == ["retrieve", "evaluate_evidence"] + (
-            ["draft_answer", "verify_citations"]
-            if supported
-            else ["retrieve", "evaluate_evidence", "abstain"]
-        )
+        expected = ["retrieve", "evaluate_evidence"]
+        if supported:
+            expected.extend(["draft_answer", "verify_citations"])
+        else:
+            expected.append("retrieve")
+            if new_passage:
+                expected.append("evaluate_evidence")
+            expected.append("abstain")
+        assert steps == expected
     assert suggestions == ([suggestion] if trace and not supported else [])
     assert set(result) == {"answered", "answer", "citations", "usage"}
     searches = [question] if supported else [question, suggestion]
     assert retrieval.await_args_list == [
         call("unused", q, "loans.md") for q in searches
     ]
-    assert len(requests) == 2
+    assert len(requests) == (2 if supported or new_passage else 1)
     assert all(quote in payload["messages"][-1]["content"] for payload in requests)
     assert requests[0]["response_format"]["json_schema"]["name"] == "EvidenceReview"
     review_input = json.loads(requests[0]["messages"][-1]["content"])
@@ -163,9 +175,10 @@ async def test_question_answering(monkeypatch, supported, trace):
         )
         assert result["citations"][0]["line_start"] == 13
     else:
-        retry_input = json.loads(requests[1]["messages"][-1]["content"])
-        assert retry_input["question"] == question
-        assert retry_input["previous_searches"] == searches
+        if new_passage:
+            retry_input = json.loads(requests[1]["messages"][-1]["content"])
+            assert retry_input["question"] == question
+            assert retry_input["previous_searches"] == searches
         assert result["citations"] == []
 
 
