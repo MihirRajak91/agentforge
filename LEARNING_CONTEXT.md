@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**22 December 2026. Day 11 step 1 complete.** On `feat/query-transformation-reranking`, the [candidate recall report](docs/REVISION.md#day-11-step-1) uses the saved full rankings to distinguish missing passages from cutoff losses. The loan policy was missing at depth 2 and ranked fourth at depth 3. Default candidate recall was 16/16 and Hit@3 was 15/16 on four chunks. All 264 tests passed with pgvector enabled. No LLM calls or independent learner assessment. Next is step 2, compare original and transformed queries on the same questions while holding candidate depth and fusion fixed.
+
+### Day 10 step 8 record
+
 **22 December 2026. Day 10 complete.** The [architecture review](docs/REVISION.md#day-10-step-8) follows the hybrid answer path on `feat/hybrid-search`. All 262 tests passed with pgvector enabled. Both reports replayed offline and fresh local searches reproduced the saved ranks. With a temporary 60-second model timeout, the live CLI verified the seven-day loan quote on line 13 after one search and two model calls. The first queued check exhausted its retries without identifying the cause. A fresh isolated run completed and removed its test resources. No independent learner assessment today. Next is Day 11, query transformation and reranking. Start by measuring whether the equipment policy appears in the candidate set before the final top-three cutoff on the reading-club question.
 
 ### Day 10 step 7 record

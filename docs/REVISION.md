@@ -366,3 +366,23 @@ In the live check, one search and two model calls produced “Seven days.” The
 | Where does the citation come from? | [Quote validation](../app/rag/qa.py) | The application found the exact draft quote in the passage and computed its source lines from stored metadata. |
 
 Adding Sunday and reading-club details to the question pushed the policy to fourth place in the [benchmark](#day-10-step-6). A reranker that sees only three passages cannot promote the fourth. To test a reranker, keep a wider candidate list and measure how often it contains the answer before measuring how often the answer reaches the final three.
+
+## Day 11 step 1
+
+**Find where the answer disappears.** The [tuning script](../scripts/tune_retrieval.py) already saves every fused rank before the graph takes three passages. Replay those ranks to compare candidate recall and Hit@3 on the same searches.
+
+```powershell
+uv run python -m scripts.tune_retrieval --replay docs/examples/retrieval-tuning.json
+```
+
+Each question has one labeled passage. Candidate recall here is the fraction of questions whose passage appeared in either candidate list. Hit@3 counts how many survived the final cutoff. Every query is counted exactly once across Missing, Below and Hit@3.
+
+| Depth per method at k = 60 | Candidate recall | Missing from both lists | Below third | Hit@3 |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 14/16 (87.5%) | 2 | 0 | 14/16 |
+| 3 | 16/16 (100%) | 0 | 1 | 15/16 |
+| 10 | 16/16 (100%) | 0 | 1 | 15/16 |
+
+“I am visiting the library on Sunday for reading club. How long may I borrow a laptop?” asks for the [equipment policy](examples/library.md#L13). At depth 2 the passage is absent. A broader search or a more focused query could bring it in. At depth 3 it appears in BM25, and the two lists together contain four distinct passages. Fusion places it fourth. A reranker could promote it only if it runs before the top-three cutoff.
+
+With four chunks and a depth of ten, dense search alone can return the entire document. The 100% recall here tells us where this example failed. A larger collection with held-out questions is needed to estimate recall in practice.

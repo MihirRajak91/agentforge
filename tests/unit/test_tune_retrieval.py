@@ -9,7 +9,29 @@ from app.rag.hybrid import DEFAULT_CANDIDATES, HybridRetriever
 from app.rag.ingestion import LocalTextLoader, split_document
 from app.rag.qa import LIBRARY_SOURCE
 from scripts.benchmark_retrieval import CASES, summarize_ranks
-from scripts.tune_retrieval import GRID, REPEATS, measure, report, target_ranks
+from scripts.tune_retrieval import (
+    GRID,
+    REPEATS,
+    measure,
+    report,
+    summarize_candidates,
+    target_ranks,
+)
+
+
+def test_candidate_recall_separates_absence_from_cutoff_loss():
+    stats = summarize_candidates([1, 3, 4, None])
+    assert stats["candidate_recall"] == 0.75
+    assert stats["hit3"] == 2
+    assert stats["missing"] == stats["below_top3"] == 1
+
+
+def test_same_hit_rate_can_hide_different_failure_stages():
+    missing = summarize_candidates([1, None])
+    below = summarize_candidates([1, 4])
+    assert missing["hit3"] == below["hit3"] == 1
+    assert missing["candidate_recall"] == 0.5
+    assert below["candidate_recall"] == 1
 
 
 @pytest.fixture
@@ -75,6 +97,12 @@ def test_saved_default_matches_step_six_and_exposes_cutoff_tie(capsys):
     assert default["ranks"] == [row["hybrid"]["rank"] for row in baseline["rows"]]
     assert summarize_ranks(default["ranks"])["hit3"] == 15
     assert summarize_ranks(default["worst_ranks"])["hit3"] == 14
+    assert summarize_candidates(default["ranks"])["candidate_recall"] == 1
+    assert summarize_candidates(rows[2, DEFAULT_RRF_K]["ranks"])["missing"] == 2
     report(data)
     output = capsys.readouterr().out
     assert "Safe@3" in output and "15/16" in output and "14/16" in output
+    assert "100.00%" in output and "87.50%" in output
+    assert (
+        "Fused rank 4 | I am visiting the library on Sunday for reading club" in output
+    )

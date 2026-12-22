@@ -83,6 +83,18 @@ async def measure(retriever: HybridRetriever, cases: Sequence[Case] = CASES) -> 
     }
 
 
+def summarize_candidates(ranks: Sequence[int | None]) -> dict:
+    """Each query has one target. Ranks cover the full union before truncation."""
+    stats = summarize_ranks(ranks)
+    found = sum(rank is not None for rank in ranks)
+    return {
+        **stats,
+        "candidate_recall": found / len(ranks),
+        "missing": len(ranks) - found,
+        "below_top3": found - stats["hit3"],
+    }
+
+
 def report(data: dict) -> None:
     count = len(data["queries"])
     print(
@@ -90,16 +102,35 @@ def report(data: dict) -> None:
         f" | {data['repeats']} timed runs per setting per query"
     )
     print("Safe counts include hits that survive any ordering of equal RRF scores.")
-    print("Candidates    k   Hit@1   Safe@1   Hit@3   Safe@3      MRR   Mean ms")
+    print(
+        "Depth is per retriever. Recall covers their union before the top-three cutoff."
+    )
+    print(
+        "Missing and Below count targets absent from the union and ranked below third, respectively."
+    )
+    print(
+        "Depth    k   Recall  Missing  Below   Hit@1   Safe@1   Hit@3   Safe@3      MRR   Mean ms"
+    )
     for row in data["rows"]:
-        stats = summarize_ranks(row["ranks"])
+        stats = summarize_candidates(row["ranks"])
         safe = summarize_ranks(row["worst_ranks"])
         print(
-            f"{row['candidates']:>10} {row['rrf_k']:>4}"
+            f"{row['candidates']:>5} {row['rrf_k']:>4}"
+            f" {stats['candidate_recall']:>8.2%} {stats['missing']:>8} {stats['below_top3']:>6}"
             f" {stats['hit1']:>4}/{count}  {safe['hit1']:>4}/{count}"
             f" {stats['hit3']:>4}/{count}  {safe['hit3']:>4}/{count}"
             f"   {stats['mrr']:.4f}   {row['ms']:>7.3f}"
         )
+
+    for row in data["rows"]:
+        if (row["candidates"], row["rrf_k"]) != (DEFAULT_CANDIDATES, DEFAULT_RRF_K):
+            continue
+        print(f"Top-three misses at depth {DEFAULT_CANDIDATES}, k={DEFAULT_RRF_K}")
+        for query, rank in zip(data["queries"], row["ranks"], strict=True):
+            if rank is None:
+                print(f"  Missing from both lists | {query}")
+            elif rank > 3:
+                print(f"  Fused rank {rank} | {query}")
 
 
 if __name__ == "__main__":
