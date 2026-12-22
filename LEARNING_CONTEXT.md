@@ -4,6 +4,32 @@
 
 ## Resume here
 
+**22 December 2026. Day 11 complete.** [Architecture review](docs/ARCHITECTURE.md#query-transformation-and-reranking-experiments) separates candidate misses, ranking losses, missing surrounding context and insufficient evidence. The learner identified missing candidates, proposed increasing depth and rewriting, and chose neighbor expansion when the right function was already present. These were guided exercises. All 311 tests passed with pgvector. Next is Day 12, RAG evaluation. Start with golden questions labeled at the evidence level.
+
+**22 December 2026. Day 11 step 10 guided experiment complete.** [Context expansion](docs/REVISION.md#day-11-step-10) recovered the return value from chunk 2909. Both methods found 4/4 references compared with 3/4 for the original top three. Mean passage tokens across 12 questions were 246.5 baseline, 398.6 with neighbors and 549.9 with full parents. All 311 tests passed with pgvector. No external LLM calls or changes to the answer graph. Next, consider when to expand context versus retry retrieval under a token budget.
+
+**22 December 2026. Day 11 step 9 guided experiment complete.** The [evidence review benchmark](docs/REVISION.md#day-11-step-9) used 12 questions and 18 authorized free OpenRouter review attempts including six errors. Final reviewer decisions allowed 2/3 supported cases and 0/9 unsupported cases. The local positive-logit rule allowed 3/3 and 4/9. All 308 tests passed. No answer generation or production changes. Next, distinguish the missing return-value passage for shutil.copytree from the unnecessary refusal for gzip.open.
+
+**22 December 2026. Day 11 step 8 guided experiment complete.** The [adaptive benchmark](docs/REVISION.md#day-11-step-8) used a fixed rank 3–4 gap below 1.0. It matched two-pass Hit@3 of 12/16 with 12 second passes and 280 scored pairs instead of 320. Only sleep gained a hit. Four triggered targets were missing. All 301 tests passed with pgvector. No live LLM calls or production changes. Next, consider how to distinguish missing candidates from ranking uncertainty on unseen queries.
+
+**22 December 2026. Day 11 step 7 guided experiment complete.** [Reranker debugging](docs/REVISION.md#day-11-step-7) held the original ten passages fixed. Dropping gzip alone moved sleep from sixth to second. Mean logits kept 11 first-place hits and improved Hit@3 from 11 to 12 of 16. All 291 tests passed with pgvector. No production ranking changes. Next, investigate cost and generalization on unseen queries before adopting a scoring rule.
+
+**22 December 2026. Day 11 step 6 guided experiment complete.** The [multi-query benchmark](docs/REVISION.md#day-11-step-6) tested the learner's suggestion to increase Top-K. Original depth 20 recovered json.loads and reached Hit@3 of 12/16 after reranking. Original depth 10 and two fused depth-10 searches each reached 11/16. Two runs agreed on ranks and pool sizes. All 287 tests passed with pgvector. Next, contrast missing candidates with the asyncio sleep ranking failure. No live LLM calls or production changes.
+
+### Day 11 step 5 record
+
+**22 December 2026. Day 11 step 5 guided experiment complete.** The [standard library index](docs/REVISION.md#day-11-step-5) contains 9,103 local Python docstring passages in a separate pgvector schema. Run `uv run --locked --extra rerank python -m scripts.stdlib_search --compare`. Removing the compression module name dropped Hit@3 from 3/3 to 1/3 on three targeted probes. All 283 tests passed with pgvector. Next, design a rewrite that preserves constraints and evaluate it on unseen cases. No live LLM calls or independent learner assessment.
+
+### Day 11 step 4 record
+
+**22 December 2026. Day 11 step 4 guided experiment complete.** The [four-way comparison](docs/REVISION.md#day-11-step-4) reproduced 128 ranks across two runs. Rewriting alone achieved Hit@1 of 16/16 at both depths. With original-question reranking added, Hit@1 fell to 14/16 at depth 2 and 13/16 at depth 10. All 280 tests passed with pgvector. No live LLM calls or changes to the answer graph. Next, discuss why identical deep pools erased the rewrite advantage and try unseen questions with essential constraints.
+
+### Day 11 step 3 record
+
+**22 December 2026. Day 11 step 3 guided experiment complete.** The [cross-encoder comparison](docs/REVISION.md#day-11-step-3) used all 16 original questions on the new machine. The laptop policy moved from fourth to second. Hit@3 rose from 15 to 16, Hit@1 fell from 14 to 13, and MRR fell from 0.9115 to 0.8958. Both runs agreed on every rank. Four library chunks are indexed locally. No live LLM calls or independent learner assessment. Discuss the cutoff tradeoff before combining rewriting and reranking.
+
+### Day 11 step 2 record
+
 **22 December 2026. Day 11 step 2 complete.** The [paired query experiment](docs/REVISION.md#day-11-step-2) on `feat/query-transformation-reranking` shortened four questions. At depth 2 candidate recall rose from 14/16 to 16/16. At depth 10 Hit@3 rose from 15/16 to 16/16. All 32 pairs reproduced. The rule stays experimental because it can drop constraints. All 272 tests passed with pgvector enabled. No LLM calls or independent learner assessment. Next is step 3, introduce a cross-encoder reranker on the wider candidate pool. Use the original queries first to isolate the effect of reranking.
 
 ### Day 11 step 1 record

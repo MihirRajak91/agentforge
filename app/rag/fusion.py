@@ -22,7 +22,7 @@ class FusedHit:
 
 
 def reciprocal_rank_fusion(
-    *rankings: Iterable[BM25Hit | SearchHit], k: int = DEFAULT_RRF_K
+    *rankings: Iterable[BM25Hit | SearchHit | FusedHit], k: int = DEFAULT_RRF_K
 ) -> list[FusedHit]:
     """Each list contributes 1/(k + rank) once per chunk, starting at rank 1."""
     if k < 0:

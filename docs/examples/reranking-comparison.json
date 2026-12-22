@@ -1,0 +1,122 @@
+{
+  "source": "docs/examples/library.md",
+  "chunks": 4,
+  "model": "minishlab/potion-base-8M@bf8b056651a2c21b8d2565580b8569da283cab23",
+  "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "candidates": 10,
+  "rrf_k": 60,
+  "rows": [
+    {
+      "query": "15",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 28.214
+    },
+    {
+      "query": "reserve a study space",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 29.552
+    },
+    {
+      "query": "How many minutes before an unclaimed reservation expires?",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 33.958
+    },
+    {
+      "query": "After returning my laptop, what do I need to collect my room key?",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 33.321
+    },
+    {
+      "query": "400 visitors",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 27.315
+    },
+    {
+      "query": "weekend attendance",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 23.664
+    },
+    {
+      "query": "How long was the Sunday opening trial?",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 29.767
+    },
+    {
+      "query": "I go to reading club on Thursdays. Who used the extra Sunday hours most?",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 2,
+      "ms": 59.535
+    },
+    {
+      "query": "book drop",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 24.828
+    },
+    {
+      "query": "borrowed computer",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 25.993
+    },
+    {
+      "query": "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?",
+      "pool": 4,
+      "rrf": 4,
+      "reranked": 2,
+      "ms": 35.193
+    },
+    {
+      "query": "I am coming in for the Sunday opening hours to book a study room. Where should I return a laptop?",
+      "pool": 4,
+      "rrf": 3,
+      "reranked": 3,
+      "ms": 36.018
+    },
+    {
+      "query": "show of hands",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 29.548
+    },
+    {
+      "query": "monthly novel discussion",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 31.351
+    },
+    {
+      "query": "How does the reading club choose its next book?",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 32.837
+    },
+    {
+      "query": "I booked a study room on Sunday. When does the reading club meet?",
+      "pool": 4,
+      "rrf": 1,
+      "reranked": 1,
+      "ms": 31.224
+    }
+  ]
+}

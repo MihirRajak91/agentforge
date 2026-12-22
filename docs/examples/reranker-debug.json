@@ -1,0 +1,1694 @@
+{
+  "source": "python-3.15.2-stdlib",
+  "model": "minishlab/potion-base-8M@bf8b056651a2c21b8d2565580b8569da283cab23",
+  "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "chunks": 9103,
+  "rows": [
+    {
+      "question": "I use the gzip module. How do I open a compressed file in text mode?",
+      "rewrite": "How do I open a compressed file in text mode?",
+      "target": "gzip.open",
+      "ranks": {
+        "original": 1,
+        "focused": 2,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "gzip.GzipFile",
+          "chunk": 1589,
+          "original": 7.702730178833008,
+          "focused": 7.420083999633789,
+          "mean": 7.561407089233398
+        },
+        {
+          "symbol": "gzip.open",
+          "chunk": 1585,
+          "original": 7.742722511291504,
+          "focused": 7.780210494995117,
+          "mean": 7.7614665031433105
+        },
+        {
+          "symbol": "bz2.BZ2File.__init__",
+          "chunk": 793,
+          "original": 4.115382194519043,
+          "focused": 6.757956504821777,
+          "mean": 5.43666934967041
+        },
+        {
+          "symbol": "tarfile.TarFile.open",
+          "chunk": 3408,
+          "original": 0.21752497553825378,
+          "focused": -2.1480438709259033,
+          "mean": -0.9652594476938248
+        },
+        {
+          "symbol": "pathlib.Path.read_text",
+          "chunk": 7075,
+          "original": -0.12413236498832703,
+          "focused": 3.448694944381714,
+          "mean": 1.6622812896966934
+        },
+        {
+          "symbol": "zipfile.ZipFile",
+          "chunk": 9038,
+          "original": 1.336906909942627,
+          "focused": 4.033933162689209,
+          "mean": 2.685420036315918
+        },
+        {
+          "symbol": "gzip",
+          "chunk": 1584,
+          "original": 1.5778311491012573,
+          "focused": -5.119668960571289,
+          "mean": -1.7709189057350159
+        },
+        {
+          "symbol": "tarfile.TarFile.gzopen",
+          "chunk": 3410,
+          "original": 0.2798929512500763,
+          "focused": -3.3491625785827637,
+          "mean": -1.5346348136663437
+        },
+        {
+          "symbol": "lzma.open",
+          "chunk": 1956,
+          "original": 3.7400307655334473,
+          "focused": 7.802209854125977,
+          "mean": 5.771120309829712
+        },
+        {
+          "symbol": "pathlib.Path.write_text",
+          "chunk": 7077,
+          "original": -0.10401357710361481,
+          "focused": 3.5892341136932373,
+          "mean": 1.7426102682948112
+        }
+      ]
+    },
+    {
+      "question": "I use the bz2 module. How do I open a compressed file in text mode?",
+      "rewrite": "How do I open a compressed file in text mode?",
+      "target": "bz2.open",
+      "ranks": {
+        "original": 1,
+        "focused": 1,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "bz2.open",
+          "chunk": 810,
+          "original": 8.029231071472168,
+          "focused": 7.8472089767456055,
+          "mean": 7.938220024108887
+        },
+        {
+          "symbol": "gzip.GzipFile",
+          "chunk": 1589,
+          "original": 3.690197467803955,
+          "focused": 7.420083999633789,
+          "mean": 5.555140733718872
+        },
+        {
+          "symbol": "lzma.open",
+          "chunk": 1956,
+          "original": 4.590198993682861,
+          "focused": 7.802209854125977,
+          "mean": 6.196204423904419
+        },
+        {
+          "symbol": "compression.zstd._zstdfile.open",
+          "chunk": 4722,
+          "original": 3.811432361602783,
+          "focused": 7.7565155029296875,
+          "mean": 5.783973932266235
+        },
+        {
+          "symbol": "bz2.BZ2File.__init__",
+          "chunk": 793,
+          "original": 6.860091209411621,
+          "focused": 6.757957458496094,
+          "mean": 6.809024333953857
+        },
+        {
+          "symbol": "tarfile.TarFile.open",
+          "chunk": 3408,
+          "original": 1.465195894241333,
+          "focused": -2.148043632507324,
+          "mean": -0.3414238691329956
+        },
+        {
+          "symbol": "gzip.open",
+          "chunk": 1585,
+          "original": 3.0152549743652344,
+          "focused": 7.780210494995117,
+          "mean": 5.397732734680176
+        },
+        {
+          "symbol": "pathlib.Path.read_text",
+          "chunk": 7075,
+          "original": -0.7569074034690857,
+          "focused": 3.448694944381714,
+          "mean": 1.345893770456314
+        },
+        {
+          "symbol": "lzma.LZMAFile.__init__",
+          "chunk": 1940,
+          "original": 2.704063653945923,
+          "focused": 5.4583611488342285,
+          "mean": 4.081212401390076
+        },
+        {
+          "symbol": "pathlib.Path.write_text",
+          "chunk": 7077,
+          "original": -0.7471344470977783,
+          "focused": 3.5892341136932373,
+          "mean": 1.4210498332977295
+        }
+      ]
+    },
+    {
+      "question": "I use the lzma module. How do I open a compressed file in text mode?",
+      "rewrite": "How do I open a compressed file in text mode?",
+      "target": "lzma.open",
+      "ranks": {
+        "original": 1,
+        "focused": 2,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "lzma.open",
+          "chunk": 1956,
+          "original": 7.8994951248168945,
+          "focused": 7.802209854125977,
+          "mean": 7.8508524894714355
+        },
+        {
+          "symbol": "lzma.LZMAFile.__init__",
+          "chunk": 1940,
+          "original": 6.185739994049072,
+          "focused": 5.4583611488342285,
+          "mean": 5.82205057144165
+        },
+        {
+          "symbol": "gzip.GzipFile",
+          "chunk": 1589,
+          "original": 4.2445220947265625,
+          "focused": 7.420083999633789,
+          "mean": 5.832303047180176
+        },
+        {
+          "symbol": "gzip.open",
+          "chunk": 1585,
+          "original": 3.29949951171875,
+          "focused": 7.780210494995117,
+          "mean": 5.539855003356934
+        },
+        {
+          "symbol": "tarfile.TarFile.open",
+          "chunk": 3408,
+          "original": 0.055707890540361404,
+          "focused": -2.148043632507324,
+          "mean": -1.0461678709834814
+        },
+        {
+          "symbol": "bz2.BZ2File.__init__",
+          "chunk": 793,
+          "original": 3.2870917320251465,
+          "focused": 6.757957458496094,
+          "mean": 5.02252459526062
+        },
+        {
+          "symbol": "bz2.open",
+          "chunk": 810,
+          "original": 4.235081672668457,
+          "focused": 7.8472089767456055,
+          "mean": 6.041145324707031
+        },
+        {
+          "symbol": "pathlib.Path.read_text",
+          "chunk": 7075,
+          "original": -0.7699769735336304,
+          "focused": 3.448694944381714,
+          "mean": 1.3393589854240417
+        },
+        {
+          "symbol": "lzma.LZMAFile",
+          "chunk": 1939,
+          "original": 1.0099797248840332,
+          "focused": -6.285930633544922,
+          "mean": -2.6379754543304443
+        },
+        {
+          "symbol": "tarfile.TarFile.xzopen",
+          "chunk": 3412,
+          "original": 0.6051698923110962,
+          "focused": -4.265786170959473,
+          "mean": -1.8303081393241882
+        }
+      ]
+    },
+    {
+      "question": "I have a ZIP archive. How do I extract all members into a directory?",
+      "rewrite": "How do I extract all members into a directory?",
+      "target": "zipfile.ZipFile.extractall",
+      "ranks": {
+        "original": 1,
+        "focused": 2,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "zipfile.ZipFile.extractall",
+          "chunk": 9052,
+          "original": 8.18564224243164,
+          "focused": 8.31732177734375,
+          "mean": 8.251482009887695
+        },
+        {
+          "symbol": "zipfile.ZipFile.mkdir",
+          "chunk": 9058,
+          "original": 0.6896567344665527,
+          "focused": -8.879621505737305,
+          "mean": -4.094982385635376
+        },
+        {
+          "symbol": "shutil.unpack_archive",
+          "chunk": 2931,
+          "original": 3.2107367515563965,
+          "focused": -3.0781922340393066,
+          "mean": 0.06627225875854492
+        },
+        {
+          "symbol": "shutil.make_archive",
+          "chunk": 2923,
+          "original": 0.689980149269104,
+          "focused": -7.693864822387695,
+          "mean": -3.5019423365592957
+        },
+        {
+          "symbol": "zipfile.ZipFile.extract",
+          "chunk": 9051,
+          "original": 7.477532386779785,
+          "focused": 6.876309871673584,
+          "mean": 7.176921129226685
+        },
+        {
+          "symbol": "enum.Flag._iter_member_by_value_",
+          "chunk": 1334,
+          "original": -3.9582245349884033,
+          "focused": 0.9211101531982422,
+          "mean": -1.5185571908950806
+        },
+        {
+          "symbol": "zipfile.ZipInfo.is_dir",
+          "chunk": 9031,
+          "original": 0.11610396951436996,
+          "focused": -7.949981689453125,
+          "mean": -3.9169388599693775
+        },
+        {
+          "symbol": "zipfile.PyZipFile.writepy",
+          "chunk": 9062,
+          "original": 4.2241058349609375,
+          "focused": -2.5410196781158447,
+          "mean": 0.8415430784225464
+        },
+        {
+          "symbol": "linecache._read_from_archive",
+          "chunk": 1918,
+          "original": -0.39965319633483887,
+          "focused": -10.3970947265625,
+          "mean": -5.398373961448669
+        },
+        {
+          "symbol": "tarfile.TarFile.extractall",
+          "chunk": 3422,
+          "original": 5.92057991027832,
+          "focused": 8.504495620727539,
+          "mean": 7.21253776550293
+        }
+      ]
+    },
+    {
+      "question": "I have a tar archive. How do I extract all members into a directory?",
+      "rewrite": "How do I extract all members into a directory?",
+      "target": "tarfile.TarFile.extractall",
+      "ranks": {
+        "original": 1,
+        "focused": 1,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "shutil.make_archive",
+          "chunk": 2923,
+          "original": 0.9066892862319946,
+          "focused": -7.693864822387695,
+          "mean": -3.3935877680778503
+        },
+        {
+          "symbol": "zipfile.ZipFile.extractall",
+          "chunk": 9052,
+          "original": 5.932116985321045,
+          "focused": 8.31732177734375,
+          "mean": 7.1247193813323975
+        },
+        {
+          "symbol": "tarfile.TarFile.extractall",
+          "chunk": 3422,
+          "original": 8.14692211151123,
+          "focused": 8.504495620727539,
+          "mean": 8.325708866119385
+        },
+        {
+          "symbol": "shutil.unpack_archive",
+          "chunk": 2931,
+          "original": 2.7985265254974365,
+          "focused": -3.0781922340393066,
+          "mean": -0.13983285427093506
+        },
+        {
+          "symbol": "tarfile.TarFile.getmembers",
+          "chunk": 3416,
+          "original": 0.0009344182908535004,
+          "focused": -7.653496265411377,
+          "mean": -3.8262809235602617
+        },
+        {
+          "symbol": "shutil._unpack_tarfile",
+          "chunk": 2930,
+          "original": -5.05081844329834,
+          "focused": -10.113813400268555,
+          "mean": -7.582315921783447
+        },
+        {
+          "symbol": "tarfile.TarFile.extractfile",
+          "chunk": 3428,
+          "original": 5.42479133605957,
+          "focused": 3.890972137451172,
+          "mean": 4.657881736755371
+        },
+        {
+          "symbol": "enum.Flag._iter_member_by_value_",
+          "chunk": 1334,
+          "original": -3.6560652256011963,
+          "focused": 0.9211101531982422,
+          "mean": -1.367477536201477
+        },
+        {
+          "symbol": "tarfile.TarFile.extract",
+          "chunk": 3423,
+          "original": 7.196920394897461,
+          "focused": 7.120441436767578,
+          "mean": 7.1586809158325195
+        },
+        {
+          "symbol": "zipfile.PyZipFile.writepy",
+          "chunk": 9062,
+          "original": -2.0520894527435303,
+          "focused": -2.541019916534424,
+          "mean": -2.296554684638977
+        }
+      ]
+    },
+    {
+      "question": "I use JSON. How do I deserialize a string into a Python object?",
+      "rewrite": "How do I deserialize a string into a Python object?",
+      "target": "json.loads",
+      "ranks": {
+        "original": null,
+        "focused": null,
+        "mean": null
+      },
+      "passages": [
+        {
+          "symbol": "json.encoder.py_encode_basestring",
+          "chunk": 6559,
+          "original": -0.06318321824073792,
+          "focused": -4.405528545379639,
+          "mean": -2.2343558818101883
+        },
+        {
+          "symbol": "json.load",
+          "chunk": 6541,
+          "original": 5.91883659362793,
+          "focused": 4.177321434020996,
+          "mean": 5.048079013824463
+        },
+        {
+          "symbol": "dis._get_code_object",
+          "chunk": 1176,
+          "original": -7.986023902893066,
+          "focused": -7.866578578948975,
+          "mean": -7.9263012409210205
+        },
+        {
+          "symbol": "json.encoder.JSONEncoder",
+          "chunk": 6561,
+          "original": -1.3184183835983276,
+          "focused": -5.469869613647461,
+          "mean": -3.3941439986228943
+        },
+        {
+          "symbol": "json",
+          "chunk": 6533,
+          "original": -4.102205276489258,
+          "focused": -10.31788444519043,
+          "mean": -7.210044860839844
+        },
+        {
+          "symbol": "json.decoder.JSONDecoder.raw_decode",
+          "chunk": 6557,
+          "original": 1.983931064605713,
+          "focused": -3.350494146347046,
+          "mean": -0.6832815408706665
+        },
+        {
+          "symbol": "json.encoder.py_encode_basestring_ascii",
+          "chunk": 6560,
+          "original": -0.7761456370353699,
+          "focused": -4.372159957885742,
+          "mean": -2.574152797460556
+        },
+        {
+          "symbol": "http.client.HTTPConnection.send",
+          "chunk": 5378,
+          "original": -9.983182907104492,
+          "focused": -9.817316055297852,
+          "mean": -9.900249481201172
+        },
+        {
+          "symbol": "json.decoder.JSONDecoder",
+          "chunk": 6551,
+          "original": -1.2611470222473145,
+          "focused": -5.067730903625488,
+          "mean": -3.1644389629364014
+        },
+        {
+          "symbol": "ast._splitlines_no_ff",
+          "chunk": 686,
+          "original": -4.253640174865723,
+          "focused": -1.9876989126205444,
+          "mean": -3.1206695437431335
+        }
+      ]
+    },
+    {
+      "question": "I use JSON. How do I serialize a Python object to a string?",
+      "rewrite": "How do I serialize a Python object to a string?",
+      "target": "json.dumps",
+      "ranks": {
+        "original": null,
+        "focused": null,
+        "mean": null
+      },
+      "passages": [
+        {
+          "symbol": "json.encoder.py_encode_basestring",
+          "chunk": 6559,
+          "original": 1.5747854709625244,
+          "focused": -2.5785608291625977,
+          "mean": -0.5018876791000366
+        },
+        {
+          "symbol": "json.tool",
+          "chunk": 6570,
+          "original": 0.21079805493354797,
+          "focused": -8.119056701660156,
+          "mean": -3.954129323363304
+        },
+        {
+          "symbol": "json",
+          "chunk": 6529,
+          "original": 1.1604654788970947,
+          "focused": -6.225841522216797,
+          "mean": -2.532688021659851
+        },
+        {
+          "symbol": "json.__main__",
+          "chunk": 6546,
+          "original": -1.244881510734558,
+          "focused": -9.495830535888672,
+          "mean": -5.370356023311615
+        },
+        {
+          "symbol": "json",
+          "chunk": 6531,
+          "original": -1.9316737651824951,
+          "focused": -7.5085039138793945,
+          "mean": -4.720088839530945
+        },
+        {
+          "symbol": "json.encoder.JSONEncoder",
+          "chunk": 6561,
+          "original": 0.13939793407917023,
+          "focused": -2.5819976329803467,
+          "mean": -1.2212998494505882
+        },
+        {
+          "symbol": "json",
+          "chunk": 6533,
+          "original": 0.44754183292388916,
+          "focused": -4.939581394195557,
+          "mean": -2.2460197806358337
+        },
+        {
+          "symbol": "http.client.HTTPConnection.send",
+          "chunk": 5378,
+          "original": -9.484038352966309,
+          "focused": -8.629853248596191,
+          "mean": -9.05694580078125
+        },
+        {
+          "symbol": "json.encoder.py_encode_basestring_ascii",
+          "chunk": 6560,
+          "original": 0.7151232957839966,
+          "focused": -2.8558413982391357,
+          "mean": -1.0703590512275696
+        },
+        {
+          "symbol": "json.decoder.JSONDecoder",
+          "chunk": 6551,
+          "original": 0.4158269166946411,
+          "focused": -2.5970869064331055,
+          "mean": -1.0906299948692322
+        }
+      ]
+    },
+    {
+      "question": "I use pathlib. How do I read the contents of a file as text?",
+      "rewrite": "How do I read the contents of a file as text?",
+      "target": "pathlib.Path.read_text",
+      "ranks": {
+        "original": 1,
+        "focused": 2,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "pathlib.Path.read_text",
+          "chunk": 7075,
+          "original": 6.584219932556152,
+          "focused": 1.5435874462127686,
+          "mean": 4.0639036893844604
+        },
+        {
+          "symbol": "pathlib.types._ReadablePath.read_text",
+          "chunk": 7141,
+          "original": 5.46647834777832,
+          "focused": -0.14918962121009827,
+          "mean": 2.658644363284111
+        },
+        {
+          "symbol": "importlib.resources.abc.Traversable.read_text",
+          "chunk": 6504,
+          "original": 1.4906657934188843,
+          "focused": 1.9089717864990234,
+          "mean": 1.6998187899589539
+        },
+        {
+          "symbol": "idlelib.textview.view_file",
+          "chunk": 6160,
+          "original": 0.1404934525489807,
+          "focused": 1.034600019454956,
+          "mean": 0.5875467360019684
+        },
+        {
+          "symbol": "pathlib.types._ReadablePath.read_bytes",
+          "chunk": 7140,
+          "original": 2.9664487838745117,
+          "focused": -5.1352434158325195,
+          "mean": -1.084397315979004
+        },
+        {
+          "symbol": "pathlib.Path.read_bytes",
+          "chunk": 7074,
+          "original": 3.892982006072998,
+          "focused": -4.5012664794921875,
+          "mean": -0.3041422367095947
+        },
+        {
+          "symbol": "pathlib.Path.write_text",
+          "chunk": 7077,
+          "original": 5.207634925842285,
+          "focused": -3.8599307537078857,
+          "mean": 0.6738520860671997
+        },
+        {
+          "symbol": "importlib.resources._functional.read_text",
+          "chunk": 6491,
+          "original": -0.4151102900505066,
+          "focused": -1.363334059715271,
+          "mean": -0.8892221748828888
+        },
+        {
+          "symbol": "importlib.resources.abc.Traversable.read_bytes",
+          "chunk": 6503,
+          "original": -1.584293007850647,
+          "focused": -2.7016379833221436,
+          "mean": -2.1429654955863953
+        },
+        {
+          "symbol": "pathlib._Info.is_file",
+          "chunk": 7051,
+          "original": -1.1955649852752686,
+          "focused": -10.481745719909668,
+          "mean": -5.838655352592468
+        }
+      ]
+    },
+    {
+      "question": "I use pathlib. How do I write text to a file and close the file?",
+      "rewrite": "How do I write text to a file and close the file?",
+      "target": "pathlib.Path.write_text",
+      "ranks": {
+        "original": 1,
+        "focused": 1,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "pathlib.Path.write_text",
+          "chunk": 7077,
+          "original": 8.157318115234375,
+          "focused": 6.90797233581543,
+          "mean": 7.532645225524902
+        },
+        {
+          "symbol": "pathlib.types._WritablePath.write_text",
+          "chunk": 7153,
+          "original": 7.183241367340088,
+          "focused": 5.365671157836914,
+          "mean": 6.274456262588501
+        },
+        {
+          "symbol": "pathlib.Path.write_bytes",
+          "chunk": 7076,
+          "original": 6.682117938995361,
+          "focused": 3.1506943702697754,
+          "mean": 4.916406154632568
+        },
+        {
+          "symbol": "pathlib.Path.read_text",
+          "chunk": 7075,
+          "original": 7.349965572357178,
+          "focused": 4.540899276733398,
+          "mean": 5.945432424545288
+        },
+        {
+          "symbol": "pathlib.types._WritablePath.write_bytes",
+          "chunk": 7152,
+          "original": 5.746029853820801,
+          "focused": 1.7953665256500244,
+          "mean": 3.7706981897354126
+        },
+        {
+          "symbol": "pathlib.types._ReadablePath.read_text",
+          "chunk": 7141,
+          "original": 6.178952217102051,
+          "focused": 2.9170169830322266,
+          "mean": 4.547984600067139
+        },
+        {
+          "symbol": "pathlib.Path.read_bytes",
+          "chunk": 7074,
+          "original": 5.463744640350342,
+          "focused": 0.18067920207977295,
+          "mean": 2.8222119212150574
+        },
+        {
+          "symbol": "pathlib._Info.is_file",
+          "chunk": 7051,
+          "original": -0.9857290387153625,
+          "focused": -10.493231773376465,
+          "mean": -5.739480406045914
+        },
+        {
+          "symbol": "pathlib.types._WritablePath.__open_writer__",
+          "chunk": 7151,
+          "original": 2.092693567276001,
+          "focused": -5.908657073974609,
+          "mean": -1.9079817533493042
+        },
+        {
+          "symbol": "zipfile.ZipFile.close",
+          "chunk": 9060,
+          "original": -0.9818838238716125,
+          "focused": 1.674932599067688,
+          "mean": 0.3465243875980377
+        }
+      ]
+    },
+    {
+      "question": "I just finished reading a JSON file. How do I recursively copy an entire directory tree?",
+      "rewrite": "How do I recursively copy an entire directory tree?",
+      "target": "shutil.copytree",
+      "ranks": {
+        "original": 1,
+        "focused": 1,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "pathlib.Path.copy",
+          "chunk": 7094,
+          "original": 1.418548583984375,
+          "focused": 5.613698482513428,
+          "mean": 3.5161235332489014
+        },
+        {
+          "symbol": "pathlib.types._ReadablePath.copy",
+          "chunk": 7146,
+          "original": 0.9958995580673218,
+          "focused": 4.4560546875,
+          "mean": 2.725977122783661
+        },
+        {
+          "symbol": "pathlib.types._ReadablePath.copy_into",
+          "chunk": 7147,
+          "original": -2.522212505340576,
+          "focused": -0.5598783493041992,
+          "mean": -1.5410454273223877
+        },
+        {
+          "symbol": "pathlib.Path.copy_into",
+          "chunk": 7095,
+          "original": -1.9392824172973633,
+          "focused": 1.0933709144592285,
+          "mean": -0.4229557514190674
+        },
+        {
+          "symbol": "tabnanny.check",
+          "chunk": 3326,
+          "original": -0.7370028495788574,
+          "focused": 2.0184717178344727,
+          "mean": 0.6407344341278076
+        },
+        {
+          "symbol": "importlib.resources._common._temp_dir",
+          "chunk": 6486,
+          "original": -2.7675065994262695,
+          "focused": -0.20317436754703522,
+          "mean": -1.4853404834866524
+        },
+        {
+          "symbol": "pathlib.Path.move",
+          "chunk": 7097,
+          "original": -0.41644778847694397,
+          "focused": 3.1788172721862793,
+          "mean": 1.3811847418546677
+        },
+        {
+          "symbol": "shutil.copytree",
+          "chunk": 2910,
+          "original": -0.8531231880187988,
+          "focused": 1.9609713554382324,
+          "mean": 0.5539240837097168
+        },
+        {
+          "symbol": "shutil.copytree",
+          "chunk": 2909,
+          "original": 3.3217601776123047,
+          "focused": 7.06158447265625,
+          "mean": 5.191672325134277
+        },
+        {
+          "symbol": "copy",
+          "chunk": 1067,
+          "original": -4.07014274597168,
+          "focused": -1.3352272510528564,
+          "mean": -2.702684998512268
+        }
+      ]
+    },
+    {
+      "question": "I am writing a ZIP importer. How do I delete an entire directory tree?",
+      "rewrite": "How do I delete an entire directory tree?",
+      "target": "shutil.rmtree",
+      "ranks": {
+        "original": null,
+        "focused": null,
+        "mean": null
+      },
+      "passages": [
+        {
+          "symbol": "pathlib.Path._delete",
+          "chunk": 7091,
+          "original": -5.7231292724609375,
+          "focused": -0.6968522071838379,
+          "mean": -3.2099907398223877
+        },
+        {
+          "symbol": "zipfile.ZipFile.mkdir",
+          "chunk": 9058,
+          "original": -4.748307228088379,
+          "focused": -10.214996337890625,
+          "mean": -7.481651782989502
+        },
+        {
+          "symbol": "zipfile.ZipFile.extract",
+          "chunk": 9051,
+          "original": -2.7733237743377686,
+          "focused": -7.374361991882324,
+          "mean": -5.073842883110046
+        },
+        {
+          "symbol": "shutil.make_archive",
+          "chunk": 2923,
+          "original": -6.876143455505371,
+          "focused": -9.344117164611816,
+          "mean": -8.110130310058594
+        },
+        {
+          "symbol": "idlelib.tree.TreeItem.__init__",
+          "chunk": 6180,
+          "original": -9.755088806152344,
+          "focused": -10.15121078491211,
+          "mean": -9.953149795532227
+        },
+        {
+          "symbol": "mailbox.MH.remove_folder",
+          "chunk": 2071,
+          "original": -7.954224109649658,
+          "focused": -6.2111663818359375,
+          "mean": -7.082695245742798
+        },
+        {
+          "symbol": "pathlib.Path.walk",
+          "chunk": 7081,
+          "original": -6.761266708374023,
+          "focused": -3.809332847595215,
+          "mean": -5.285299777984619
+        },
+        {
+          "symbol": "mailbox.Maildir.remove_folder",
+          "chunk": 2015,
+          "original": -8.095008850097656,
+          "focused": -6.436905860900879,
+          "mean": -7.265957355499268
+        },
+        {
+          "symbol": "pathlib.Path.copy_into",
+          "chunk": 7095,
+          "original": -5.513338088989258,
+          "focused": -2.6893627643585205,
+          "mean": -4.101350426673889
+        },
+        {
+          "symbol": "pathlib.Path.move_into",
+          "chunk": 7098,
+          "original": -6.09401798248291,
+          "focused": -2.4876108169555664,
+          "mean": -4.290814399719238
+        }
+      ]
+    },
+    {
+      "question": "I am downloading a gzip file. How do I pause a coroutine for a given time?",
+      "rewrite": "How do I pause a coroutine for a given time?",
+      "target": "asyncio.tasks.sleep",
+      "ranks": {
+        "original": 6,
+        "focused": 2,
+        "mean": 2
+      },
+      "passages": [
+        {
+          "symbol": "gzip.GzipFile.rewind",
+          "chunk": 1596,
+          "original": -5.466933250427246,
+          "focused": -11.376051902770996,
+          "mean": -8.421492576599121
+        },
+        {
+          "symbol": "asyncio.tasks.sleep",
+          "chunk": 4535,
+          "original": -5.942700386047363,
+          "focused": 0.4662831425666809,
+          "mean": -2.738208621740341
+        },
+        {
+          "symbol": "gzip.GzipFile",
+          "chunk": 1589,
+          "original": -5.883384704589844,
+          "focused": -11.447864532470703,
+          "mean": -8.665624618530273
+        },
+        {
+          "symbol": "asyncio.staggered.staggered_race",
+          "chunk": 4491,
+          "original": -4.298591613769531,
+          "focused": 0.5189437866210938,
+          "mean": -1.8898239135742188
+        },
+        {
+          "symbol": "gzip",
+          "chunk": 1584,
+          "original": -5.921070098876953,
+          "focused": -11.456388473510742,
+          "mean": -8.688729286193848
+        },
+        {
+          "symbol": "gzip.GzipFile.__init__",
+          "chunk": 1592,
+          "original": -5.577554702758789,
+          "focused": -10.512154579162598,
+          "mean": -8.044854640960693
+        },
+        {
+          "symbol": "gzip.GzipFile.mtime",
+          "chunk": 1593,
+          "original": -6.765607833862305,
+          "focused": -11.297979354858398,
+          "mean": -9.031793594360352
+        },
+        {
+          "symbol": "tarfile._Stream._init_read_gz",
+          "chunk": 3353,
+          "original": -7.6245951652526855,
+          "focused": -11.440788269042969,
+          "mean": -9.532691717147827
+        },
+        {
+          "symbol": "tkinter.dnd",
+          "chunk": 8083,
+          "original": -11.297768592834473,
+          "focused": -11.453330993652344,
+          "mean": -11.375549793243408
+        },
+        {
+          "symbol": "zoneinfo._tzpath.available_timezones",
+          "chunk": 9096,
+          "original": -10.564419746398926,
+          "focused": -10.972652435302734,
+          "mean": -10.76853609085083
+        }
+      ]
+    },
+    {
+      "question": "I use asyncio. How do I wait for a coroutine with a timeout?",
+      "rewrite": "How do I wait for a coroutine with a timeout?",
+      "target": "asyncio.tasks.wait_for",
+      "ranks": {
+        "original": 1,
+        "focused": 1,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "asyncio.events.AbstractServer.wait_closed",
+          "chunk": 4295,
+          "original": 3.5945327281951904,
+          "focused": 0.701520562171936,
+          "mean": 2.1480266451835632
+        },
+        {
+          "symbol": "asyncio.timeouts.Timeout",
+          "chunk": 4550,
+          "original": 4.55117130279541,
+          "focused": 0.4821555018424988,
+          "mean": 2.5166634023189545
+        },
+        {
+          "symbol": "asyncio.timeouts.timeout",
+          "chunk": 4555,
+          "original": 3.361083984375,
+          "focused": -1.5733468532562256,
+          "mean": 0.8938685655593872
+        },
+        {
+          "symbol": "asyncio.tasks.wait_for",
+          "chunk": 4527,
+          "original": 7.450690269470215,
+          "focused": 7.234679222106934,
+          "mean": 7.342684745788574
+        },
+        {
+          "symbol": "asyncio.coroutines.iscoroutine",
+          "chunk": 4282,
+          "original": -1.175416350364685,
+          "focused": -6.4853515625,
+          "mean": -3.8303839564323425
+        },
+        {
+          "symbol": "asyncio.coroutines.iscoroutinefunction",
+          "chunk": 4281,
+          "original": -0.9469449520111084,
+          "focused": -6.274600028991699,
+          "mean": -3.610772490501404
+        },
+        {
+          "symbol": "unittest.mock.ThreadingMixin.wait_until_called",
+          "chunk": 8480,
+          "original": -3.8394384384155273,
+          "focused": -1.0858168601989746,
+          "mean": -2.462627649307251
+        },
+        {
+          "symbol": "asyncio.tasks.sleep",
+          "chunk": 4535,
+          "original": 1.347641944885254,
+          "focused": -4.350481986999512,
+          "mean": -1.501420021057129
+        },
+        {
+          "symbol": "asyncio.staggered.staggered_race",
+          "chunk": 4491,
+          "original": 3.3174986839294434,
+          "focused": -1.3599169254302979,
+          "mean": 0.9787908792495728
+        },
+        {
+          "symbol": "asyncio.base_subprocess.BaseSubprocessTransport._wait",
+          "chunk": 4280,
+          "original": 3.4033291339874268,
+          "focused": -0.3455377519130707,
+          "mean": 1.528895691037178
+        }
+      ]
+    },
+    {
+      "question": "I am reading a CSV file. How do I combine a base URL and a relative URL?",
+      "rewrite": "How do I combine a base URL and a relative URL?",
+      "target": "urllib.parse.urljoin",
+      "ranks": {
+        "original": 1,
+        "focused": 1,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "urllib.parse.urljoin",
+          "chunk": 8540,
+          "original": 1.0018055438995361,
+          "focused": 4.965810775756836,
+          "mean": 2.983808159828186
+        },
+        {
+          "symbol": "nturl2path.url2pathname",
+          "chunk": 2202,
+          "original": -4.500063896179199,
+          "focused": -4.066765785217285,
+          "mean": -4.283414840698242
+        },
+        {
+          "symbol": "csv.Sniffer",
+          "chunk": 1087,
+          "original": -5.292145729064941,
+          "focused": -11.403497695922852,
+          "mean": -8.347821712493896
+        },
+        {
+          "symbol": "urllib.request.urlretrieve",
+          "chunk": 8577,
+          "original": -7.378633499145508,
+          "focused": -8.173894882202148,
+          "mean": -7.776264190673828
+        },
+        {
+          "symbol": "csv",
+          "chunk": 1078,
+          "original": -2.6164345741271973,
+          "focused": -11.314461708068848,
+          "mean": -6.9654481410980225
+        },
+        {
+          "symbol": "urllib.response",
+          "chunk": 8602,
+          "original": -4.890922546386719,
+          "focused": -5.931102752685547,
+          "mean": -5.411012649536133
+        },
+        {
+          "symbol": "urllib.request",
+          "chunk": 8569,
+          "original": -8.160268783569336,
+          "focused": -8.31005859375,
+          "mean": -8.235163688659668
+        },
+        {
+          "symbol": "xml.sax.saxutils.prepare_input_source",
+          "chunk": 8913,
+          "original": -4.8119964599609375,
+          "focused": -6.274498462677002,
+          "mean": -5.54324746131897
+        },
+        {
+          "symbol": "urllib.parse._to_bytes",
+          "chunk": 8557,
+          "original": -8.444414138793945,
+          "focused": -8.470643997192383,
+          "mean": -8.457529067993164
+        },
+        {
+          "symbol": "nturl2path.pathname2url",
+          "chunk": 2203,
+          "original": -4.1367950439453125,
+          "focused": -3.799318313598633,
+          "mean": -3.9680566787719727
+        }
+      ]
+    },
+    {
+      "question": "I work with zip archives. How do I encode bytes using Base64?",
+      "rewrite": "How do I encode bytes using Base64?",
+      "target": "base64.b64encode",
+      "ranks": {
+        "original": 1,
+        "focused": 1,
+        "mean": 1
+      },
+      "passages": [
+        {
+          "symbol": "base64.standard_b64encode",
+          "chunk": 707,
+          "original": 2.9361777305603027,
+          "focused": 7.614793300628662,
+          "mean": 5.275485515594482
+        },
+        {
+          "symbol": "base64.urlsafe_b64encode",
+          "chunk": 709,
+          "original": 4.360878944396973,
+          "focused": 8.6322021484375,
+          "mean": 6.496540546417236
+        },
+        {
+          "symbol": "base64.encodebytes",
+          "chunk": 721,
+          "original": 3.156888961791992,
+          "focused": 7.823573112487793,
+          "mean": 5.490231037139893
+        },
+        {
+          "symbol": "base64.encode",
+          "chunk": 719,
+          "original": 0.5382665395736694,
+          "focused": 3.841228485107422,
+          "mean": 2.1897475123405457
+        },
+        {
+          "symbol": "email.encoders.encode_base64",
+          "chunk": 5012,
+          "original": 1.5543930530548096,
+          "focused": 4.774472236633301,
+          "mean": 3.164432644844055
+        },
+        {
+          "symbol": "base64.b64encode",
+          "chunk": 704,
+          "original": 4.5003156661987305,
+          "focused": 8.742692947387695,
+          "mean": 6.621504306793213
+        },
+        {
+          "symbol": "zipfile.PyZipFile",
+          "chunk": 9061,
+          "original": -4.274808406829834,
+          "focused": -11.454751968383789,
+          "mean": -7.8647801876068115
+        },
+        {
+          "symbol": "base64.b16encode",
+          "chunk": 711,
+          "original": 4.340108871459961,
+          "focused": 8.585851669311523,
+          "mean": 6.462980270385742
+        },
+        {
+          "symbol": "email.charset.Charset.header_encode",
+          "chunk": 5008,
+          "original": 2.3356075286865234,
+          "focused": 6.973118782043457,
+          "mean": 4.65436315536499
+        },
+        {
+          "symbol": "encodings.base64_codec",
+          "chunk": 5226,
+          "original": 1.265519618988037,
+          "focused": 5.699731826782227,
+          "mean": 3.482625722885132
+        }
+      ]
+    },
+    {
+      "question": "I work with tar archives. How do I decode a Base64 string into bytes?",
+      "rewrite": "How do I decode a Base64 string into bytes?",
+      "target": "base64.b64decode",
+      "ranks": {
+        "original": null,
+        "focused": null,
+        "mean": null
+      },
+      "passages": [
+        {
+          "symbol": "base64.decodebytes",
+          "chunk": 722,
+          "original": 4.097455024719238,
+          "focused": 7.11799430847168,
+          "mean": 5.607724666595459
+        },
+        {
+          "symbol": "base64.standard_b64decode",
+          "chunk": 708,
+          "original": 3.780113697052002,
+          "focused": 7.141656875610352,
+          "mean": 5.460885286331177
+        },
+        {
+          "symbol": "base64.b85decode",
+          "chunk": 716,
+          "original": 3.535158634185791,
+          "focused": 6.497936248779297,
+          "mean": 5.016547441482544
+        },
+        {
+          "symbol": "base64.decode",
+          "chunk": 720,
+          "original": -0.6657083630561829,
+          "focused": 1.2421830892562866,
+          "mean": 0.2882373631000519
+        },
+        {
+          "symbol": "base64.z85decode",
+          "chunk": 718,
+          "original": 3.0909507274627686,
+          "focused": 6.102272033691406,
+          "mean": 4.596611380577087
+        },
+        {
+          "symbol": "email.base64mime.decode",
+          "chunk": 4997,
+          "original": 4.399602890014648,
+          "focused": 7.685258388519287,
+          "mean": 6.042430639266968
+        },
+        {
+          "symbol": "tarfile.ReadError",
+          "chunk": 3337,
+          "original": -5.881285190582275,
+          "focused": -11.346658706665039,
+          "mean": -8.613971948623657
+        },
+        {
+          "symbol": "base64.encodebytes",
+          "chunk": 721,
+          "original": 1.5105775594711304,
+          "focused": 4.5474653244018555,
+          "mean": 3.029021441936493
+        },
+        {
+          "symbol": "tarfile",
+          "chunk": 3327,
+          "original": -4.8045878410339355,
+          "focused": -11.32118034362793,
+          "mean": -8.062884092330933
+        },
+        {
+          "symbol": "base64.urlsafe_b64decode",
+          "chunk": 710,
+          "original": 4.70734977722168,
+          "focused": 7.718818187713623,
+          "mean": 6.213083982467651
+        }
+      ]
+    }
+  ],
+  "sleep_controls": {
+    "without_gzip": {
+      "question": "I am downloading a file. How do I pause a coroutine for a given time?",
+      "rewrite": "How do I pause a coroutine for a given time?",
+      "target": "asyncio.tasks.sleep",
+      "ranks": {
+        "original": 2,
+        "focused": 2,
+        "mean": 2
+      },
+      "passages": [
+        {
+          "symbol": "gzip.GzipFile.rewind",
+          "chunk": 1596,
+          "original": -10.787909507751465,
+          "focused": -11.376051902770996,
+          "mean": -11.08198070526123
+        },
+        {
+          "symbol": "asyncio.tasks.sleep",
+          "chunk": 4535,
+          "original": -3.9674439430236816,
+          "focused": 0.4662831425666809,
+          "mean": -1.7505804002285004
+        },
+        {
+          "symbol": "gzip.GzipFile",
+          "chunk": 1589,
+          "original": -11.142669677734375,
+          "focused": -11.447864532470703,
+          "mean": -11.295267105102539
+        },
+        {
+          "symbol": "asyncio.staggered.staggered_race",
+          "chunk": 4491,
+          "original": -2.9212210178375244,
+          "focused": 0.5189437866210938,
+          "mean": -1.2011386156082153
+        },
+        {
+          "symbol": "gzip",
+          "chunk": 1584,
+          "original": -11.287145614624023,
+          "focused": -11.456388473510742,
+          "mean": -11.371767044067383
+        },
+        {
+          "symbol": "gzip.GzipFile.__init__",
+          "chunk": 1592,
+          "original": -10.79626178741455,
+          "focused": -10.512154579162598,
+          "mean": -10.654208183288574
+        },
+        {
+          "symbol": "gzip.GzipFile.mtime",
+          "chunk": 1593,
+          "original": -11.050076484680176,
+          "focused": -11.297979354858398,
+          "mean": -11.174027919769287
+        },
+        {
+          "symbol": "tarfile._Stream._init_read_gz",
+          "chunk": 3353,
+          "original": -11.28627872467041,
+          "focused": -11.440788269042969,
+          "mean": -11.36353349685669
+        },
+        {
+          "symbol": "tkinter.dnd",
+          "chunk": 8083,
+          "original": -11.359576225280762,
+          "focused": -11.453330993652344,
+          "mean": -11.406453609466553
+        },
+        {
+          "symbol": "zoneinfo._tzpath.available_timezones",
+          "chunk": 9096,
+          "original": -9.123557090759277,
+          "focused": -10.972652435302734,
+          "mean": -10.048104763031006
+        }
+      ]
+    },
+    "original20": {
+      "question": "I am downloading a gzip file. How do I pause a coroutine for a given time?",
+      "rewrite": "How do I pause a coroutine for a given time?",
+      "target": "asyncio.tasks.sleep",
+      "ranks": {
+        "original": 7,
+        "focused": 2,
+        "mean": 2
+      },
+      "passages": [
+        {
+          "symbol": "gzip.GzipFile.rewind",
+          "chunk": 1596,
+          "original": -5.466933250427246,
+          "focused": -11.376051902770996,
+          "mean": -8.421492576599121
+        },
+        {
+          "symbol": "gzip.GzipFile",
+          "chunk": 1589,
+          "original": -5.883384704589844,
+          "focused": -11.447864532470703,
+          "mean": -8.665624618530273
+        },
+        {
+          "symbol": "asyncio.tasks.sleep",
+          "chunk": 4535,
+          "original": -5.942700386047363,
+          "focused": 0.4662831425666809,
+          "mean": -2.738208621740341
+        },
+        {
+          "symbol": "asyncio.staggered.staggered_race",
+          "chunk": 4491,
+          "original": -4.298592567443848,
+          "focused": 0.5189428925514221,
+          "mean": -1.8898248374462128
+        },
+        {
+          "symbol": "gzip",
+          "chunk": 1584,
+          "original": -5.921070098876953,
+          "focused": -11.456388473510742,
+          "mean": -8.688729286193848
+        },
+        {
+          "symbol": "gzip.GzipFile.__init__",
+          "chunk": 1592,
+          "original": -5.577555179595947,
+          "focused": -10.512154579162598,
+          "mean": -8.044854879379272
+        },
+        {
+          "symbol": "gzip.GzipFile.mtime",
+          "chunk": 1593,
+          "original": -6.765607833862305,
+          "focused": -11.297979354858398,
+          "mean": -9.031793594360352
+        },
+        {
+          "symbol": "tarfile._Stream._init_read_gz",
+          "chunk": 3353,
+          "original": -7.6245951652526855,
+          "focused": -11.440788269042969,
+          "mean": -9.532691717147827
+        },
+        {
+          "symbol": "tkinter.dnd",
+          "chunk": 8083,
+          "original": -11.297768592834473,
+          "focused": -11.453330039978027,
+          "mean": -11.37554931640625
+        },
+        {
+          "symbol": "zoneinfo._tzpath.available_timezones",
+          "chunk": 9096,
+          "original": -10.56441879272461,
+          "focused": -10.972652435302734,
+          "mean": -10.768535614013672
+        },
+        {
+          "symbol": "_strptime.LocaleTime",
+          "chunk": 599,
+          "original": -11.356101036071777,
+          "focused": -11.370635986328125,
+          "mean": -11.363368511199951
+        },
+        {
+          "symbol": "idlelib.runscript.ScriptBinding.getfilename",
+          "chunk": 6074,
+          "original": -10.99346923828125,
+          "focused": -11.388830184936523,
+          "mean": -11.191149711608887
+        },
+        {
+          "symbol": "tarfile._Stream._init_write_gz",
+          "chunk": 3349,
+          "original": -8.45970630645752,
+          "focused": -11.42375373840332,
+          "mean": -9.94173002243042
+        },
+        {
+          "symbol": "asyncio.streams.FlowControlMixin",
+          "chunk": 4496,
+          "original": -5.576803207397461,
+          "focused": -1.8594614267349243,
+          "mean": -3.7181323170661926
+        },
+        {
+          "symbol": "bz2.BZ2File.__init__",
+          "chunk": 793,
+          "original": -9.272722244262695,
+          "focused": -11.37072467803955,
+          "mean": -10.321723461151123
+        },
+        {
+          "symbol": "idlelib.run.flush_stdout",
+          "chunk": 6062,
+          "original": -10.809293746948242,
+          "focused": -11.102733612060547,
+          "mean": -10.956013679504395
+        },
+        {
+          "symbol": "gzip._read_exact",
+          "chunk": 1597,
+          "original": -7.689446926116943,
+          "focused": -11.429610252380371,
+          "mean": -9.559528589248657
+        },
+        {
+          "symbol": "zipfile.ZipFile.open",
+          "chunk": 9050,
+          "original": -11.169086456298828,
+          "focused": -11.45250415802002,
+          "mean": -11.310795307159424
+        },
+        {
+          "symbol": "gzip._PaddedFile",
+          "chunk": 1586,
+          "original": -7.346426010131836,
+          "focused": -11.46644401550293,
+          "mean": -9.406435012817383
+        },
+        {
+          "symbol": "socket.socket.sendfile",
+          "chunk": 3040,
+          "original": -10.974215507507324,
+          "focused": -11.357353210449219,
+          "mean": -11.165784358978271
+        }
+      ]
+    },
+    "multi10": {
+      "question": "I am downloading a gzip file. How do I pause a coroutine for a given time?",
+      "rewrite": "How do I pause a coroutine for a given time?",
+      "target": "asyncio.tasks.sleep",
+      "ranks": {
+        "original": 9,
+        "focused": 3,
+        "mean": 3
+      },
+      "passages": [
+        {
+          "symbol": "asyncio.tasks.sleep",
+          "chunk": 4535,
+          "original": -5.942700386047363,
+          "focused": 0.4662831425666809,
+          "mean": -2.738208621740341
+        },
+        {
+          "symbol": "asyncio.staggered.staggered_race",
+          "chunk": 4491,
+          "original": -4.298591613769531,
+          "focused": 0.5189437866210938,
+          "mean": -1.8898239135742188
+        },
+        {
+          "symbol": "gzip.GzipFile.rewind",
+          "chunk": 1596,
+          "original": -5.466933250427246,
+          "focused": -11.376051902770996,
+          "mean": -8.421492576599121
+        },
+        {
+          "symbol": "gzip.GzipFile",
+          "chunk": 1589,
+          "original": -5.883384704589844,
+          "focused": -11.447864532470703,
+          "mean": -8.665624618530273
+        },
+        {
+          "symbol": "asyncio.tasks.run_coroutine_threadsafe",
+          "chunk": 4542,
+          "original": -5.912420749664307,
+          "focused": -3.1276073455810547,
+          "mean": -4.520014047622681
+        },
+        {
+          "symbol": "_collections_abc.Coroutine.send",
+          "chunk": 30,
+          "original": -6.903838157653809,
+          "focused": -4.871336936950684,
+          "mean": -5.887587547302246
+        },
+        {
+          "symbol": "gzip",
+          "chunk": 1584,
+          "original": -5.921070098876953,
+          "focused": -11.456388473510742,
+          "mean": -8.688729286193848
+        },
+        {
+          "symbol": "asyncio.staggered.staggered_race",
+          "chunk": 4490,
+          "original": -5.611112594604492,
+          "focused": 1.240502953529358,
+          "mean": -2.185304820537567
+        },
+        {
+          "symbol": "_collections_abc.Coroutine.throw",
+          "chunk": 31,
+          "original": -7.185808181762695,
+          "focused": -3.981466770172119,
+          "mean": -5.583637475967407
+        },
+        {
+          "symbol": "gzip.GzipFile.__init__",
+          "chunk": 1592,
+          "original": -5.577554702758789,
+          "focused": -10.512154579162598,
+          "mean": -8.044854640960693
+        },
+        {
+          "symbol": "gzip.GzipFile.mtime",
+          "chunk": 1593,
+          "original": -6.765607833862305,
+          "focused": -11.297979354858398,
+          "mean": -9.031793594360352
+        },
+        {
+          "symbol": "asyncio.streams.FlowControlMixin",
+          "chunk": 4496,
+          "original": -5.576803207397461,
+          "focused": -1.8594614267349243,
+          "mean": -3.7181323170661926
+        },
+        {
+          "symbol": "tarfile._Stream._init_read_gz",
+          "chunk": 3353,
+          "original": -7.6245951652526855,
+          "focused": -11.440788269042969,
+          "mean": -9.532691717147827
+        },
+        {
+          "symbol": "idlelib.run.flush_stdout",
+          "chunk": 6062,
+          "original": -10.809293746948242,
+          "focused": -11.102733612060547,
+          "mean": -10.956013679504395
+        },
+        {
+          "symbol": "_collections_abc.Coroutine.close",
+          "chunk": 32,
+          "original": -7.190126419067383,
+          "focused": -6.839210510253906,
+          "mean": -7.0146684646606445
+        },
+        {
+          "symbol": "tkinter.dnd",
+          "chunk": 8083,
+          "original": -11.297768592834473,
+          "focused": -11.453330039978027,
+          "mean": -11.37554931640625
+        },
+        {
+          "symbol": "profiling.tracing.Profile",
+          "chunk": 7454,
+          "original": -11.272668838500977,
+          "focused": -10.732138633728027,
+          "mean": -11.002403736114502
+        },
+        {
+          "symbol": "zoneinfo._tzpath.available_timezones",
+          "chunk": 9096,
+          "original": -10.56441879272461,
+          "focused": -10.972652435302734,
+          "mean": -10.768535614013672
+        }
+      ]
+    }
+  }
+}

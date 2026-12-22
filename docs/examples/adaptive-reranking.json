@@ -1,0 +1,729 @@
+{
+  "source": "python-3.15.2-stdlib",
+  "chunks": 9103,
+  "model": "minishlab/potion-base-8M@bf8b056651a2c21b8d2565580b8569da283cab23",
+  "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "threshold": 1.0,
+  "rows": [
+    {
+      "target": "gzip.open",
+      "question": "I use the gzip module. How do I open a compressed file in text mode?",
+      "rewrite": "How do I open a compressed file in text mode?",
+      "chunks": [
+        1589,
+        1585,
+        793,
+        3408,
+        7075,
+        9038,
+        1584,
+        3410,
+        1956,
+        7077
+      ],
+      "gap": 0.3753514289855957,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          297.722,
+          393.123,
+          273.051
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          567.643,
+          573.979,
+          563.77
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          601.647,
+          597.025,
+          615.095
+        ]
+      }
+    },
+    {
+      "target": "bz2.open",
+      "question": "I use the bz2 module. How do I open a compressed file in text mode?",
+      "rewrite": "How do I open a compressed file in text mode?",
+      "chunks": [
+        810,
+        1589,
+        1956,
+        4722,
+        793,
+        3408,
+        1585,
+        7075,
+        1940,
+        7077
+      ],
+      "gap": 0.7787666320800781,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          314.504,
+          287.669,
+          303.445
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          601.317,
+          623.164,
+          612.056
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          593.513,
+          587.519,
+          569.27
+        ]
+      }
+    },
+    {
+      "target": "lzma.open",
+      "question": "I use the lzma module. How do I open a compressed file in text mode?",
+      "rewrite": "How do I open a compressed file in text mode?",
+      "chunks": [
+        1956,
+        1940,
+        1589,
+        1585,
+        3408,
+        793,
+        810,
+        7075,
+        1939,
+        3412
+      ],
+      "gap": 0.009440422058105469,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          286.624,
+          327.138,
+          297.69
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          574.982,
+          580.487,
+          589.273
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          611.22,
+          643.977,
+          620.626
+        ]
+      }
+    },
+    {
+      "target": "zipfile.ZipFile.extractall",
+      "question": "I have a ZIP archive. How do I extract all members into a directory?",
+      "rewrite": "How do I extract all members into a directory?",
+      "chunks": [
+        9052,
+        9058,
+        2931,
+        2923,
+        9051,
+        1334,
+        9031,
+        9062,
+        1918,
+        3422
+      ],
+      "gap": 1.6964740753173828,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          271.215,
+          271.415,
+          274.299
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          535.881,
+          550.331,
+          552.763
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          269.096,
+          263.896,
+          269.972
+        ]
+      }
+    },
+    {
+      "target": "tarfile.TarFile.extractall",
+      "question": "I have a tar archive. How do I extract all members into a directory?",
+      "rewrite": "How do I extract all members into a directory?",
+      "chunks": [
+        2923,
+        9052,
+        3422,
+        2931,
+        3416,
+        2930,
+        3428,
+        1334,
+        3423,
+        9062
+      ],
+      "gap": 0.5073256492614746,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          281.493,
+          271.143,
+          316.686
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          553.172,
+          548.561,
+          538.265
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          557.4,
+          505.557,
+          535.482
+        ]
+      }
+    },
+    {
+      "target": "json.loads",
+      "question": "I use JSON. How do I deserialize a string into a Python object?",
+      "rewrite": "How do I deserialize a string into a Python object?",
+      "chunks": [
+        6559,
+        6541,
+        1176,
+        6561,
+        6533,
+        6557,
+        6560,
+        5378,
+        6551,
+        686
+      ],
+      "gap": 0.712962418794632,
+      "once": {
+        "rank": null,
+        "second": false,
+        "ms": [
+          673.49,
+          620.018,
+          630.87
+        ]
+      },
+      "twice": {
+        "rank": null,
+        "second": true,
+        "ms": [
+          1305.253,
+          1217.246,
+          1259.814
+        ]
+      },
+      "adaptive": {
+        "rank": null,
+        "second": true,
+        "ms": [
+          1241.253,
+          1244.734,
+          1259.481
+        ]
+      }
+    },
+    {
+      "target": "json.dumps",
+      "question": "I use JSON. How do I serialize a Python object to a string?",
+      "rewrite": "How do I serialize a Python object to a string?",
+      "chunks": [
+        6559,
+        6570,
+        6529,
+        6546,
+        6531,
+        6561,
+        6533,
+        5378,
+        6560,
+        6551
+      ],
+      "gap": 0.2675814628601074,
+      "once": {
+        "rank": null,
+        "second": false,
+        "ms": [
+          618.918,
+          665.027,
+          606.502
+        ]
+      },
+      "twice": {
+        "rank": null,
+        "second": true,
+        "ms": [
+          1264.601,
+          1274.023,
+          1251.242
+        ]
+      },
+      "adaptive": {
+        "rank": null,
+        "second": true,
+        "ms": [
+          1270.923,
+          1397.456,
+          1244.906
+        ]
+      }
+    },
+    {
+      "target": "pathlib.Path.read_text",
+      "question": "I use pathlib. How do I read the contents of a file as text?",
+      "rewrite": "How do I read the contents of a file as text?",
+      "chunks": [
+        7075,
+        7141,
+        6504,
+        6160,
+        7140,
+        7074,
+        7077,
+        6491,
+        6503,
+        7051
+      ],
+      "gap": 1.314652919769287,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          77.701,
+          66.194,
+          59.898
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          119.72,
+          140.355,
+          120.333
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          66.652,
+          65.613,
+          62.777
+        ]
+      }
+    },
+    {
+      "target": "pathlib.Path.write_text",
+      "question": "I use pathlib. How do I write text to a file and close the file?",
+      "rewrite": "How do I write text to a file and close the file?",
+      "chunks": [
+        7077,
+        7153,
+        7076,
+        7075,
+        7152,
+        7141,
+        7074,
+        7051,
+        7151,
+        9060
+      ],
+      "gap": 0.5011234283447266,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          57.124,
+          60.041,
+          53.884
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          117.32,
+          119.367,
+          108.112
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          196.649,
+          111.558,
+          113.378
+        ]
+      }
+    },
+    {
+      "target": "shutil.copytree",
+      "question": "I just finished reading a JSON file. How do I recursively copy an entire directory tree?",
+      "rewrite": "How do I recursively copy an entire directory tree?",
+      "chunks": [
+        7094,
+        7146,
+        7147,
+        7095,
+        3326,
+        6486,
+        7097,
+        2910,
+        2909,
+        1067
+      ],
+      "gap": 1.4123473465442657,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          246.642,
+          240.83,
+          247.404
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          494.856,
+          508.346,
+          465.408
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          252.164,
+          251.056,
+          244.864
+        ]
+      }
+    },
+    {
+      "target": "shutil.rmtree",
+      "question": "I am writing a ZIP importer. How do I delete an entire directory tree?",
+      "rewrite": "How do I delete an entire directory tree?",
+      "chunks": [
+        7091,
+        9058,
+        9051,
+        2923,
+        6180,
+        2071,
+        7081,
+        2015,
+        7095,
+        7098
+      ],
+      "gap": 0.2097911834716797,
+      "once": {
+        "rank": null,
+        "second": false,
+        "ms": [
+          268.999,
+          293.904,
+          272.453
+        ]
+      },
+      "twice": {
+        "rank": null,
+        "second": true,
+        "ms": [
+          549.586,
+          576.035,
+          583.644
+        ]
+      },
+      "adaptive": {
+        "rank": null,
+        "second": true,
+        "ms": [
+          545.56,
+          529.535,
+          552.509
+        ]
+      }
+    },
+    {
+      "target": "asyncio.tasks.sleep",
+      "question": "I am downloading a gzip file. How do I pause a coroutine for a given time?",
+      "rewrite": "How do I pause a coroutine for a given time?",
+      "chunks": [
+        1596,
+        4535,
+        1589,
+        4491,
+        1584,
+        1592,
+        1593,
+        3353,
+        8083,
+        9096
+      ],
+      "gap": 0.3058300018310547,
+      "once": {
+        "rank": 6,
+        "second": false,
+        "ms": [
+          228.628,
+          231.284,
+          224.237
+        ]
+      },
+      "twice": {
+        "rank": 2,
+        "second": true,
+        "ms": [
+          476.504,
+          452.717,
+          434.051
+        ]
+      },
+      "adaptive": {
+        "rank": 2,
+        "second": true,
+        "ms": [
+          455.527,
+          430.401,
+          438.934
+        ]
+      }
+    },
+    {
+      "target": "asyncio.tasks.wait_for",
+      "question": "I use asyncio. How do I wait for a coroutine with a timeout?",
+      "rewrite": "How do I wait for a coroutine with a timeout?",
+      "chunks": [
+        4295,
+        4550,
+        4555,
+        4527,
+        4282,
+        4281,
+        8480,
+        4535,
+        4491,
+        4280
+      ],
+      "gap": 0.19120359420776367,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          236.039,
+          232.761,
+          223.77
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          452.13,
+          448.089,
+          439.892
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          420.904,
+          498.413,
+          434.426
+        ]
+      }
+    },
+    {
+      "target": "urllib.parse.urljoin",
+      "question": "I am reading a CSV file. How do I combine a base URL and a relative URL?",
+      "rewrite": "How do I combine a base URL and a relative URL?",
+      "chunks": [
+        8540,
+        2202,
+        1087,
+        8577,
+        1078,
+        8602,
+        8569,
+        8913,
+        8557,
+        2203
+      ],
+      "gap": 0.3632688522338867,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          172.765,
+          174.922,
+          183.727
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          342.146,
+          338.11,
+          363.506
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          329.005,
+          340.17,
+          339.625
+        ]
+      }
+    },
+    {
+      "target": "base64.b64encode",
+      "question": "I work with zip archives. How do I encode bytes using Base64?",
+      "rewrite": "How do I encode bytes using Base64?",
+      "chunks": [
+        707,
+        709,
+        721,
+        719,
+        5012,
+        704,
+        9061,
+        711,
+        5008,
+        5226
+      ],
+      "gap": 1.1832199096679688,
+      "once": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          146.21,
+          144.041,
+          143.047
+        ]
+      },
+      "twice": {
+        "rank": 1,
+        "second": true,
+        "ms": [
+          288.272,
+          301.693,
+          278.72
+        ]
+      },
+      "adaptive": {
+        "rank": 1,
+        "second": false,
+        "ms": [
+          141.244,
+          151.391,
+          140.514
+        ]
+      }
+    },
+    {
+      "target": "base64.b64decode",
+      "question": "I work with tar archives. How do I decode a Base64 string into bytes?",
+      "rewrite": "How do I decode a Base64 string into bytes?",
+      "chunks": [
+        722,
+        708,
+        716,
+        720,
+        718,
+        4997,
+        3337,
+        721,
+        3327,
+        710
+      ],
+      "gap": 0.31734132766723633,
+      "once": {
+        "rank": null,
+        "second": false,
+        "ms": [
+          187.767,
+          186.78,
+          176.543
+        ]
+      },
+      "twice": {
+        "rank": null,
+        "second": true,
+        "ms": [
+          370.514,
+          362.149,
+          349.582
+        ]
+      },
+      "adaptive": {
+        "rank": null,
+        "second": true,
+        "ms": [
+          357.747,
+          354.602,
+          403.648
+        ]
+      }
+    }
+  ]
+}

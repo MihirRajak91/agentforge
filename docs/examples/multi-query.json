@@ -1,0 +1,472 @@
+{
+  "source": "python-3.15.2-stdlib",
+  "chunks": 9103,
+  "model": "minishlab/potion-base-8M@bf8b056651a2c21b8d2565580b8569da283cab23",
+  "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "rows": [
+    {
+      "target": "gzip.open",
+      "question": "I use the gzip module. How do I open a compressed file in text mode?",
+      "rewrite": "How do I open a compressed file in text mode?",
+      "original10": {
+        "pool": 10,
+        "before": 2,
+        "after": 1,
+        "ms": 475.01
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 3,
+        "after": 1,
+        "ms": 358.71
+      },
+      "original20": {
+        "pool": 20,
+        "before": 2,
+        "after": 1,
+        "ms": 651.98
+      },
+      "multi10": {
+        "pool": 14,
+        "before": 2,
+        "after": 1,
+        "ms": 450.51
+      }
+    },
+    {
+      "target": "bz2.open",
+      "question": "I use the bz2 module. How do I open a compressed file in text mode?",
+      "rewrite": "How do I open a compressed file in text mode?",
+      "original10": {
+        "pool": 10,
+        "before": 1,
+        "after": 1,
+        "ms": 305.02
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 6,
+        "after": 1,
+        "ms": 352.89
+      },
+      "original20": {
+        "pool": 20,
+        "before": 1,
+        "after": 1,
+        "ms": 619.47
+      },
+      "multi10": {
+        "pool": 12,
+        "before": 3,
+        "after": 1,
+        "ms": 458.23
+      }
+    },
+    {
+      "target": "lzma.open",
+      "question": "I use the lzma module. How do I open a compressed file in text mode?",
+      "rewrite": "How do I open a compressed file in text mode?",
+      "original10": {
+        "pool": 10,
+        "before": 1,
+        "after": 1,
+        "ms": 346.64
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 4,
+        "after": 1,
+        "ms": 316.17
+      },
+      "original20": {
+        "pool": 20,
+        "before": 1,
+        "after": 1,
+        "ms": 705.45
+      },
+      "multi10": {
+        "pool": 14,
+        "before": 2,
+        "after": 1,
+        "ms": 527.9
+      }
+    },
+    {
+      "target": "zipfile.ZipFile.extractall",
+      "question": "I have a ZIP archive. How do I extract all members into a directory?",
+      "rewrite": "How do I extract all members into a directory?",
+      "original10": {
+        "pool": 10,
+        "before": 1,
+        "after": 1,
+        "ms": 332.65
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 1,
+        "after": 1,
+        "ms": 278.8
+      },
+      "original20": {
+        "pool": 20,
+        "before": 1,
+        "after": 1,
+        "ms": 588.52
+      },
+      "multi10": {
+        "pool": 15,
+        "before": 1,
+        "after": 1,
+        "ms": 427.57
+      }
+    },
+    {
+      "target": "tarfile.TarFile.extractall",
+      "question": "I have a tar archive. How do I extract all members into a directory?",
+      "rewrite": "How do I extract all members into a directory?",
+      "original10": {
+        "pool": 10,
+        "before": 3,
+        "after": 1,
+        "ms": 298.16
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 2,
+        "after": 1,
+        "ms": 300.23
+      },
+      "original20": {
+        "pool": 20,
+        "before": 3,
+        "after": 1,
+        "ms": 594.43
+      },
+      "multi10": {
+        "pool": 15,
+        "before": 2,
+        "after": 1,
+        "ms": 462.71
+      }
+    },
+    {
+      "target": "json.loads",
+      "question": "I use JSON. How do I deserialize a string into a Python object?",
+      "rewrite": "How do I deserialize a string into a Python object?",
+      "original10": {
+        "pool": 10,
+        "before": null,
+        "after": null,
+        "ms": 647.01
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": null,
+        "after": null,
+        "ms": 187.87
+      },
+      "original20": {
+        "pool": 20,
+        "before": 5,
+        "after": 1,
+        "ms": 1363.38
+      },
+      "multi10": {
+        "pool": 17,
+        "before": null,
+        "after": null,
+        "ms": 1164.99
+      }
+    },
+    {
+      "target": "json.dumps",
+      "question": "I use JSON. How do I serialize a Python object to a string?",
+      "rewrite": "How do I serialize a Python object to a string?",
+      "original10": {
+        "pool": 10,
+        "before": null,
+        "after": null,
+        "ms": 723.69
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": null,
+        "after": null,
+        "ms": 212.89
+      },
+      "original20": {
+        "pool": 20,
+        "before": null,
+        "after": null,
+        "ms": 1517.89
+      },
+      "multi10": {
+        "pool": 19,
+        "before": null,
+        "after": null,
+        "ms": 1318.58
+      }
+    },
+    {
+      "target": "pathlib.Path.read_text",
+      "question": "I use pathlib. How do I read the contents of a file as text?",
+      "rewrite": "How do I read the contents of a file as text?",
+      "original10": {
+        "pool": 10,
+        "before": 1,
+        "after": 1,
+        "ms": 78.22
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 5,
+        "after": 1,
+        "ms": 98.26
+      },
+      "original20": {
+        "pool": 20,
+        "before": 1,
+        "after": 1,
+        "ms": 379.02
+      },
+      "multi10": {
+        "pool": 14,
+        "before": 3,
+        "after": 1,
+        "ms": 161.41
+      }
+    },
+    {
+      "target": "pathlib.Path.write_text",
+      "question": "I use pathlib. How do I write text to a file and close the file?",
+      "rewrite": "How do I write text to a file and close the file?",
+      "original10": {
+        "pool": 10,
+        "before": 1,
+        "after": 1,
+        "ms": 80.57
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 1,
+        "after": 1,
+        "ms": 99.66
+      },
+      "original20": {
+        "pool": 20,
+        "before": 1,
+        "after": 1,
+        "ms": 430.01
+      },
+      "multi10": {
+        "pool": 14,
+        "before": 1,
+        "after": 1,
+        "ms": 149.96
+      }
+    },
+    {
+      "target": "shutil.copytree",
+      "question": "I just finished reading a JSON file. How do I recursively copy an entire directory tree?",
+      "rewrite": "How do I recursively copy an entire directory tree?",
+      "original10": {
+        "pool": 10,
+        "before": 8,
+        "after": 1,
+        "ms": 257.68
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 7,
+        "after": 1,
+        "ms": 249.05
+      },
+      "original20": {
+        "pool": 20,
+        "before": 10,
+        "after": 1,
+        "ms": 522.08
+      },
+      "multi10": {
+        "pool": 10,
+        "before": 8,
+        "after": 1,
+        "ms": 265.55
+      }
+    },
+    {
+      "target": "shutil.rmtree",
+      "question": "I am writing a ZIP importer. How do I delete an entire directory tree?",
+      "rewrite": "How do I delete an entire directory tree?",
+      "original10": {
+        "pool": 10,
+        "before": null,
+        "after": null,
+        "ms": 300.28
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": null,
+        "after": null,
+        "ms": 251.22
+      },
+      "original20": {
+        "pool": 20,
+        "before": null,
+        "after": null,
+        "ms": 590.18
+      },
+      "multi10": {
+        "pool": 15,
+        "before": null,
+        "after": null,
+        "ms": 482.98
+      }
+    },
+    {
+      "target": "asyncio.tasks.sleep",
+      "question": "I am downloading a gzip file. How do I pause a coroutine for a given time?",
+      "rewrite": "How do I pause a coroutine for a given time?",
+      "original10": {
+        "pool": 10,
+        "before": 2,
+        "after": 6,
+        "ms": 292.11
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 2,
+        "after": 5,
+        "ms": 263.81
+      },
+      "original20": {
+        "pool": 20,
+        "before": 3,
+        "after": 7,
+        "ms": 602.02
+      },
+      "multi10": {
+        "pool": 18,
+        "before": 1,
+        "after": 9,
+        "ms": 470.54
+      }
+    },
+    {
+      "target": "asyncio.tasks.wait_for",
+      "question": "I use asyncio. How do I wait for a coroutine with a timeout?",
+      "rewrite": "How do I wait for a coroutine with a timeout?",
+      "original10": {
+        "pool": 10,
+        "before": 4,
+        "after": 1,
+        "ms": 243.79
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 3,
+        "after": 1,
+        "ms": 234.22
+      },
+      "original20": {
+        "pool": 20,
+        "before": 6,
+        "after": 1,
+        "ms": 468.87
+      },
+      "multi10": {
+        "pool": 16,
+        "before": 2,
+        "after": 1,
+        "ms": 441.82
+      }
+    },
+    {
+      "target": "urllib.parse.urljoin",
+      "question": "I am reading a CSV file. How do I combine a base URL and a relative URL?",
+      "rewrite": "How do I combine a base URL and a relative URL?",
+      "original10": {
+        "pool": 10,
+        "before": 1,
+        "after": 1,
+        "ms": 231.68
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 1,
+        "after": 1,
+        "ms": 262.69
+      },
+      "original20": {
+        "pool": 20,
+        "before": 1,
+        "after": 1,
+        "ms": 502.48
+      },
+      "multi10": {
+        "pool": 19,
+        "before": 1,
+        "after": 1,
+        "ms": 522.91
+      }
+    },
+    {
+      "target": "base64.b64encode",
+      "question": "I work with zip archives. How do I encode bytes using Base64?",
+      "rewrite": "How do I encode bytes using Base64?",
+      "original10": {
+        "pool": 10,
+        "before": 6,
+        "after": 1,
+        "ms": 157.97
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": 6,
+        "after": 1,
+        "ms": 216.85
+      },
+      "original20": {
+        "pool": 20,
+        "before": 6,
+        "after": 2,
+        "ms": 497.47
+      },
+      "multi10": {
+        "pool": 11,
+        "before": 6,
+        "after": 1,
+        "ms": 267.69
+      }
+    },
+    {
+      "target": "base64.b64decode",
+      "question": "I work with tar archives. How do I decode a Base64 string into bytes?",
+      "rewrite": "How do I decode a Base64 string into bytes?",
+      "original10": {
+        "pool": 10,
+        "before": null,
+        "after": null,
+        "ms": 205.42
+      },
+      "rewrite10": {
+        "pool": 10,
+        "before": null,
+        "after": null,
+        "ms": 194.28
+      },
+      "original20": {
+        "pool": 20,
+        "before": null,
+        "after": null,
+        "ms": 437.04
+      },
+      "multi10": {
+        "pool": 12,
+        "before": null,
+        "after": null,
+        "ms": 262.96
+      }
+    }
+  ]
+}

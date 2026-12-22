@@ -1,0 +1,895 @@
+{
+  "source": "python-3.15.2-stdlib",
+  "chunks": 9103,
+  "embeddings": "minishlab/potion-base-8M@bf8b056651a2c21b8d2565580b8569da283cab23",
+  "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "rows": [
+    {
+      "question": "Does gzip.open support both binary and text mode?",
+      "group": "answerable",
+      "top3": {
+        "passages": 3,
+        "characters": 1763,
+        "tokens": 473,
+        "sources": [
+          {
+            "symbol": "gzip.GzipFile",
+            "line": 148,
+            "chunk": 1589
+          },
+          {
+            "symbol": "gzip.open",
+            "line": 35,
+            "chunk": 1585
+          },
+          {
+            "symbol": "_pyio.open",
+            "line": 78,
+            "chunk": 487
+          }
+        ],
+        "found": true
+      },
+      "neighbors": {
+        "passages": 5,
+        "characters": 3089,
+        "tokens": 939,
+        "sources": [
+          {
+            "symbol": "gzip.GzipFile",
+            "line": 148,
+            "chunk": 1589
+          },
+          {
+            "symbol": "gzip.open",
+            "line": 35,
+            "chunk": 1585
+          },
+          {
+            "symbol": "_pyio.open",
+            "line": 78,
+            "chunk": 486
+          },
+          {
+            "symbol": "_pyio.open",
+            "line": 78,
+            "chunk": 487
+          },
+          {
+            "symbol": "_pyio.open",
+            "line": 78,
+            "chunk": 488
+          }
+        ],
+        "found": true
+      },
+      "parent": {
+        "passages": 3,
+        "characters": 6961,
+        "tokens": 1870,
+        "sources": [
+          {
+            "symbol": "gzip.GzipFile",
+            "line": 148,
+            "chunk": null
+          },
+          {
+            "symbol": "gzip.open",
+            "line": 35,
+            "chunk": null
+          },
+          {
+            "symbol": "_pyio.open",
+            "line": 78,
+            "chunk": null
+          }
+        ],
+        "found": true
+      }
+    },
+    {
+      "question": "What unit does asyncio.sleep use for the delay?",
+      "group": "answerable",
+      "top3": {
+        "passages": 3,
+        "characters": 596,
+        "tokens": 154,
+        "sources": [
+          {
+            "symbol": "asyncio.tasks.__sleep0",
+            "line": 700,
+            "chunk": 4534
+          },
+          {
+            "symbol": "asyncio.tasks.sleep",
+            "line": 711,
+            "chunk": 4535
+          },
+          {
+            "symbol": "asyncio.locks.Barrier",
+            "line": 477,
+            "chunk": 4393
+          }
+        ],
+        "found": true
+      },
+      "neighbors": {
+        "passages": 3,
+        "characters": 596,
+        "tokens": 154,
+        "sources": [
+          {
+            "symbol": "asyncio.tasks.__sleep0",
+            "line": 700,
+            "chunk": 4534
+          },
+          {
+            "symbol": "asyncio.tasks.sleep",
+            "line": 711,
+            "chunk": 4535
+          },
+          {
+            "symbol": "asyncio.locks.Barrier",
+            "line": 477,
+            "chunk": 4393
+          }
+        ],
+        "found": true
+      },
+      "parent": {
+        "passages": 3,
+        "characters": 596,
+        "tokens": 154,
+        "sources": [
+          {
+            "symbol": "asyncio.tasks.__sleep0",
+            "line": 700,
+            "chunk": null
+          },
+          {
+            "symbol": "asyncio.tasks.sleep",
+            "line": 711,
+            "chunk": null
+          },
+          {
+            "symbol": "asyncio.locks.Barrier",
+            "line": 477,
+            "chunk": null
+          }
+        ],
+        "found": true
+      }
+    },
+    {
+      "question": "What does shutil.copytree return?",
+      "group": "answerable",
+      "top3": {
+        "passages": 3,
+        "characters": 1494,
+        "tokens": 383,
+        "sources": [
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": 2910
+          },
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": 2911
+          },
+          {
+            "symbol": "shutil.move",
+            "line": 884,
+            "chunk": 2916
+          }
+        ],
+        "found": false
+      },
+      "neighbors": {
+        "passages": 5,
+        "characters": 3004,
+        "tokens": 744,
+        "sources": [
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": 2909
+          },
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": 2910
+          },
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": 2911
+          },
+          {
+            "symbol": "shutil.move",
+            "line": 884,
+            "chunk": 2915
+          },
+          {
+            "symbol": "shutil.move",
+            "line": 884,
+            "chunk": 2916
+          }
+        ],
+        "found": true
+      },
+      "parent": {
+        "passages": 2,
+        "characters": 2960,
+        "tokens": 730,
+        "sources": [
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": null
+          },
+          {
+            "symbol": "shutil.move",
+            "line": 884,
+            "chunk": null
+          }
+        ],
+        "found": true
+      }
+    },
+    {
+      "question": "What type of object does base64.b64encode return?",
+      "group": "answerable",
+      "top3": {
+        "passages": 3,
+        "characters": 764,
+        "tokens": 192,
+        "sources": [
+          {
+            "symbol": "base64.standard_b64encode",
+            "line": 136,
+            "chunk": 707
+          },
+          {
+            "symbol": "base64.b64encode",
+            "line": 50,
+            "chunk": 704
+          },
+          {
+            "symbol": "base64.b85decode",
+            "line": 375,
+            "chunk": 716
+          }
+        ],
+        "found": true
+      },
+      "neighbors": {
+        "passages": 3,
+        "characters": 764,
+        "tokens": 192,
+        "sources": [
+          {
+            "symbol": "base64.standard_b64encode",
+            "line": 136,
+            "chunk": 707
+          },
+          {
+            "symbol": "base64.b64encode",
+            "line": 50,
+            "chunk": 704
+          },
+          {
+            "symbol": "base64.b85decode",
+            "line": 375,
+            "chunk": 716
+          }
+        ],
+        "found": true
+      },
+      "parent": {
+        "passages": 3,
+        "characters": 764,
+        "tokens": 192,
+        "sources": [
+          {
+            "symbol": "base64.standard_b64encode",
+            "line": 136,
+            "chunk": null
+          },
+          {
+            "symbol": "base64.b64encode",
+            "line": 50,
+            "chunk": null
+          },
+          {
+            "symbol": "base64.b85decode",
+            "line": 375,
+            "chunk": null
+          }
+        ],
+        "found": true
+      }
+    },
+    {
+      "question": "Does gzip.open support text mode, and what is the name of the last file I opened?",
+      "group": "missing",
+      "top3": {
+        "passages": 3,
+        "characters": 1763,
+        "tokens": 473,
+        "sources": [
+          {
+            "symbol": "gzip.GzipFile",
+            "line": 148,
+            "chunk": 1589
+          },
+          {
+            "symbol": "gzip.open",
+            "line": 35,
+            "chunk": 1585
+          },
+          {
+            "symbol": "_pyio.open",
+            "line": 78,
+            "chunk": 487
+          }
+        ]
+      },
+      "neighbors": {
+        "passages": 5,
+        "characters": 3089,
+        "tokens": 939,
+        "sources": [
+          {
+            "symbol": "gzip.GzipFile",
+            "line": 148,
+            "chunk": 1589
+          },
+          {
+            "symbol": "gzip.open",
+            "line": 35,
+            "chunk": 1585
+          },
+          {
+            "symbol": "_pyio.open",
+            "line": 78,
+            "chunk": 486
+          },
+          {
+            "symbol": "_pyio.open",
+            "line": 78,
+            "chunk": 487
+          },
+          {
+            "symbol": "_pyio.open",
+            "line": 78,
+            "chunk": 488
+          }
+        ]
+      },
+      "parent": {
+        "passages": 3,
+        "characters": 6961,
+        "tokens": 1870,
+        "sources": [
+          {
+            "symbol": "gzip.GzipFile",
+            "line": 148,
+            "chunk": null
+          },
+          {
+            "symbol": "gzip.open",
+            "line": 35,
+            "chunk": null
+          },
+          {
+            "symbol": "_pyio.open",
+            "line": 78,
+            "chunk": null
+          }
+        ]
+      }
+    },
+    {
+      "question": "How many milliseconds late did asyncio.sleep wake up in my last run?",
+      "group": "missing",
+      "top3": {
+        "passages": 3,
+        "characters": 460,
+        "tokens": 135,
+        "sources": [
+          {
+            "symbol": "asyncio.tasks.__sleep0",
+            "line": 700,
+            "chunk": 4534
+          },
+          {
+            "symbol": "asyncio.runners.run",
+            "line": 171,
+            "chunk": 4453
+          },
+          {
+            "symbol": "asyncio.tasks.sleep",
+            "line": 711,
+            "chunk": 4535
+          }
+        ]
+      },
+      "neighbors": {
+        "passages": 4,
+        "characters": 1264,
+        "tokens": 328,
+        "sources": [
+          {
+            "symbol": "asyncio.tasks.__sleep0",
+            "line": 700,
+            "chunk": 4534
+          },
+          {
+            "symbol": "asyncio.runners.run",
+            "line": 171,
+            "chunk": 4452
+          },
+          {
+            "symbol": "asyncio.runners.run",
+            "line": 171,
+            "chunk": 4453
+          },
+          {
+            "symbol": "asyncio.tasks.sleep",
+            "line": 711,
+            "chunk": 4535
+          }
+        ]
+      },
+      "parent": {
+        "passages": 3,
+        "characters": 1234,
+        "tokens": 319,
+        "sources": [
+          {
+            "symbol": "asyncio.tasks.__sleep0",
+            "line": 700,
+            "chunk": null
+          },
+          {
+            "symbol": "asyncio.runners.run",
+            "line": 171,
+            "chunk": null
+          },
+          {
+            "symbol": "asyncio.tasks.sleep",
+            "line": 711,
+            "chunk": null
+          }
+        ]
+      }
+    },
+    {
+      "question": "How many files did shutil.copytree copy on my laptop yesterday?",
+      "group": "missing",
+      "top3": {
+        "passages": 3,
+        "characters": 1333,
+        "tokens": 348,
+        "sources": [
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": 2911
+          },
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": 2910
+          },
+          {
+            "symbol": "shutil._fastcopy_copy_file_range",
+            "line": 138,
+            "chunk": 2899
+          }
+        ]
+      },
+      "neighbors": {
+        "passages": 4,
+        "characters": 2037,
+        "tokens": 508,
+        "sources": [
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": 2909
+          },
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": 2910
+          },
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": 2911
+          },
+          {
+            "symbol": "shutil._fastcopy_copy_file_range",
+            "line": 138,
+            "chunk": 2899
+          }
+        ]
+      },
+      "parent": {
+        "passages": 2,
+        "characters": 2005,
+        "tokens": 498,
+        "sources": [
+          {
+            "symbol": "shutil.copytree",
+            "line": 613,
+            "chunk": null
+          },
+          {
+            "symbol": "shutil._fastcopy_copy_file_range",
+            "line": 138,
+            "chunk": null
+          }
+        ]
+      }
+    },
+    {
+      "question": "What exact Base64 string did base64.b64encode return in my last session?",
+      "group": "missing",
+      "top3": {
+        "passages": 3,
+        "characters": 871,
+        "tokens": 231,
+        "sources": [
+          {
+            "symbol": "base64.b64encode",
+            "line": 50,
+            "chunk": 704
+          },
+          {
+            "symbol": "base64.standard_b64encode",
+            "line": 136,
+            "chunk": 707
+          },
+          {
+            "symbol": "base64.urlsafe_b64encode",
+            "line": 156,
+            "chunk": 709
+          }
+        ]
+      },
+      "neighbors": {
+        "passages": 3,
+        "characters": 871,
+        "tokens": 231,
+        "sources": [
+          {
+            "symbol": "base64.b64encode",
+            "line": 50,
+            "chunk": 704
+          },
+          {
+            "symbol": "base64.standard_b64encode",
+            "line": 136,
+            "chunk": 707
+          },
+          {
+            "symbol": "base64.urlsafe_b64encode",
+            "line": 156,
+            "chunk": 709
+          }
+        ]
+      },
+      "parent": {
+        "passages": 3,
+        "characters": 871,
+        "tokens": 231,
+        "sources": [
+          {
+            "symbol": "base64.b64encode",
+            "line": 50,
+            "chunk": null
+          },
+          {
+            "symbol": "base64.standard_b64encode",
+            "line": 136,
+            "chunk": null
+          },
+          {
+            "symbol": "base64.urlsafe_b64encode",
+            "line": 156,
+            "chunk": null
+          }
+        ]
+      }
+    },
+    {
+      "question": "What is the capital of Nepal?",
+      "group": "unrelated",
+      "top3": {
+        "passages": 3,
+        "characters": 233,
+        "tokens": 55,
+        "sources": [
+          {
+            "symbol": "wsgiref.headers.Headers",
+            "line": 34,
+            "chunk": 8669
+          },
+          {
+            "symbol": "importlib.resources._functional",
+            "line": 1,
+            "chunk": 6487
+          },
+          {
+            "symbol": "importlib._bootstrap._ImportLockContext",
+            "line": 1120,
+            "chunk": 6252
+          }
+        ]
+      },
+      "neighbors": {
+        "passages": 3,
+        "characters": 233,
+        "tokens": 55,
+        "sources": [
+          {
+            "symbol": "wsgiref.headers.Headers",
+            "line": 34,
+            "chunk": 8669
+          },
+          {
+            "symbol": "importlib.resources._functional",
+            "line": 1,
+            "chunk": 6487
+          },
+          {
+            "symbol": "importlib._bootstrap._ImportLockContext",
+            "line": 1120,
+            "chunk": 6252
+          }
+        ]
+      },
+      "parent": {
+        "passages": 3,
+        "characters": 233,
+        "tokens": 55,
+        "sources": [
+          {
+            "symbol": "wsgiref.headers.Headers",
+            "line": 34,
+            "chunk": null
+          },
+          {
+            "symbol": "importlib.resources._functional",
+            "line": 1,
+            "chunk": null
+          },
+          {
+            "symbol": "importlib._bootstrap._ImportLockContext",
+            "line": 1120,
+            "chunk": null
+          }
+        ]
+      }
+    },
+    {
+      "question": "Which planet has the shortest year?",
+      "group": "unrelated",
+      "top3": {
+        "passages": 3,
+        "characters": 765,
+        "tokens": 190,
+        "sources": [
+          {
+            "symbol": "_pydatetime.date.year",
+            "line": 1155,
+            "chunk": 163
+          },
+          {
+            "symbol": "asyncio.streams.StreamReader.readuntil",
+            "line": 590,
+            "chunk": 4506
+          },
+          {
+            "symbol": "turtledemo.planet_and_moon",
+            "line": 1,
+            "chunk": 8303
+          }
+        ]
+      },
+      "neighbors": {
+        "passages": 4,
+        "characters": 1547,
+        "tokens": 369,
+        "sources": [
+          {
+            "symbol": "_pydatetime.date.year",
+            "line": 1155,
+            "chunk": 163
+          },
+          {
+            "symbol": "asyncio.streams.StreamReader.readuntil",
+            "line": 590,
+            "chunk": 4505
+          },
+          {
+            "symbol": "asyncio.streams.StreamReader.readuntil",
+            "line": 590,
+            "chunk": 4506
+          },
+          {
+            "symbol": "turtledemo.planet_and_moon",
+            "line": 1,
+            "chunk": 8303
+          }
+        ]
+      },
+      "parent": {
+        "passages": 3,
+        "characters": 1508,
+        "tokens": 356,
+        "sources": [
+          {
+            "symbol": "_pydatetime.date.year",
+            "line": 1155,
+            "chunk": null
+          },
+          {
+            "symbol": "asyncio.streams.StreamReader.readuntil",
+            "line": 590,
+            "chunk": null
+          },
+          {
+            "symbol": "turtledemo.planet_and_moon",
+            "line": 1,
+            "chunk": null
+          }
+        ]
+      }
+    },
+    {
+      "question": "Who painted the Mona Lisa?",
+      "group": "unrelated",
+      "top3": {
+        "passages": 3,
+        "characters": 844,
+        "tokens": 254,
+        "sources": [
+          {
+            "symbol": "turtledemo.paint",
+            "line": 1,
+            "chunk": 8300
+          },
+          {
+            "symbol": "turtle.TurtleScreenBase._bgcolor",
+            "line": 530,
+            "chunk": 3693
+          },
+          {
+            "symbol": "turtle.ScrolledCanvas",
+            "line": 273,
+            "chunk": 3671
+          }
+        ]
+      },
+      "neighbors": {
+        "passages": 3,
+        "characters": 844,
+        "tokens": 254,
+        "sources": [
+          {
+            "symbol": "turtledemo.paint",
+            "line": 1,
+            "chunk": 8300
+          },
+          {
+            "symbol": "turtle.TurtleScreenBase._bgcolor",
+            "line": 530,
+            "chunk": 3693
+          },
+          {
+            "symbol": "turtle.ScrolledCanvas",
+            "line": 273,
+            "chunk": 3671
+          }
+        ]
+      },
+      "parent": {
+        "passages": 3,
+        "characters": 844,
+        "tokens": 254,
+        "sources": [
+          {
+            "symbol": "turtledemo.paint",
+            "line": 1,
+            "chunk": null
+          },
+          {
+            "symbol": "turtle.TurtleScreenBase._bgcolor",
+            "line": 530,
+            "chunk": null
+          },
+          {
+            "symbol": "turtle.ScrolledCanvas",
+            "line": 273,
+            "chunk": null
+          }
+        ]
+      }
+    },
+    {
+      "question": "What is the tallest mountain in Africa?",
+      "group": "unrelated",
+      "top3": {
+        "passages": 3,
+        "characters": 250,
+        "tokens": 70,
+        "sources": [
+          {
+            "symbol": "tkinter.Image.height",
+            "line": 4461,
+            "chunk": 8004
+          },
+          {
+            "symbol": "idlelib.zoomheight",
+            "line": 1,
+            "chunk": 6202
+          },
+          {
+            "symbol": "pdb.Pdb._save_initial_file_mtime",
+            "line": 806,
+            "chunk": 2405
+          }
+        ]
+      },
+      "neighbors": {
+        "passages": 3,
+        "characters": 250,
+        "tokens": 70,
+        "sources": [
+          {
+            "symbol": "tkinter.Image.height",
+            "line": 4461,
+            "chunk": 8004
+          },
+          {
+            "symbol": "idlelib.zoomheight",
+            "line": 1,
+            "chunk": 6202
+          },
+          {
+            "symbol": "pdb.Pdb._save_initial_file_mtime",
+            "line": 806,
+            "chunk": 2405
+          }
+        ]
+      },
+      "parent": {
+        "passages": 3,
+        "characters": 250,
+        "tokens": 70,
+        "sources": [
+          {
+            "symbol": "tkinter.Image.height",
+            "line": 4461,
+            "chunk": null
+          },
+          {
+            "symbol": "idlelib.zoomheight",
+            "line": 1,
+            "chunk": null
+          },
+          {
+            "symbol": "pdb.Pdb._save_initial_file_mtime",
+            "line": 806,
+            "chunk": null
+          }
+        ]
+      }
+    }
+  ]
+}

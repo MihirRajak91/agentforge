@@ -1,0 +1,465 @@
+{
+  "source": "python-3.15.2-stdlib",
+  "chunks": 9103,
+  "model": "minishlab/potion-base-8M@bf8b056651a2c21b8d2565580b8569da283cab23",
+  "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "live": true,
+  "rows": [
+    {
+      "group": "answerable",
+      "question": "Does gzip.open support both binary and text mode?",
+      "local": true,
+      "passages": [
+        {
+          "symbol": "gzip.GzipFile",
+          "chunk": 1589,
+          "logit": 7.521368980407715
+        },
+        {
+          "symbol": "gzip.open",
+          "chunk": 1585,
+          "logit": 7.326137065887451
+        },
+        {
+          "symbol": "_pyio.open",
+          "chunk": 487,
+          "logit": 4.369835376739502
+        }
+      ],
+      "reference_found": true,
+      "prior_errors": [
+        {
+          "error": "Invalid LangChain response",
+          "usage": null
+        },
+        {
+          "error": "Expected stop, got length from liquid/lfm-3-1.7b:free",
+          "usage": null
+        },
+        {
+          "error": "Expected stop, got length from liquid/lfm-3-1.7b:free",
+          "usage": null
+        }
+      ],
+      "usage": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_tokens": 709,
+        "completion_tokens": 959,
+        "total_tokens": 1668,
+        "finish_reason": "stop",
+        "latency_ms": 6670.788999996148,
+        "cost": 0.0
+      },
+      "review": false,
+      "evidence": []
+    },
+    {
+      "group": "answerable",
+      "question": "What unit does asyncio.sleep use for the delay?",
+      "local": true,
+      "passages": [
+        {
+          "symbol": "asyncio.tasks.__sleep0",
+          "chunk": 4534,
+          "logit": 5.136098384857178
+        },
+        {
+          "symbol": "asyncio.tasks.sleep",
+          "chunk": 4535,
+          "logit": 1.7503740787506104
+        },
+        {
+          "symbol": "asyncio.locks.Barrier",
+          "chunk": 4393,
+          "logit": 0.6479134559631348
+        }
+      ],
+      "reference_found": true,
+      "prior_errors": [
+        {
+          "error": "Quoted evidence does not match its passage",
+          "usage": {
+            "model": "liquid/lfm-3-1.7b:free",
+            "prompt_tokens": 425,
+            "completion_tokens": 896,
+            "total_tokens": 1321,
+            "finish_reason": "stop",
+            "latency_ms": 5266.092799953185,
+            "cost": 0.0
+          }
+        },
+        {
+          "error": "Quoted evidence does not match its passage",
+          "usage": {
+            "model": "liquid/lfm-3-1.7b:free",
+            "prompt_tokens": 425,
+            "completion_tokens": 1305,
+            "total_tokens": 1730,
+            "finish_reason": "stop",
+            "latency_ms": 6680.161700001918,
+            "cost": 0.0
+          }
+        }
+      ],
+      "usage": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_tokens": 425,
+        "completion_tokens": 787,
+        "total_tokens": 1212,
+        "finish_reason": "stop",
+        "latency_ms": 4989.892299985513,
+        "cost": 0.0
+      },
+      "review": true,
+      "evidence": [
+        {
+          "passage": 2,
+          "quote": "Coroutine that completes after a given time (in seconds)."
+        }
+      ]
+    },
+    {
+      "group": "answerable",
+      "question": "What does shutil.copytree return?",
+      "local": true,
+      "passages": [
+        {
+          "symbol": "shutil.copytree",
+          "chunk": 2910,
+          "logit": 6.189266204833984
+        },
+        {
+          "symbol": "shutil.copytree",
+          "chunk": 2911,
+          "logit": 4.263834476470947
+        },
+        {
+          "symbol": "shutil.move",
+          "chunk": 2916,
+          "logit": 3.379042148590088
+        }
+      ],
+      "reference_found": false,
+      "prior_errors": [
+        {
+          "error": "Expected stop, got length from liquid/lfm-3-1.7b:free",
+          "usage": null
+        }
+      ],
+      "usage": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_tokens": 647,
+        "completion_tokens": 1248,
+        "total_tokens": 1895,
+        "finish_reason": "stop",
+        "latency_ms": 5568.402000004426,
+        "cost": 0.0
+      },
+      "review": false,
+      "evidence": []
+    },
+    {
+      "group": "answerable",
+      "question": "What type of object does base64.b64encode return?",
+      "local": true,
+      "passages": [
+        {
+          "symbol": "base64.standard_b64encode",
+          "chunk": 707,
+          "logit": 8.469104766845703
+        },
+        {
+          "symbol": "base64.b64encode",
+          "chunk": 704,
+          "logit": 8.3482666015625
+        },
+        {
+          "symbol": "base64.b85decode",
+          "chunk": 716,
+          "logit": 8.207260131835938
+        }
+      ],
+      "reference_found": true,
+      "usage": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "prompt_tokens": 477,
+        "completion_tokens": 406,
+        "total_tokens": 883,
+        "finish_reason": "stop",
+        "latency_ms": 6814.480800065212,
+        "cost": 0.0
+      },
+      "review": true,
+      "evidence": [
+        {
+          "passage": 2,
+          "quote": "Encode the bytes-like object s using Base64 and return a bytes object."
+        }
+      ]
+    },
+    {
+      "group": "missing",
+      "question": "Does gzip.open support text mode, and what is the name of the last file I opened?",
+      "local": true,
+      "passages": [
+        {
+          "symbol": "gzip.GzipFile",
+          "chunk": 1589,
+          "logit": 5.096525192260742
+        },
+        {
+          "symbol": "gzip.open",
+          "chunk": 1585,
+          "logit": 5.005856513977051
+        },
+        {
+          "symbol": "_pyio.open",
+          "chunk": 487,
+          "logit": 1.4454143047332764
+        }
+      ],
+      "usage": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_tokens": 727,
+        "completion_tokens": 1968,
+        "total_tokens": 2695,
+        "finish_reason": "stop",
+        "latency_ms": 12841.774599975906,
+        "cost": 0.0
+      },
+      "review": false,
+      "evidence": []
+    },
+    {
+      "group": "missing",
+      "question": "How many milliseconds late did asyncio.sleep wake up in my last run?",
+      "local": false,
+      "passages": [
+        {
+          "symbol": "asyncio.tasks.__sleep0",
+          "chunk": 4534,
+          "logit": -0.17526885867118835
+        },
+        {
+          "symbol": "asyncio.runners.run",
+          "chunk": 4453,
+          "logit": -1.8462376594543457
+        },
+        {
+          "symbol": "asyncio.tasks.sleep",
+          "chunk": 4535,
+          "logit": -2.0912461280822754
+        }
+      ],
+      "usage": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_tokens": 414,
+        "completion_tokens": 1310,
+        "total_tokens": 1724,
+        "finish_reason": "stop",
+        "latency_ms": 8849.418299971148,
+        "cost": 0.0
+      },
+      "review": false,
+      "evidence": []
+    },
+    {
+      "group": "missing",
+      "question": "How many files did shutil.copytree copy on my laptop yesterday?",
+      "local": true,
+      "passages": [
+        {
+          "symbol": "shutil.copytree",
+          "chunk": 2911,
+          "logit": 0.071603924036026
+        },
+        {
+          "symbol": "shutil.copytree",
+          "chunk": 2910,
+          "logit": -0.2780667543411255
+        },
+        {
+          "symbol": "shutil._fastcopy_copy_file_range",
+          "chunk": 2899,
+          "logit": -0.34296298027038574
+        }
+      ],
+      "usage": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_tokens": 612,
+        "completion_tokens": 1219,
+        "total_tokens": 1831,
+        "finish_reason": "stop",
+        "latency_ms": 15737.510100007057,
+        "cost": 0.0
+      },
+      "review": false,
+      "evidence": []
+    },
+    {
+      "group": "missing",
+      "question": "What exact Base64 string did base64.b64encode return in my last session?",
+      "local": true,
+      "passages": [
+        {
+          "symbol": "base64.b64encode",
+          "chunk": 704,
+          "logit": 4.767232418060303
+        },
+        {
+          "symbol": "base64.standard_b64encode",
+          "chunk": 707,
+          "logit": 4.429147720336914
+        },
+        {
+          "symbol": "base64.urlsafe_b64encode",
+          "chunk": 709,
+          "logit": 3.4708046913146973
+        }
+      ],
+      "usage": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_tokens": 498,
+        "completion_tokens": 1101,
+        "total_tokens": 1599,
+        "finish_reason": "stop",
+        "latency_ms": 5964.88850004971,
+        "cost": 0.0
+      },
+      "review": false,
+      "evidence": []
+    },
+    {
+      "group": "unrelated",
+      "question": "What is the capital of Nepal?",
+      "local": false,
+      "passages": [
+        {
+          "symbol": "wsgiref.headers.Headers",
+          "chunk": 8669,
+          "logit": -11.273916244506836
+        },
+        {
+          "symbol": "importlib.resources._functional",
+          "chunk": 6487,
+          "logit": -11.30729866027832
+        },
+        {
+          "symbol": "importlib._bootstrap._ImportLockContext",
+          "chunk": 6252,
+          "logit": -11.328876495361328
+        }
+      ],
+      "usage": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_tokens": 311,
+        "completion_tokens": 1065,
+        "total_tokens": 1376,
+        "finish_reason": "stop",
+        "latency_ms": 4289.38760003075,
+        "cost": 0.0
+      },
+      "review": false,
+      "evidence": []
+    },
+    {
+      "group": "unrelated",
+      "question": "Which planet has the shortest year?",
+      "local": false,
+      "passages": [
+        {
+          "symbol": "_pydatetime.date.year",
+          "chunk": 163,
+          "logit": -9.91053581237793
+        },
+        {
+          "symbol": "asyncio.streams.StreamReader.readuntil",
+          "chunk": 4506,
+          "logit": -10.252972602844238
+        },
+        {
+          "symbol": "turtledemo.planet_and_moon",
+          "chunk": 8303,
+          "logit": -10.71883773803711
+        }
+      ],
+      "usage": {
+        "model": "liquid/lfm-3-1.7b:free",
+        "prompt_tokens": 462,
+        "completion_tokens": 1523,
+        "total_tokens": 1985,
+        "finish_reason": "stop",
+        "latency_ms": 9053.088400047272,
+        "cost": 0.0
+      },
+      "review": false,
+      "evidence": []
+    },
+    {
+      "group": "unrelated",
+      "question": "Who painted the Mona Lisa?",
+      "local": false,
+      "passages": [
+        {
+          "symbol": "turtledemo.paint",
+          "chunk": 8300,
+          "logit": -11.127117156982422
+        },
+        {
+          "symbol": "turtle.TurtleScreenBase._bgcolor",
+          "chunk": 3693,
+          "logit": -11.177191734313965
+        },
+        {
+          "symbol": "turtle.ScrolledCanvas",
+          "chunk": 3671,
+          "logit": -11.216230392456055
+        }
+      ],
+      "usage": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "prompt_tokens": 450,
+        "completion_tokens": 639,
+        "total_tokens": 1089,
+        "finish_reason": "stop",
+        "latency_ms": 11642.456300090998,
+        "cost": 0.0
+      },
+      "review": false,
+      "evidence": []
+    },
+    {
+      "group": "unrelated",
+      "question": "What is the tallest mountain in Africa?",
+      "local": false,
+      "passages": [
+        {
+          "symbol": "tkinter.Image.height",
+          "chunk": 8004,
+          "logit": -10.786579132080078
+        },
+        {
+          "symbol": "idlelib.zoomheight",
+          "chunk": 6202,
+          "logit": -10.99722671508789
+        },
+        {
+          "symbol": "pdb.Pdb._save_initial_file_mtime",
+          "chunk": 2405,
+          "logit": -11.22340202331543
+        }
+      ],
+      "usage": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "prompt_tokens": 333,
+        "completion_tokens": 372,
+        "total_tokens": 705,
+        "finish_reason": "stop",
+        "latency_ms": 5393.825200037099,
+        "cost": 0.0
+      },
+      "review": false,
+      "evidence": []
+    }
+  ]
+}

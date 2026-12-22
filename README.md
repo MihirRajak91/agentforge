@@ -25,6 +25,8 @@ To compare one search with a second attempt, replay the [six-question benchmark]
 uv run python -m scripts.benchmark_rag --replay docs/examples/rag-benchmark.json
 ```
 
+Explore [query transformation and reranking](docs/ARCHITECTURE.md#query-transformation-and-reranking-experiments) on local Python docstrings, including multi-query fusion, evidence review and context expansion.
+
 ## Overview
 
 AgentForge aims to provide reliable infrastructure for executing AI workloads, ranging from individual LLM operations to complex, multi-step agentic workflows.

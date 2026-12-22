@@ -13,7 +13,7 @@ Open a terminal in agentforge and run once.
 
 Restore starts all three services, loads the main, test and vector databases and Redis, then applies migrations. Use only your own trusted archive. If interrupted, inspect the new volumes before retrying. For later starts use docker compose --profile rag up -d --wait.
 
-Continue with [starting the API, worker and Beat](HANDOVER.md#2-start-three-processes). Stop the old processes before switching. Check http://127.0.0.1:8000/health/ready and sign into Git before pushing. Models download again on first use. Run the in-progress comparison with
+Continue with [starting the API, worker and Beat](HANDOVER.md#2-start-three-processes). Stop the old processes before switching. Check http://127.0.0.1:8000/health/ready and sign into Git before pushing. Models download again on first use. See [the docstring experiments](ARCHITECTURE.md#query-transformation-and-reranking-experiments) for rebuilding a platform-specific index. Run the library comparison with
 
     uv run --extra rerank python -m scripts.compare_reranking
 

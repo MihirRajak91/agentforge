@@ -410,3 +410,184 @@ Replay offline, or repeat the paired search against the indexed library. Neither
 uv run python -m scripts.compare_queries --replay docs/examples/query-comparison.json
 uv run python -m scripts.compare_queries --save query-run.json
 ```
+
+## Day 11 step 3
+
+**Rerank before taking the top three.** The [comparison](../scripts/compare_reranking.py) keeps each original question and retrieves up to ten candidates per method. All four library chunks appear in the merged pool for every question. The [cross-encoder](../app/rag/rerank.py) reads each question and passage together, then sorts by relevance. Equal scores keep their RRF order.
+
+> I am visiting the library on Sunday for reading club. How long may I borrow a laptop?
+
+| Passage | RRF rank | Cross-encoder logit | New rank |
+| --- | ---: | ---: | ---: |
+| Reading club | 1 | −1.376 | 1 |
+| Sunday opening hours | 2 | −1.874 | 3 |
+| Study rooms | 3 | −5.140 | 4 |
+| Borrowing equipment | 4 | −1.867 | 2 |
+
+Higher logits rank first. The equipment policy narrowly beat Sunday hours. Cutting the list to three before scoring would have discarded the seven-day answer.
+
+| Method | Candidate recall | Hit@1 | Hit@3 | MRR |
+| --- | ---: | ---: | ---: | ---: |
+| RRF | 16/16 | 14/16 | 15/16 | 0.9115 |
+| Reranked | 16/16 | 13/16 | 16/16 | 0.8958 |
+
+The question about who used the extra Sunday hours lost first place. The [saved run](examples/reranking-comparison.json) added 32.02 ms per question on average after warm-up. An offline repeat reproduced every target rank and averaged 28.56 ms. These four chunks give limited evidence for changing the default. A useful next comparison is to test rewriting and reranking together against each method alone.
+
+```powershell
+uv run --locked --extra rerank python -m scripts.compare_reranking --replay docs/examples/reranking-comparison.json
+uv run --locked --extra rerank python -m scripts.compare_reranking
+```
+
+## Day 11 step 4
+
+**Do rewriting and reranking help each other?** The [experiment](../scripts/compare_strategies.py) changes the search wording and switches the cross-encoder on or off independently. The encoder always sees the original question and the full merged pool. Depth limits each retrieval method separately. Hit@3 is measured after ordering the pool.
+
+| Strategy | Depth 2 recall | Depth 2 Hit@1 | Depth 2 Hit@3 | Depth 10 recall | Depth 10 Hit@1 | Depth 10 Hit@3 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hybrid | 14 | 14 | 14 | 16 | 14 | 15 |
+| Rewrite only | 16 | 16 | 16 | 16 | 16 | 16 |
+| Rerank only | 14 | 13 | 14 | 16 | 13 | 16 |
+| Both | 16 | 14 | 16 | 16 | 13 | 16 |
+
+Counts are out of 16. At depth 2, rewriting recovered the missing laptop policy for both questions. The encoder then moved it from first to second in each case. At depth 10, both searches returned all four passages. The encoder saw the same question and passage pairs either way, so the rewrite lost its ranking advantage. Equal scores could still make the initial order matter because sorting is stable.
+
+Two runs reproduced all 128 [target ranks](examples/strategy-comparison.json). Only four queries changed. These familiar questions measure evidence retrieval, and answer quality remains untested. Before changing defaults, try unseen questions where the opening sentence carries a constraint.
+
+```powershell
+uv run --locked --extra rerank python -m scripts.compare_strategies --replay docs/examples/strategy-comparison.json
+uv run --locked --extra rerank python -m scripts.compare_strategies
+```
+
+## Day 11 step 5
+
+**When rewriting drops a requirement.** The [standard library search](../scripts/stdlib_search.py) parses local Python source without executing it. On this Windows Python 3.15.2 installation, 590 files yielded 9,103 passages covering 8,420 distinct qualified names. This includes internal helpers and excludes compiled-only modules and third-party packages. Each passage records the file, docstring start line, symbol and part. Long docstrings split at 800 characters with up to 80 characters of overlap.
+
+With the Compose vectors service running, use the first command once per Python version or to rebuild the index. It replaces only that version's source in the separate `stdlib_search` schema. The existing library demo and answer graph stay unchanged.
+
+```powershell
+uv run --locked --extra rerank python -m scripts.stdlib_search --index
+uv run --locked --extra rerank python -m scripts.stdlib_search --compare
+uv run --locked --extra rerank python -m scripts.stdlib_search "How do I open a bz2 file in text mode?"
+```
+
+Each question begins with “I use the gzip module.” or its bz2 or lzma equivalent. The rewrite reduces all three to “How do I open a compressed file in text mode?” With ten candidates per method, the first passage for each requested symbol ranked as follows.
+
+| Target | Original rank | Rewritten rank |
+| --- | ---: | ---: |
+| gzip.open | 2 | 3 |
+| bz2.open | 1 | 6 |
+| lzma.open | 1 | 4 |
+
+All three targets remained in the merged pool, but only one survived the top-three cutoff after rewriting. Keeping bz2 in a short query restored first place. These are three deliberately matched failure probes. They measure specific symbol ranks and cannot estimate general answer quality.
+
+## Day 11 step 6
+
+**Does a second query help more than a deeper search?** The [multi-query retriever](../app/rag/multi_query.py) takes ten hybrid hits per distinct wording, merges the lists with reciprocal rank fusion and deduplicates by source and chunk index. The cross-encoder scores the entire union against the original question before returning three passages. Blank or unchanged rewrites skip the second search.
+
+The [benchmark](../scripts/benchmark_multi_query.py) uses 16 handpicked questions on 9,103 passages. A hit means any passage for the labeled Python symbol. Each depth sets both the BM25 and dense search limits and the hybrid output limit. The [saved run](examples/multi-query.json) includes retrieval and reranking time after model warm-up.
+
+| Search | Targets found | Hit@3 before → after | Mean passages scored | Mean ms |
+| --- | ---: | ---: | ---: | ---: |
+| Original 10 | 12 | 9 → 11 | 10 | 311 |
+| Rewrite 10 | 12 | 7 → 11 | 10 | 242 |
+| Original 20 | 13 | 9 → 12 | 20 | 654 |
+| Both 10 | 12 | 10 → 11 | 14.7 | 490 |
+
+Two runs agreed on every target rank and pool size. For the JSON deserialization question, both ten-hit lists missed `json.loads`. Increasing depth per method changed the fusion inputs. The target then ranked fifth and the encoder promoted it to first. For `asyncio.tasks.sleep`, every pool contained the target but every reranked list missed the top three. These are different failure modes. Timing varies by machine and query. Keep this experiment separate from the answer graph.
+
+```powershell
+uv run --locked --extra rerank python -m scripts.stdlib_search --multi "I use the bz2 module. How do I open a compressed file in text mode?"
+uv run --locked --extra rerank python -m scripts.benchmark_multi_query --replay docs/examples/multi-query.json
+uv run --locked --extra rerank python -m scripts.benchmark_multi_query
+```
+
+## Day 11 step 7
+
+**Which words changed the ranking?** The [diagnostic](../scripts/debug_reranker.py) retrieves the original hybrid top ten once per question. It scores the same passages twice, then compares the original logits, focused logits and their arithmetic mean. Higher scores rank first. Ties retain retrieval order.
+
+> I am downloading a gzip file. How do I pause a coroutine for a given time?
+
+| Passage | Original logit | Focused logit |
+| --- | ---: | ---: |
+| asyncio.staggered.staggered_race | −4.299 | 0.519 |
+| gzip.GzipFile.rewind | −5.467 | −11.376 |
+| gzip.GzipFile.__init__ | −5.578 | −10.512 |
+| gzip.GzipFile | −5.883 | −11.448 |
+| gzip | −5.921 | −11.456 |
+| asyncio.tasks.sleep | −5.943 | 0.466 |
+
+Removing just “gzip” moved sleep from sixth to second. Dropping the entire opening sentence had the same effect. The leading passage discusses coroutine functions and a delay between starts. Its score still narrowly beat sleep. With the same rewrite, sleep moved from seventh to second in the original top 20 and ninth to third in the merged pool.
+
+| Original top ten, 16 questions | Hit@1 | Hit@3 | MRR |
+| --- | ---: | ---: | ---: |
+| Original | 11 | 11 | 0.6979 |
+| Focused | 7 | 12 | 0.5938 |
+| Mean | 11 | 12 | 0.7188 |
+
+The focused input demoted gzip.open, lzma.open, zipfile.ZipFile.extractall and pathlib.Path.read_text from first to second. Averaging preserved their first places and recovered sleep. Four targets were absent throughout. The [saved scores](examples/reranker-debug.json) support a larger trial on unseen questions. Averaging doubles the scored pairs for changed queries, and score scales can differ across wordings.
+
+```powershell
+uv run --locked --extra rerank python -m scripts.debug_reranker --replay docs/examples/reranker-debug.json
+uv run --locked --extra rerank python -m scripts.debug_reranker
+```
+
+## Day 11 step 8
+
+**When is a second scoring pass worth the cost?** The [adaptive benchmark](../scripts/benchmark_adaptive.py) scores the original ten passages and subtracts the fourth-highest logit from the third. If the gap is below 1.0 and the rewrite changes the question, it scores the same passages again and averages the two logits for each passage. A gap of exactly 1.0 skips the second pass. The threshold is an experimental choice. A small gap indicates close competition at the cutoff, even when the best passage is already first.
+
+| Policy | Hit@3 | MRR | Second passes | Pairs scored | Mean rerank time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Once | 11/16 | 0.6979 | 0 | 160 | 269.4 ms |
+| Twice | 12/16 | 0.7188 | 16 | 320 | 536.6 ms |
+| Adaptive | 12/16 | 0.7188 | 12 | 280 | 488.6 ms |
+
+All three reached Hit@1 of 11/16. The [saved run](examples/adaptive-reranking.json) rotates policy order over three trials per question and averages the per-question median times. Retrieval and model loading are excluded. Pair counts describe one run per policy.
+
+For asyncio.tasks.sleep the gap was 0.306 and the second pass moved the target from sixth to second. Seven other triggers already had a first-place target and four had no target in the pool. The rule saved 25% of second passes and 12.5% of total pairs versus always scoring twice. Only one question gained a top-three hit. Evaluate on unseen questions before adopting this threshold.
+
+```powershell
+uv run --locked --extra rerank python -m scripts.benchmark_adaptive --replay docs/examples/adaptive-reranking.json
+uv run --locked --extra rerank python -m scripts.benchmark_adaptive
+```
+
+## Day 11 step 9
+
+**Can a high relevance score justify an answer?** The [evidence benchmark](../scripts/benchmark_evidence.py) retrieves ten hybrid hits per question, reranks them and compares two decisions on the same top three passages. The local rule allows generation when the highest logit exceeds zero. The existing OpenRouter reviewer must approve the evidence and supply at least one exact quote. This measures the first review only. No answer was drafted and no alternative query was searched.
+
+| Evidence in top three | Questions | Local approvals | Reviewer approvals |
+| --- | ---: | ---: | ---: |
+| Required fact present | 3 | 3 | 2 |
+| Required fact elsewhere in index | 1 | 1 | 0 |
+| Missing personal facts | 4 | 3 | 0 |
+| Unrelated questions | 4 | 0 | 0 |
+
+The Python index could answer four questions. We checked the expected phrases against the top three and inspected the two rejected cases. For shutil.copytree the best logit was 6.189, but the retrieved fragments described options and omitted the return value. For gzip.open the second passage explicitly supported binary and text modes, yet the reviewer withheld approval. Improving retrieval addresses the first failure. The second needs reviewer investigation.
+
+The [saved run](examples/evidence-review.json) used the free router, which selected multiple models. Nine decisions succeeded on the first attempt. Invalid responses, truncated output and quote mismatches required six additional calls for three cases, totaling 18 attempts. The table counts final decisions. This small diagnostic cannot establish a production error rate. Exact quote checks verify that the text exists, leaving its meaning to the reviewer.
+
+```powershell
+uv run --locked --extra rerank python -m scripts.benchmark_evidence --replay docs/examples/evidence-review.json
+uv run --locked --extra rerank python -m scripts.benchmark_evidence
+```
+
+The second command runs the local comparison. Adding `--live --save review.json` sends the synthetic questions and selected public docstrings to OpenRouter. Use `--retry-errors review.json --save review.json` to retry failed reviews on unchanged passages and retain their history.
+
+## Day 11 step 10
+
+**What does shutil.copytree return?** It returns the destination directory. Step 9 found chunks 2910 and 2911 from the function and 2916 from shutil.move. The answer was in chunk 2909. Expanding the same three hits recovered the sentence without another search.
+
+The [search CLI](../scripts/stdlib_search.py) supports three context modes. Each starts with ten hybrid candidates and reranks them. Neighbors adds one part on either side of each selected chunk within the same source, file, symbol and definition line. It merges overlapping windows in reading order. Parent returns the complete original docstring once per definition, avoiding repeated overlap text. This local prototype reparses the installed Python sources and checks them against the index before using parents.
+
+| Method | Reference phrases found | Tokens for copytree | Mean tokens across 12 questions |
+| --- | ---: | ---: | ---: |
+| Top three | 3/4 | 383 | 246.5 |
+| Neighbors | 4/4 | 744 | 398.6 |
+| Parent | 4/4 | 730 | 549.9 |
+
+The [benchmark](../scripts/benchmark_context.py) checks each expected phrase within its labeled symbol. Only the four answerable questions have references. All twelve contribute to [context sizes](examples/context-expansion.json), measured with the reranker's tokenizer on passage text alone. These counts estimate context size. They exclude prompt overhead and do not measure billed tokens or generated answer quality. For gzip.open, full parents expanded 473 tokens to 1,870 even though the answer was already present. Try a bounded expansion only when the first review lacks evidence.
+
+```powershell
+uv run --locked --extra rerank python -m scripts.stdlib_search --context neighbors "What does shutil.copytree return?"
+uv run --locked --extra rerank python -m scripts.stdlib_search --context parent "What does shutil.copytree return?"
+uv run --locked --extra rerank python -m scripts.benchmark_context --replay docs/examples/context-expansion.json
+```

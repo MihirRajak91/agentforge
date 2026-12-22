@@ -206,6 +206,34 @@ Each search takes up to 1, 2, 3, 4 or 10 candidates per retriever. Each candidat
 
 The graph takes three passages. The experiment keeps the full fused list so that ties at positions three and four remain visible. The saved `ranks` follow the query order and use the normal chunk key to break ties. The `worst_ranks` place each target last among passages with exactly the same score. An absent target has `null` for both. The Safe@1 and Safe@3 columns count hits that still qualify using those worst ranks. These counts only measure sensitivity to breaking RRF ties. See the [worked example](REVISION.md#day-10-step-7).
 
+## Query transformation and reranking experiments
+
+The answer graph still defaults to dense retrieval and supports hybrid search. The following experiments run in local scripts. No reranking weights are needed by the API or worker.
+
+| Stage | Question to diagnose | Example from the experiments |
+| --- | --- | --- |
+| Candidate retrieval | Did the target enter the pool? | Neither query found `json.loads` at depth ten. [Depth twenty](REVISION.md#day-11-step-6) recovered it. |
+| Ranking | Did the evidence make the top three? | [Removing gzip](REVISION.md#day-11-step-7) moved sleep from sixth to second on the same candidates. |
+| Context selection | Is the requested fact in the selected passages? | Two fragments of `shutil.copytree` omitted the return value. [Adjacent parts](REVISION.md#day-11-step-10) recovered it. |
+| Evidence review | Can the passages support every requested fact? | [Personal execution history](REVISION.md#day-11-step-9) was missing even for high-scoring API matches. |
+
+The [multi-query path](../app/rag/multi_query.py) runs hybrid retrieval for each distinct wording, merges the ranked lists by reciprocal rank fusion and scores the union with the original question. A cross-encoder changes the order while each hit retains its fusion score. The [adaptive benchmark](../scripts/benchmark_adaptive.py) tests a separate choice of whether to rescore a fixed list with another wording. A small score gap can occur even when the answer is missing entirely.
+
+The [standard library CLI](../scripts/stdlib_search.py) isolates Python docstrings in the `stdlib_search` schema. The versioned source depends on the installed Python build. Full parent expansion verifies the local docstrings against this snapshot. Rebuild the index if they differ. The library example remains in the default schema.
+
+```powershell
+docker compose --profile rag up -d --wait vectors
+uv run --locked --extra rerank python -m scripts.stdlib_search --index
+uv run --locked --extra rerank python -m scripts.stdlib_search --multi "I use the bz2 module. How do I open a compressed file in text mode?"
+uv run --locked --extra rerank python -m scripts.stdlib_search --context neighbors "What does shutil.copytree return?"
+```
+
+Replay the [context benchmark](examples/context-expansion.json) without starting services or calling a provider.
+
+```powershell
+uv run --locked python -m scripts.benchmark_context --replay docs/examples/context-expansion.json
+```
+
 ## Grounded answers
 
 Start the [vector service and index the library document](#local-vector-search) first. Use the same free OpenRouter settings as the LangChain workflows. The graph requests an evidence review only when a search returns new passage text. It makes at most one more request to draft an answer. Each graph run uses at most two searches and three model requests.
