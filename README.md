@@ -1,5 +1,7 @@
 # AgentForge
 
+[Move development to another machine](docs/TRANSFER.md)
+
 An extensible AI task execution and agent orchestration platform built with Python.
 
 **New to the project?** Start with the [developer handover](docs/HANDOVER.md) for local setup, a first request, the code map, and troubleshooting.
