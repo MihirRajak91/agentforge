@@ -159,6 +159,25 @@ async with HybridRetriever.open(store, embeddings, source) as retriever:
 
 The caller owns the database engine. The retriever releases each PostgreSQL connection after its query and closes SQLite on leaving the block. This design loads all text for one source into memory, so use it for small sources. Reopen after re-indexing. The retriever checks returned dense hits against the keyword snapshot, but it cannot detect every change outside those hits.
 
+### Hybrid search inside an answer
+
+The [workflow](../app/llm/langchain_library.py) selects a search function once per answer. The CLI flag `--retrieval hybrid` and the queued task setting `config.retrieval = "hybrid"` select the same path. The two search branches below show what contributes to the ranking. The current implementation runs the dense search first, then BM25.
+
+```mermaid
+flowchart TD
+    Q[Current query] --> E[Local query embedding]
+    E --> D[pgvector cosine search]
+    Q --> B[SQLite BM25 search]
+    D -->|Up to 10 ranks| F[Reciprocal rank fusion]
+    B -->|Up to 10 ranks| F
+    F -->|Up to 3 distinct passages| G[LangGraph evidence checks]
+    G -->|Insufficient evidence and one new query available| Q
+    G -->|Verified support| A[Draft and check citations]
+    G -->|No new text or no way to find missing support| N[Abstain]
+```
+
+The [search session](../app/rag/qa.py) reuses the keyword index on a second search. PostgreSQL connections return to the pool before the model reviews evidence or drafts an answer. The [graph](#langgraph-routing) keeps the original question for both model calls even if the search query changes. See the [laptop example](REVISION.md#day-10-step-8) for a trace through these stages.
+
 ## Retrieval benchmark
 
 Replay the [saved rankings](examples/retrieval-benchmark.json) offline, or run the [benchmark](../scripts/benchmark_retrieval.py) against the [local library index](#local-vector-search). Neither command calls an LLM.

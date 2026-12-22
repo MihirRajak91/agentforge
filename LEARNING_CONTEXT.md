@@ -1,8 +1,12 @@
 # AgentForge learning context
 
-**Updated 21 December 2026 · Nepal time · Project baseline `f96c73f` on `main`**
+**Updated 22 December 2026 · Nepal time · Project baseline `f96c73f` on `main`**
 
 ## Resume here
+
+**22 December 2026. Day 10 complete.** The [architecture review](docs/REVISION.md#day-10-step-8) follows the hybrid answer path on `feat/hybrid-search`. All 262 tests passed with pgvector enabled. Both reports replayed offline and fresh local searches reproduced the saved ranks. With a temporary 60-second model timeout, the live CLI verified the seven-day loan quote on line 13 after one search and two model calls. The first queued check exhausted its retries without identifying the cause. A fresh isolated run completed and removed its test resources. No independent learner assessment today. Next is Day 11, query transformation and reranking. Start by measuring whether the equipment policy appears in the candidate set before the final top-three cutoff on the reading-club question.
+
+### Day 10 step 7 record
 
 **21 December 2026. Day 10 step 7 complete.** Codex added a [hybrid tuning experiment](docs/ARCHITECTURE.md#tuning-hybrid-retrieval) on `feat/hybrid-search`. Two runs reproduced all 240 target ranks and worst ranks across 15 settings. [Depth 3 matched depth 10](docs/REVISION.md#day-10-step-7) on the four chunks. Changing RRF smoothing had no effect on target ranks. One of the 15 top-three hits depended on a tie, and timing varied across runs. The defaults stay unchanged. Both retrieval reports replayed offline and all 262 tests passed with pgvector enabled. No LLM calls or independent learner assessment today. Next is step 8, review the Day 10 changes and finish the branch checks and Git handoff.
 

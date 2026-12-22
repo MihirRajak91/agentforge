@@ -347,3 +347,22 @@ All three values of `k` (0, 5 and 60) gave the same target ranks at each depth. 
 For the Sunday study-room question about returning a laptop, the equipment policy ranks third in BM25 and fourth in dense search. Reading club has the reverse ranks. At depth 2 neither passage gets points. At depth 3 each earns `1/63`. At depth 4 each earns `1/63 + 1/64`. Equipment wins third place by chunk index in both ties. Changing `k` cannot separate two identical sums.
 
 Two runs reproduced all 240 target ranks and worst ranks. The fastest setting changed between runs. With only four chunks, a request for ten candidates can return at most four per method. Keep `candidates = 10` and `k = 60` for now. To measure the benefit of searching deeper, use a larger corpus with held-out questions.
+
+## Day 10 step 8
+
+Follow one question through the [hybrid search diagram](ARCHITECTURE.md#hybrid-search-inside-an-answer).
+
+```powershell
+uv run python -m scripts.ask --trace --retrieval hybrid "How long can I borrow a laptop?"
+```
+
+In the live check, one search and two model calls produced “Seven days.” The graph verified the quote “Laptop loans last seven days.” on [line 13](examples/library.md#L13).
+
+| Decision | Where to look | What happened |
+| --- | --- | --- |
+| Which passages can compete? | [HybridRetriever.search](../app/rag/hybrid.py) | Each method can contribute up to ten candidates from the same source. This document has four chunks. |
+| Which passages reach review? | [Reciprocal rank fusion](../app/rag/fusion.py) | Matching source and chunk IDs share a score. The top three distinct passages reach the graph. |
+| Which passages reach drafting? | [Evidence review](../app/rag/graph.py) | The reviewer selected supporting text on the first attempt. Only passages with verified quotes went to the drafting model. |
+| Where does the citation come from? | [Quote validation](../app/rag/qa.py) | The application found the exact draft quote in the passage and computed its source lines from stored metadata. |
+
+Adding Sunday and reading-club details to the question pushed the policy to fourth place in the [benchmark](#day-10-step-6). A reranker that sees only three passages cannot promote the fourth. To test a reranker, keep a wider candidate list and measure how often it contains the answer before measuring how often the answer reaches the final three.
