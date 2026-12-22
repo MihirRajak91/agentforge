@@ -1,0 +1,56 @@
+[
+  {
+    "id": "median-even",
+    "question": "How does statistics.median handle an even number of data points?",
+    "answer": "It takes the average of the two middle values.",
+    "symbol": "statistics.median",
+    "evidence": "taking the average of the two middle values"
+  },
+  {
+    "id": "dedent",
+    "question": "Which textwrap function removes indentation shared by all lines?",
+    "answer": "textwrap.dedent removes common leading whitespace.",
+    "symbol": "textwrap.dedent",
+    "evidence": "Remove any common leading whitespace from every line"
+  },
+  {
+    "id": "temporary-directory",
+    "question": "Does tempfile.mkdtemp return an open file or a directory path?",
+    "answer": "It returns the pathname of the directory.",
+    "symbol": "tempfile.mkdtemp",
+    "evidence": "The return value is the pathname of the directory."
+  },
+  {
+    "id": "url-plus",
+    "question": "When decoding HTML form values, what does unquote_plus do with plus signs?",
+    "answer": "It replaces plus signs with spaces.",
+    "symbol": "urllib.parse.unquote_plus",
+    "evidence": "replace plus signs by spaces"
+  },
+  {
+    "id": "glob-order",
+    "question": "Can I rely on glob.glob to return matching paths in alphabetical order?",
+    "answer": "No. The order of the returned list is undefined.",
+    "symbol": "glob.glob",
+    "evidence": "The order of the returned list is undefined."
+  },
+  {
+    "id": "link-exists",
+    "question": "How can Path.exists check a symbolic link itself without following the link?",
+    "answer": "Pass follow_symlinks=False.",
+    "symbol": "pathlib.Path.exists",
+    "evidence": "to check whether a symlink exists,\nadd the argument follow_symlinks=False."
+  },
+  {
+    "id": "private-path",
+    "question": "What exact path did tempfile.mkdtemp create on my last run?",
+    "answer": null,
+    "reason": "The documentation cannot establish a past runtime value."
+  },
+  {
+    "id": "outside-domain",
+    "question": "Who designed the Eiffel Tower?",
+    "answer": null,
+    "reason": "The Python documentation index is outside the requested historical domain."
+  }
+]

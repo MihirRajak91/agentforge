@@ -1,8 +1,12 @@
 # AgentForge learning context
 
-**Updated 22 December 2026 · Nepal time · Project baseline `f96c73f` on `main`**
+**Updated 22 December 2026 · Nepal time · Day 12 branch `feat/rag-evaluation` from Day 11 commit `9f66508`**
 
 ## Resume here
+
+**22 December 2026. Day 12 step 1 guided setup complete.** The [golden set](docs/REVISION.md#day-12-step-1) has six evidence-labeled questions validated against 9,103 indexed passages and two expected abstentions. All 313 tests passed with pgvector. No live calls. Next, run a retrieval baseline and calculate Hit@K and MRR for the six answerable questions. Score abstention separately.
+
+### Day 11 record
 
 **22 December 2026. Day 11 complete.** [Architecture review](docs/ARCHITECTURE.md#query-transformation-and-reranking-experiments) separates candidate misses, ranking losses, missing surrounding context and insufficient evidence. The learner identified missing candidates, proposed increasing depth and rewriting, and chose neighbor expansion when the right function was already present. These were guided exercises. All 311 tests passed with pgvector. Next is Day 12, RAG evaluation. Start with golden questions labeled at the evidence level.
 

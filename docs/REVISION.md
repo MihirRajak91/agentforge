@@ -591,3 +591,17 @@ uv run --locked --extra rerank python -m scripts.stdlib_search --context neighbo
 uv run --locked --extra rerank python -m scripts.stdlib_search --context parent "What does shutil.copytree return?"
 uv run --locked --extra rerank python -m scripts.benchmark_context --replay docs/examples/context-expansion.json
 ```
+
+## Day 12 step 1
+
+**Define success before running retrieval.** The [starter golden set](examples/golden-queries.json) contains six questions with reference answers, named symbols and exact supporting phrases. Two more questions should produce abstentions. One asks for a private runtime value and the other is outside the indexed domain.
+
+For example, `tempfile.mkdtemp` returns a directory pathname. The same documentation cannot tell us which path a particular run created. Both questions may retrieve the same passage, but only the first has sufficient evidence.
+
+The [validator](../scripts/golden_queries.py) finds all passages with both the specified symbol and the reference phrase. Deriving chunk IDs from the current index allows overlapping chunks to count and catches missing references before evaluation. The two abstention cases have no expected passage and should be scored separately. Treat this sample as a development set. Keep future held-out questions separate from tuning.
+
+```powershell
+uv run --locked --extra rerank python -m scripts.golden_queries
+```
+
+Validation checks that the corpus contains the reference evidence. A retrieval benchmark still needs to run each question without its labels and check where the evidence ranks.
