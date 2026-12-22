@@ -202,7 +202,7 @@ def run_cli(
 ) -> None:
     parser = argparse.ArgumentParser(description=description)
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--save", type=Path, help="Save rankings and mean times to JSON")
+    group.add_argument("--save", type=Path, help="Save experiment results to JSON")
     group.add_argument("--replay", type=Path, help="Show a saved report offline")
     args = parser.parse_args()
     if args.replay:

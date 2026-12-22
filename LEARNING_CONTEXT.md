@@ -4,6 +4,10 @@
 
 ## Resume here
 
+**22 December 2026. Day 11 step 2 complete.** The [paired query experiment](docs/REVISION.md#day-11-step-2) on `feat/query-transformation-reranking` shortened four questions. At depth 2 candidate recall rose from 14/16 to 16/16. At depth 10 Hit@3 rose from 15/16 to 16/16. All 32 pairs reproduced. The rule stays experimental because it can drop constraints. All 272 tests passed with pgvector enabled. No LLM calls or independent learner assessment. Next is step 3, introduce a cross-encoder reranker on the wider candidate pool. Use the original queries first to isolate the effect of reranking.
+
+### Day 11 step 1 record
+
 **22 December 2026. Day 11 step 1 complete.** On `feat/query-transformation-reranking`, the [candidate recall report](docs/REVISION.md#day-11-step-1) uses the saved full rankings to distinguish missing passages from cutoff losses. The loan policy was missing at depth 2 and ranked fourth at depth 3. Default candidate recall was 16/16 and Hit@3 was 15/16 on four chunks. All 264 tests passed with pgvector enabled. No LLM calls or independent learner assessment. Next is step 2, compare original and transformed queries on the same questions while holding candidate depth and fusion fixed.
 
 ### Day 10 step 8 record

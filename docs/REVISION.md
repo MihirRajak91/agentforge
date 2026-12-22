@@ -386,3 +386,27 @@ Each question has one labeled passage. Candidate recall here is the fraction of 
 “I am visiting the library on Sunday for reading club. How long may I borrow a laptop?” asks for the [equipment policy](examples/library.md#L13). At depth 2 the passage is absent. A broader search or a more focused query could bring it in. At depth 3 it appears in BM25, and the two lists together contain four distinct passages. Fusion places it fourth. A reranker could promote it only if it runs before the top-three cutoff.
 
 With four chunks and a depth of ten, dense search alone can return the entire document. The 100% recall here tells us where this example failed. A larger collection with held-out questions is needed to estimate recall in practice.
+
+## Day 11 step 2
+
+**Change the search wording while keeping the question and relevance label fixed.** The [paired experiment](../scripts/compare_queries.py) tries a small English rule. When a personal statement beginning with “I” precedes a direct question, search using the question alone. Keep the whole input if the question contains a reference such as “it” or “them”. Four of the 16 queries changed.
+
+> I am visiting the library on Sunday for reading club. How long may I borrow a laptop?
+
+The focused query is “How long may I borrow a laptop?” Removing the aside takes Sunday and reading club out of the keyword and embedding inputs. Each pair uses the same indexed passages, candidate depth, RRF smoothing of 60 and top-three cutoff. Only the query text changes. The [saved results](examples/query-comparison.json) include both versions and their ranks.
+
+| Depth per method | Candidate recall | Hit@3 | Hit@1 |
+| ---: | ---: | ---: | ---: |
+| 2 | 14/16 → 16/16 | 14/16 → 16/16 | 14/16 → 16/16 |
+| 10 | 16/16 → 16/16 | 15/16 → 16/16 | 14/16 → 16/16 |
+
+At depth 2 the equipment policy went from absent to first for both laptop questions. At depth 10 it moved from fourth to first for loan duration and third to first for returns. Only the duration question gained a top-three hit at depth 10.
+
+The rule can drop essential context. For “I am a visiting student. How long may I borrow a laptop?” the borrower's status could change the policy. This experiment uses four chunks and familiar questions. Keep rewriting outside the answer graph until testing on unseen questions with important constraints. The existing graph can still request a different query after insufficient evidence.
+
+Replay offline, or repeat the paired search against the indexed library. Neither command calls an LLM.
+
+```powershell
+uv run python -m scripts.compare_queries --replay docs/examples/query-comparison.json
+uv run python -m scripts.compare_queries --save query-run.json
+```

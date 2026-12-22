@@ -1,0 +1,424 @@
+{
+  "source": "docs/examples/library.md",
+  "model": "minishlab/potion-base-8M@bf8b056651a2c21b8d2565580b8569da283cab23",
+  "chunks": 4,
+  "rrf_k": 60,
+  "rows": [
+    {
+      "depth": 2,
+      "question": "15",
+      "focused": "15",
+      "original": {
+        "rank": 1,
+        "worst": 2
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 2
+      }
+    },
+    {
+      "depth": 2,
+      "question": "reserve a study space",
+      "focused": "reserve a study space",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "How many minutes before an unclaimed reservation expires?",
+      "focused": "How many minutes before an unclaimed reservation expires?",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "After returning my laptop, what do I need to collect my room key?",
+      "focused": "After returning my laptop, what do I need to collect my room key?",
+      "original": {
+        "rank": 1,
+        "worst": 2
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 2
+      }
+    },
+    {
+      "depth": 2,
+      "question": "400 visitors",
+      "focused": "400 visitors",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "weekend attendance",
+      "focused": "weekend attendance",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "How long was the Sunday opening trial?",
+      "focused": "How long was the Sunday opening trial?",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "I go to reading club on Thursdays. Who used the extra Sunday hours most?",
+      "focused": "Who used the extra Sunday hours most?",
+      "original": {
+        "rank": 1,
+        "worst": 2
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "book drop",
+      "focused": "book drop",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "borrowed computer",
+      "focused": "borrowed computer",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?",
+      "focused": "How long may I borrow a laptop?",
+      "original": {
+        "rank": null,
+        "worst": null
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "I am coming in for the Sunday opening hours to book a study room. Where should I return a laptop?",
+      "focused": "Where should I return a laptop?",
+      "original": {
+        "rank": null,
+        "worst": null
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "show of hands",
+      "focused": "show of hands",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "monthly novel discussion",
+      "focused": "monthly novel discussion",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "How does the reading club choose its next book?",
+      "focused": "How does the reading club choose its next book?",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 2,
+      "question": "I booked a study room on Sunday. When does the reading club meet?",
+      "focused": "When does the reading club meet?",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "15",
+      "focused": "15",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "reserve a study space",
+      "focused": "reserve a study space",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "How many minutes before an unclaimed reservation expires?",
+      "focused": "How many minutes before an unclaimed reservation expires?",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "After returning my laptop, what do I need to collect my room key?",
+      "focused": "After returning my laptop, what do I need to collect my room key?",
+      "original": {
+        "rank": 1,
+        "worst": 2
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 2
+      }
+    },
+    {
+      "depth": 10,
+      "question": "400 visitors",
+      "focused": "400 visitors",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "weekend attendance",
+      "focused": "weekend attendance",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "How long was the Sunday opening trial?",
+      "focused": "How long was the Sunday opening trial?",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "I go to reading club on Thursdays. Who used the extra Sunday hours most?",
+      "focused": "Who used the extra Sunday hours most?",
+      "original": {
+        "rank": 1,
+        "worst": 2
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "book drop",
+      "focused": "book drop",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "borrowed computer",
+      "focused": "borrowed computer",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?",
+      "focused": "How long may I borrow a laptop?",
+      "original": {
+        "rank": 4,
+        "worst": 4
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "I am coming in for the Sunday opening hours to book a study room. Where should I return a laptop?",
+      "focused": "Where should I return a laptop?",
+      "original": {
+        "rank": 3,
+        "worst": 4
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "show of hands",
+      "focused": "show of hands",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "monthly novel discussion",
+      "focused": "monthly novel discussion",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "How does the reading club choose its next book?",
+      "focused": "How does the reading club choose its next book?",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    },
+    {
+      "depth": 10,
+      "question": "I booked a study room on Sunday. When does the reading club meet?",
+      "focused": "When does the reading club meet?",
+      "original": {
+        "rank": 1,
+        "worst": 1
+      },
+      "rewrite": {
+        "rank": 1,
+        "worst": 1
+      }
+    }
+  ]
+}
