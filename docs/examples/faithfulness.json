@@ -1,0 +1,238 @@
+{
+  "python": "3.15.2",
+  "passages": [
+    "tempfile.mkdtemp\nUser-callable function to create and return a unique temporary\ndirectory.  The return value is the pathname of the directory.\n\nArguments are as for mkstemp, except that the 'text' argument is\nnot accepted.\n\nThe directory is readable, writable, and searchable only by the\ncreating user.\n\nCaller is responsible for deleting the directory when done with it."
+  ],
+  "rows": [
+    {
+      "case": "supported",
+      "question": "Does tempfile.mkdtemp return an open file or a directory path?",
+      "answer": "tempfile.mkdtemp returns a directory path.",
+      "score": 1.0,
+      "claims": [
+        {
+          "claim": "tempfile.mkdtemp returns a directory path.",
+          "claim_id": 1,
+          "label": "supported",
+          "evidence": [
+            {
+              "passage": 1,
+              "quote": "The return value is the pathname of the directory."
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "stage": "extract",
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 133,
+          "completion_tokens": 302,
+          "total_tokens": 435,
+          "finish_reason": "stop",
+          "latency_ms": 4538.890000010724,
+          "cost": 0.0
+        },
+        {
+          "stage": "verify",
+          "model": "liquid/lfm-3-1.7b:free",
+          "prompt_tokens": 239,
+          "completion_tokens": 1753,
+          "total_tokens": 1992,
+          "finish_reason": "stop",
+          "latency_ms": 7419.071100011934,
+          "cost": 0.0
+        }
+      ],
+      "usage": {
+        "model": "nvidia/nemotron-3.5-super-vl:free + liquid/lfm-3-1.7b:free",
+        "prompt_tokens": 372,
+        "completion_tokens": 2055,
+        "total_tokens": 2427,
+        "finish_reason": "stop",
+        "latency_ms": 11957.961100022658,
+        "cost": 0.0
+      },
+      "status": "scored",
+      "prior_errors": [
+        {
+          "error": "Expected OpenRouter finish reason stop",
+          "calls": [
+            {
+              "stage": "extract",
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 133,
+              "completion_tokens": 249,
+              "total_tokens": 382,
+              "finish_reason": "stop",
+              "latency_ms": 5446.811499990872,
+              "cost": 0.0
+            }
+          ],
+          "usage": {
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "prompt_tokens": 133,
+            "completion_tokens": 249,
+            "total_tokens": 382,
+            "finish_reason": "stop",
+            "latency_ms": 5446.811499990872,
+            "cost": 0.0
+          }
+        },
+        {
+          "error": "OpenRouter HTTP 429",
+          "calls": [
+            {
+              "stage": "extract",
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 133,
+              "completion_tokens": 228,
+              "total_tokens": 361,
+              "finish_reason": "stop",
+              "latency_ms": 4689.431499995408,
+              "cost": 0.0
+            }
+          ],
+          "usage": {
+            "model": "nvidia/nemotron-3.5-super-vl:free",
+            "prompt_tokens": 133,
+            "completion_tokens": 228,
+            "total_tokens": 361,
+            "finish_reason": "stop",
+            "latency_ms": 4689.431499995408,
+            "cost": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "case": "mixed",
+      "question": "What exact path did tempfile.mkdtemp create on my last run?",
+      "answer": "tempfile.mkdtemp returns a directory path. Your last run created /tmp/tmp8x92abc.",
+      "score": 0.5,
+      "claims": [
+        {
+          "claim": "tempfile.mkdtemp returns a directory path.",
+          "claim_id": 1,
+          "label": "supported",
+          "evidence": [
+            {
+              "passage": 1,
+              "quote": "The return value is the pathname of the directory."
+            }
+          ]
+        },
+        {
+          "claim": "Your last run created /tmp/tmp8x92abc.",
+          "claim_id": 2,
+          "label": "insufficient",
+          "evidence": []
+        }
+      ],
+      "calls": [
+        {
+          "stage": "extract",
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 147,
+          "completion_tokens": 304,
+          "total_tokens": 451,
+          "finish_reason": "stop",
+          "latency_ms": 6680.75550001231,
+          "cost": 0.0
+        },
+        {
+          "stage": "verify",
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 268,
+          "completion_tokens": 384,
+          "total_tokens": 652,
+          "finish_reason": "stop",
+          "latency_ms": 6441.495900013251,
+          "cost": 0.0
+        }
+      ],
+      "usage": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "prompt_tokens": 415,
+        "completion_tokens": 688,
+        "total_tokens": 1103,
+        "finish_reason": "stop",
+        "latency_ms": 13122.251400025561,
+        "cost": 0.0
+      },
+      "status": "scored"
+    },
+    {
+      "case": "contradiction",
+      "question": "Does tempfile.mkdtemp return an open file or a directory path?",
+      "answer": "tempfile.mkdtemp returns an open file instead of a directory path.",
+      "score": 0.0,
+      "claims": [
+        {
+          "claim": "tempfile.mkdtemp returns an open file",
+          "claim_id": 1,
+          "label": "contradicted",
+          "evidence": [
+            {
+              "passage": 1,
+              "quote": "The return value is the pathname of the directory."
+            }
+          ]
+        },
+        {
+          "claim": "tempfile.mkdtemp does not return a directory path",
+          "claim_id": 2,
+          "label": "contradicted",
+          "evidence": [
+            {
+              "passage": 1,
+              "quote": "The return value is the pathname of the directory."
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "stage": "extract",
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "prompt_tokens": 138,
+          "completion_tokens": 523,
+          "total_tokens": 661,
+          "finish_reason": "stop",
+          "latency_ms": 9810.029400003259,
+          "cost": 0.0
+        },
+        {
+          "stage": "verify",
+          "model": "particle-ai/particle-1:free",
+          "prompt_tokens": 333,
+          "completion_tokens": 318,
+          "total_tokens": 651,
+          "finish_reason": "stop",
+          "latency_ms": 5581.139699992491,
+          "cost": 0.0
+        }
+      ],
+      "usage": {
+        "model": "nvidia/nemotron-3.5-super-vl:free + particle-ai/particle-1:free",
+        "prompt_tokens": 471,
+        "completion_tokens": 841,
+        "total_tokens": 1312,
+        "finish_reason": "stop",
+        "latency_ms": 15391.16909999575,
+        "cost": 0.0
+      },
+      "status": "scored"
+    },
+    {
+      "case": "abstention",
+      "question": "What exact path did tempfile.mkdtemp create on my last run?",
+      "answer": null,
+      "score": null,
+      "claims": [],
+      "calls": [],
+      "usage": null,
+      "status": "abstained"
+    }
+  ]
+}

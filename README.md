@@ -27,6 +27,18 @@ uv run python -m scripts.benchmark_rag --replay docs/examples/rag-benchmark.json
 
 Explore [query transformation and reranking](docs/ARCHITECTURE.md#query-transformation-and-reranking-experiments) on local Python docstrings, including multi-query fusion, evidence review and context expansion.
 
+## RAG evaluation
+
+Use the [evaluation guide](docs/ARCHITECTURE.md#rag-evaluation) to replay retrieval, faithfulness, answer relevance, correctness and latency measurements. The [library answer key](docs/examples/library-golden.json) links each answerable question to a quote in the [sample report](docs/examples/library.md).
+
+Start with the timing report. It reads saved JSON locally and requires no API key or running services.
+
+```powershell
+python -m scripts.benchmark_latency
+```
+
+In the [combined generation experiment](docs/REVISION.md#day-12-step-7), mean graph latency fell from 14.20 to 8.34 seconds across five completed pairs. Both paths missed the laptop return question. The sixth pair hit provider limits. The production graph still reviews evidence and drafts answers separately.
+
 ## Overview
 
 AgentForge aims to provide reliable infrastructure for executing AI workloads, ranging from individual LLM operations to complex, multi-step agentic workflows.

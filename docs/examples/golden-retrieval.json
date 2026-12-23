@@ -1,0 +1,479 @@
+{
+  "source": "python-3.15.2-stdlib",
+  "chunks": 9103,
+  "model": "minishlab/potion-base-8M@bf8b056651a2c21b8d2565580b8569da283cab23",
+  "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2@233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "candidates": 10,
+  "rrf_k": 60,
+  "depth": 10,
+  "rows": [
+    {
+      "id": "median-even",
+      "question": "How does statistics.median handle an even number of data points?",
+      "targets": [
+        3186
+      ],
+      "hybrid": [
+        {
+          "chunk": 3186,
+          "symbol": "statistics.median",
+          "logit": 7.18271017074585
+        },
+        {
+          "chunk": 3188,
+          "symbol": "statistics.median_high",
+          "logit": 5.636612892150879
+        },
+        {
+          "chunk": 3178,
+          "symbol": "statistics",
+          "logit": 1.4804470539093018
+        },
+        {
+          "chunk": 3187,
+          "symbol": "statistics.median_low",
+          "logit": 5.50048828125
+        },
+        {
+          "chunk": 3190,
+          "symbol": "statistics.median_grouped",
+          "logit": -0.4425698518753052
+        },
+        {
+          "chunk": 3224,
+          "symbol": "statistics.NormalDist.median",
+          "logit": -4.677854537963867
+        },
+        {
+          "chunk": 3175,
+          "symbol": "statistics",
+          "logit": -9.598026275634766
+        },
+        {
+          "chunk": 3176,
+          "symbol": "statistics",
+          "logit": -3.6685433387756348
+        },
+        {
+          "chunk": 3196,
+          "symbol": "statistics.pvariance",
+          "logit": -7.365462303161621
+        },
+        {
+          "chunk": 3212,
+          "symbol": "statistics.quantiles",
+          "logit": -2.1981163024902344
+        }
+      ]
+    },
+    {
+      "id": "dedent",
+      "question": "Which textwrap function removes indentation shared by all lines?",
+      "targets": [
+        3487
+      ],
+      "hybrid": [
+        {
+          "chunk": 3484,
+          "symbol": "textwrap.wrap",
+          "logit": -2.7593250274658203
+        },
+        {
+          "chunk": 3482,
+          "symbol": "textwrap.TextWrapper.wrap",
+          "logit": -2.1800742149353027
+        },
+        {
+          "chunk": 3472,
+          "symbol": "textwrap",
+          "logit": -4.993597984313965
+        },
+        {
+          "chunk": 8798,
+          "symbol": "xml.etree.ElementTree.Element.clear",
+          "logit": -2.7989442348480225
+        },
+        {
+          "chunk": 3483,
+          "symbol": "textwrap.TextWrapper.fill",
+          "logit": -2.299349069595337
+        },
+        {
+          "chunk": 3488,
+          "symbol": "textwrap.indent",
+          "logit": 0.7425808906555176
+        },
+        {
+          "chunk": 6986,
+          "symbol": "multiprocessing.shared_memory.ShareableList.format",
+          "logit": -9.65173625946045
+        },
+        {
+          "chunk": 3485,
+          "symbol": "textwrap.fill",
+          "logit": -3.588845729827881
+        },
+        {
+          "chunk": 3487,
+          "symbol": "textwrap.dedent",
+          "logit": 4.378423690795898
+        },
+        {
+          "chunk": 6204,
+          "symbol": "idlelib.zzdummy.format_selection",
+          "logit": -4.339929580688477
+        }
+      ]
+    },
+    {
+      "id": "temporary-directory",
+      "question": "Does tempfile.mkdtemp return an open file or a directory path?",
+      "targets": [
+        3463
+      ],
+      "hybrid": [
+        {
+          "chunk": 3463,
+          "symbol": "tempfile.mkdtemp",
+          "logit": 7.0701422691345215
+        },
+        {
+          "chunk": 3471,
+          "symbol": "tempfile.TemporaryDirectory",
+          "logit": 4.8081560134887695
+        },
+        {
+          "chunk": 3447,
+          "symbol": "tempfile",
+          "logit": 3.4656262397766113
+        },
+        {
+          "chunk": 7212,
+          "symbol": "profiling.sampling.cli._open_in_browser",
+          "logit": -2.2938926219940186
+        },
+        {
+          "chunk": 3455,
+          "symbol": "tempfile._mkstemp_inner",
+          "logit": -3.785055160522461
+        },
+        {
+          "chunk": 7073,
+          "symbol": "pathlib.Path.open",
+          "logit": -0.7223458290100098
+        },
+        {
+          "chunk": 3460,
+          "symbol": "tempfile.gettempdirb",
+          "logit": -1.0849111080169678
+        },
+        {
+          "chunk": 484,
+          "symbol": "_pyio.open",
+          "logit": 0.5421791672706604
+        },
+        {
+          "chunk": 3459,
+          "symbol": "tempfile.gettempdir",
+          "logit": -0.9147549867630005
+        },
+        {
+          "chunk": 3458,
+          "symbol": "tempfile._gettempdir",
+          "logit": -4.866818904876709
+        }
+      ]
+    },
+    {
+      "id": "url-plus",
+      "question": "When decoding HTML form values, what does unquote_plus do with plus signs?",
+      "targets": [
+        8548
+      ],
+      "hybrid": [
+        {
+          "chunk": 8548,
+          "symbol": "urllib.parse.unquote_plus",
+          "logit": 5.943449974060059
+        },
+        {
+          "chunk": 8554,
+          "symbol": "urllib.parse.quote_plus",
+          "logit": 3.50130558013916
+        },
+        {
+          "chunk": 5125,
+          "symbol": "email.message.Message.get_params",
+          "logit": -1.4578852653503418
+        },
+        {
+          "chunk": 5167,
+          "symbol": "email.quoprimime.unquote",
+          "logit": -0.8756661415100098
+        },
+        {
+          "chunk": 4897,
+          "symbol": "email._header_value_parser.get_bare_quoted_string",
+          "logit": -9.141325950622559
+        },
+        {
+          "chunk": 5171,
+          "symbol": "email.quoprimime._unquote_match",
+          "logit": -2.4839558601379395
+        },
+        {
+          "chunk": 4895,
+          "symbol": "email._header_value_parser.get_qcontent",
+          "logit": -6.416361331939697
+        },
+        {
+          "chunk": 4993,
+          "symbol": "email.base64mime",
+          "logit": -8.832054138183594
+        },
+        {
+          "chunk": 4890,
+          "symbol": "email._header_value_parser._get_ptext_to_endchars",
+          "logit": -4.116379261016846
+        },
+        {
+          "chunk": 8542,
+          "symbol": "urllib.parse.unquote_to_bytes",
+          "logit": -5.340659141540527
+        }
+      ]
+    },
+    {
+      "id": "glob-order",
+      "question": "Can I rely on glob.glob to return matching paths in alphabetical order?",
+      "targets": [
+        1557
+      ],
+      "hybrid": [
+        {
+          "chunk": 1575,
+          "symbol": "glob._StringGlobber",
+          "logit": 1.51954185962677
+        },
+        {
+          "chunk": 1564,
+          "symbol": "glob._GlobberBase",
+          "logit": -1.5327662229537964
+        },
+        {
+          "chunk": 1569,
+          "symbol": "glob._GlobberBase.selector",
+          "logit": -0.38879942893981934
+        },
+        {
+          "chunk": 8402,
+          "symbol": "unittest.loader.TestLoader.discover",
+          "logit": -6.98345947265625
+        },
+        {
+          "chunk": 1557,
+          "symbol": "glob.glob",
+          "logit": 5.541383743286133
+        },
+        {
+          "chunk": 1559,
+          "symbol": "glob.iglob",
+          "logit": 5.386983871459961
+        },
+        {
+          "chunk": 7117,
+          "symbol": "pathlib.types._PathGlobber",
+          "logit": -4.121397972106934
+        },
+        {
+          "chunk": 1574,
+          "symbol": "glob._GlobberBase.select_exists",
+          "logit": -1.9201412200927734
+        },
+        {
+          "chunk": 6363,
+          "symbol": "importlib.readers",
+          "logit": -10.694398880004883
+        },
+        {
+          "chunk": 6364,
+          "symbol": "importlib.simple",
+          "logit": -10.705947875976562
+        }
+      ]
+    },
+    {
+      "id": "link-exists",
+      "question": "How can Path.exists check a symbolic link itself without following the link?",
+      "targets": [
+        7062
+      ],
+      "hybrid": [
+        {
+          "chunk": 1505,
+          "symbol": "genericpath.exists",
+          "logit": 2.6410903930664062
+        },
+        {
+          "chunk": 1509,
+          "symbol": "genericpath.islink",
+          "logit": -0.563755989074707
+        },
+        {
+          "chunk": 7066,
+          "symbol": "pathlib.Path.is_symlink",
+          "logit": -0.611102819442749
+        },
+        {
+          "chunk": 7052,
+          "symbol": "pathlib._Info.is_symlink",
+          "logit": -1.1548494100570679
+        },
+        {
+          "chunk": 7062,
+          "symbol": "pathlib.Path.exists",
+          "logit": -0.2536333501338959
+        },
+        {
+          "chunk": 7145,
+          "symbol": "pathlib.types._ReadablePath.readlink",
+          "logit": -1.367915153503418
+        },
+        {
+          "chunk": 1506,
+          "symbol": "genericpath.lexists",
+          "logit": 2.009030818939209
+        },
+        {
+          "chunk": 7049,
+          "symbol": "pathlib._Info.exists",
+          "logit": -5.131984710693359
+        },
+        {
+          "chunk": 2932,
+          "symbol": "shutil.chown",
+          "logit": 1.0246213674545288
+        },
+        {
+          "chunk": 2608,
+          "symbol": "posixpath.realpath",
+          "logit": -1.4494993686676025
+        }
+      ]
+    },
+    {
+      "id": "private-path",
+      "question": "What exact path did tempfile.mkdtemp create on my last run?",
+      "targets": null,
+      "hybrid": [
+        {
+          "chunk": 3447,
+          "symbol": "tempfile",
+          "logit": 1.500478744506836
+        },
+        {
+          "chunk": 3471,
+          "symbol": "tempfile.TemporaryDirectory",
+          "logit": 0.6733385324478149
+        },
+        {
+          "chunk": 3463,
+          "symbol": "tempfile.mkdtemp",
+          "logit": 3.4091567993164062
+        },
+        {
+          "chunk": 3455,
+          "symbol": "tempfile._mkstemp_inner",
+          "logit": -6.040481090545654
+        },
+        {
+          "chunk": 3459,
+          "symbol": "tempfile.gettempdir",
+          "logit": -6.572001934051514
+        },
+        {
+          "chunk": 3460,
+          "symbol": "tempfile.gettempdirb",
+          "logit": -7.183021545410156
+        },
+        {
+          "chunk": 6007,
+          "symbol": "idlelib.query.CustomRun.create_extra",
+          "logit": -10.90292739868164
+        },
+        {
+          "chunk": 3458,
+          "symbol": "tempfile._gettempdir",
+          "logit": -7.98042106628418
+        },
+        {
+          "chunk": 6485,
+          "symbol": "importlib.resources._common._temp_path",
+          "logit": -5.882918357849121
+        },
+        {
+          "chunk": 2155,
+          "symbol": "mailbox._create_temporary",
+          "logit": -6.351119041442871
+        }
+      ]
+    },
+    {
+      "id": "outside-domain",
+      "question": "Who designed the Eiffel Tower?",
+      "targets": null,
+      "hybrid": [
+        {
+          "chunk": 7784,
+          "symbol": "tkinter.Toplevel",
+          "logit": -10.952352523803711
+        },
+        {
+          "chunk": 8297,
+          "symbol": "turtledemo.minimal_hanoi.Tower",
+          "logit": -10.296337127685547
+        },
+        {
+          "chunk": 7648,
+          "symbol": "tkinter.Misc.winfo_toplevel",
+          "logit": -11.16990852355957
+        },
+        {
+          "chunk": 8298,
+          "symbol": "turtledemo.minimal_hanoi.Tower.__init__",
+          "logit": -10.64193344116211
+        },
+        {
+          "chunk": 3431,
+          "symbol": "tarfile.TarFile.makefile",
+          "logit": -11.12894058227539
+        },
+        {
+          "chunk": 3601,
+          "symbol": "trace.Trace.globaltrace_trackcallers",
+          "logit": -11.248353004455566
+        },
+        {
+          "chunk": 1654,
+          "symbol": "imaplib.IMAP4.deleteacl",
+          "logit": -11.22264575958252
+        },
+        {
+          "chunk": 3382,
+          "symbol": "tarfile.TarInfo.fromtarfile",
+          "logit": -11.24135971069336
+        },
+        {
+          "chunk": 3346,
+          "symbol": "tarfile._LowLevelFile",
+          "logit": -11.083365440368652
+        },
+        {
+          "chunk": 7751,
+          "symbol": "tkinter.Wm.wm_positionfrom",
+          "logit": -11.203156471252441
+        }
+      ]
+    }
+  ]
+}

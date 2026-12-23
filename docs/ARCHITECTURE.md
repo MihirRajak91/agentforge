@@ -324,3 +324,41 @@ The [benchmark](../scripts/benchmark_rag.py) runs the production graph once per 
 An answer passes when both the response and a validated citation covering the expected line contain the reference fact. The checks use regular expressions, so inspect the saved answers for paraphrases, contradictions and unsupported additions. Unanswerable questions require abstention with no citations. Recovery counts initially missed facts retrieved on the second search, independently of answer quality.
 
 The latency column averages search time plus model time per completed question. It excludes graph overhead. Failed requests are reported separately and excluded from both columns. A live run with an unresolved task error exits with a nonzero status. [Revision notes](REVISION.md#day-9-step-7) interpret the sample results.
+
+## RAG evaluation
+
+The answer graph checks evidence before drafting and verifies citation text before returning an answer. The evaluation scripts measure saved or experimental outputs outside that request. They never supply a reference answer to the writer.
+
+| Question | Inputs | How to read the result |
+| --- | --- | --- |
+| [Did retrieval find the evidence?](REVISION.md#day-12-step-2) | Original question, ranked passages and [evidence labels](examples/golden-queries.json) | Hit@K and MRR@10 use the first matching chunk. Questions labeled for abstention have no target rank. |
+| [Are the claims supported?](REVISION.md#day-12-step-3) | Question, answer and passages seen by the writer | The [faithfulness judge](../app/rag/faithfulness.py) extracts claims before seeing passages, then verifies them. Python checks quotes and computes the fraction supported. |
+| [Does the answer address the request?](REVISION.md#day-12-step-4) | Question and answer | The [relevance judge](../app/rag/relevance.py) checks intent, constraints and omissions. An invented value can still be relevant. |
+| [Does it agree with the answer key?](REVISION.md#day-12-step-5) | Question, answer and trusted reference | The [correctness evaluator](../app/rag/correctness.py) compares simple durations locally and sends prose to a structured judge. |
+| [What did the user wait for?](REVISION.md#day-12-step-6) | Matching graph and judge traces | The [timing report](../scripts/benchmark_latency.py) separates graph elapsed time from offline model usage. |
+
+The [library answer key](examples/library-golden.json) records the exact question, answer, source line and quote for answerable cases. A null answer with a reason explicitly requires abstention. A question with no label still needs review before it can be scored for correctness. Check the key when [the source](examples/library.md) changes. A matching quote establishes that the text still exists, but a policy owner must confirm it still applies.
+
+### Replay saved results
+
+Run from the repository root. After installing dependencies, these commands read local files without contacting OpenRouter or PostgreSQL. The faithfulness examples use a Python docstring. The latency report pairs only the library answers that match across the three relevant files.
+
+```powershell
+uv run --locked python -m scripts.benchmark_golden --replay docs/examples/golden-retrieval.json
+uv run --locked python -m scripts.benchmark_faithfulness --replay docs/examples/faithfulness.json
+uv run --locked python -m scripts.benchmark_relevance --replay docs/examples/answer-relevance.json
+uv run --locked python -m scripts.benchmark_correctness --replay docs/examples/answer-correctness.json
+uv run --locked python -m scripts.benchmark_latency
+```
+
+### Combined generation experiment
+
+The [experiment](../scripts/benchmark_combined.py) runs the existing [production graph](../app/rag/graph.py) and an [alternative graph](../scripts/combined_graph.py) on each library question. The latter requests a draft, a support decision, evidence and an optional retry query together. Both paths use the same search limit, retry rules and citation checks. Their retry queries can differ. Results include the actual provider model for each completed call.
+
+The [saved comparison](examples/combined-generation.json) has five complete pairs and one unresolved room-capacity question. Replay prints both paths' errors and exits with status 1. Failed attempts remain in the trace and are excluded from the paired metrics. The [experiment notes](REVISION.md#day-12-step-7) include the direct claim audit and the limits of this sample.
+
+```powershell
+uv run --locked python -m scripts.benchmark_combined --replay docs/examples/combined-generation.json
+```
+
+To [resume the experiment](REVISION.md#replay-or-resume), first [index the library](#local-vector-search) and configure the free OpenRouter key. The retry command sends sample questions and retrieved text to OpenRouter. The optional judge sends saved answers and their drafting passages. It runs separately from graph timing. Save results under a new filename to preserve the checked-in comparison.

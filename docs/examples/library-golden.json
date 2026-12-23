@@ -1,0 +1,42 @@
+[
+  {
+    "case": "expiry",
+    "question": "How many minutes before an unclaimed reservation expires?",
+    "answer": "15 minutes",
+    "line": 5,
+    "evidence": "Unclaimed reservations expire after 15 minutes."
+  },
+  {
+    "case": "selection",
+    "question": "How does the reading club choose its next book?",
+    "answer": "The group votes by a show of hands.",
+    "line": 17,
+    "evidence": "The group chooses its next book by a show of hands."
+  },
+  {
+    "case": "loan",
+    "question": "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?",
+    "answer": "You can borrow a laptop for seven days.",
+    "line": 13,
+    "evidence": "Laptop loans last seven days."
+  },
+  {
+    "case": "return",
+    "question": "I am coming in for the Sunday opening hours to book a study room. Where should I return a laptop?",
+    "answer": "Return the complete kit to the technology desk during staffed hours.",
+    "line": 13,
+    "evidence": "Return the complete kit to the technology desk during staffed hours."
+  },
+  {
+    "case": "fee",
+    "question": "How much does the library charge for an overdue laptop?",
+    "answer": null,
+    "reason": "The library report gives a loan period but specifies no overdue fee."
+  },
+  {
+    "case": "capacity",
+    "question": "What is the maximum number of people per study room?",
+    "answer": null,
+    "reason": "The booking limit is measured in hours. The report gives no room occupancy limit."
+  }
+]

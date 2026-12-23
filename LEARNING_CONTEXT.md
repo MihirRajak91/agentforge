@@ -1,8 +1,12 @@
 # AgentForge learning context
 
-**Updated 22 December 2026 · Nepal time · Day 12 branch `feat/rag-evaluation` from Day 11 commit `9f66508`**
+**Updated 23 December 2026 · Nepal time · Day 12 branch `feat/rag-evaluation` from Day 11 commit `9f66508`**
 
 ## Resume here
+
+**23 December 2026. Day 12, RAG evaluation.** The [evaluation guide](docs/ARCHITECTURE.md#rag-evaluation) covers golden references, retrieval metrics, faithfulness, relevance, correctness and latency. Follow the [offline replay instructions](docs/ARCHITECTURE.md#replay-saved-results) to inspect the saved results. All 387 tests passed with pgvector.
+
+**Resume the [combined generation experiment](docs/REVISION.md#replay-or-resume).** Five of six pairs completed. Mean latency fell from 14.20 to 8.34 seconds and token use fell from 10,197 to 5,888. Both paths missed the laptop return policy despite retrieving it. Direct inspection supported the three answers from each path. OpenRouter reported that the daily free quota would reset on 24 December at 05:45 Nepal time. Retry the capacity pair and run the automated faithfulness check when quota is available. Keep production unchanged while investigating the unnecessary refusal and the five-second target. Day 13 covers memory and persistence.
 
 **22 December 2026. Day 12 step 1 guided setup complete.** The [golden set](docs/REVISION.md#day-12-step-1) has six evidence-labeled questions validated against 9,103 indexed passages and two expected abstentions. All 313 tests passed with pgvector. No live calls. Next, run a retrieval baseline and calculate Hit@K and MRR for the six answerable questions. Score abstention separately.
 

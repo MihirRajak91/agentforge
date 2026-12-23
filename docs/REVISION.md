@@ -605,3 +605,193 @@ uv run --locked --extra rerank python -m scripts.golden_queries
 ```
 
 Validation checks that the corpus contains the reference evidence. A retrieval benchmark still needs to run each question without its labels and check where the evidence ranks.
+
+## Day 12 step 2
+
+**How often does the answer reach the first three passages?** The [benchmark](../scripts/benchmark_golden.py) searched 9,103 Python 3.15.2 docstring passages using each original question. Hybrid search fused up to ten keyword and ten dense results with RRF (`k = 60`) and kept ten. The cross-encoder reordered those same ten passages. Both runs produced identical [saved results](examples/golden-retrieval.json).
+
+| Ranking | Hit@1 | Hit@3 | Hit@10 | MRR@10 |
+| --- | ---: | ---: | ---: | ---: |
+| Hybrid | 3/6 | 3/6 | 6/6 | 0.5852 |
+| Reranked | 5/6 | 5/6 | 6/6 | 0.8750 |
+
+Hit@K counts a question once if any labeled passage appears in the first K results. Mean reciprocal rank (MRR) averages `1 / first matching rank`, with zero for a miss in the first ten. Only the six answerable questions enter either calculation.
+
+The hybrid ranks in [question order](examples/golden-queries.json) were `1, 9, 1, 1, 5, 5`. Reranking promoted `textwrap.dedent` and `glob.glob` to first place. The resulting ranks were `1, 1, 1, 1, 1, 4`, giving `(5 + 1/4) / 6 = 0.875`. The last question still missed the top three. Chunk 7062 describes `Path.exists(follow_symlinks=False)`, but `genericpath.exists`, `genericpath.lexists` and `shutil.chown` ranked above it.
+
+**Would the local rule abstain?** The Day 11 rule allows generation when the top cross-encoder score is positive. It refused zero of six answerable questions and correctly abstained on one of two unanswerable questions. It rejected the Eiffel Tower question but allowed the private-path question. Chunk 3463 explains what `tempfile.mkdtemp` returns. It cannot reveal the actual path created on a past run. No answers were generated, so faithfulness remains unmeasured.
+
+Replay offline with the first command. The second runs a fresh comparison with the local standard library index and model weights.
+
+```powershell
+uv run --locked --extra rerank python -m scripts.benchmark_golden --replay docs/examples/golden-retrieval.json
+uv run --locked --extra rerank python -m scripts.benchmark_golden
+```
+
+## Day 12 step 3
+
+**Which claims does the passage support?** The [demo](../scripts/benchmark_faithfulness.py) uses controlled answers and the public Python 3.15.2 docstring that matched chunk 3463 in step 2. For the question about a previous run, the mixed answer makes two claims.
+
+| Claim | Judge decision | Evidence |
+| --- | --- | --- |
+| `tempfile.mkdtemp` returns a directory path. | Supported | “The return value is the pathname of the directory.” |
+| Your last run created `/tmp/tmp8x92abc`. | Insufficient | The passage contains no record of that run. |
+
+One supported claim out of two gives **50% faithfulness**. The specific path is invented. The passage also supports a general answer that says nothing about the user's actual run. Such an answer could score 100% for faithfulness while failing to answer the question.
+
+The [evaluator](../app/rag/faithfulness.py) first extracts atomic claims from the question and answer without showing the model the passage. A second call judges the numbered claims against the supplied passages. Pydantic parses both responses. Python requires one verdict per claim, checks each supporting or contradicting quote against its numbered passage and computes the fraction supported. An exact quote establishes that the words occur in the passage. The model can still misinterpret them or omit a claim during extraction.
+
+| Controlled answer | Faithfulness | Judge tokens | Judge time |
+| --- | ---: | ---: | ---: |
+| Directory path | 1/1 | 2,427 | 11.96 s |
+| Directory path plus invented runtime path | 1/2 | 1,103 | 13.12 s |
+| An open file instead of a directory path | 0/2 | 1,312 | 15.39 s |
+| Abstention | Unscored | 0 | 0 s |
+
+These are final runs from the [saved report](examples/faithfulness.json). The supported case needed two retries after an unexpected finish reason and HTTP 429. Its two earlier extraction calls used another 743 tokens. Usage for the two failed verification calls is unavailable. All completed calls reported zero cost. The free router can select different models across stages. The benchmark leaves the answer graph unchanged.
+
+Abstentions bypass the judge. Claim-free responses and judge failures also have no score, with separate statuses. Keep them visible when summarizing results. A zero score means the judge evaluated claims and found none supported.
+
+Replay offline with the first command. The second sends the sample questions, synthetic answers, extracted claims and public docstring to free OpenRouter. The third retries only failed examples after checking that the inputs match.
+
+```powershell
+uv run --locked python -m scripts.benchmark_faithfulness --replay docs/examples/faithfulness.json
+uv run --locked python -m scripts.benchmark_faithfulness --live --save judge-run.json
+uv run --locked python -m scripts.benchmark_faithfulness --retry-errors judge-run.json --save judge-retry.json
+```
+
+## Day 12 step 4
+
+**Does the answer address the user's request?** The [benchmark](../scripts/benchmark_relevance.py) kept the answer “`tempfile.mkdtemp` returns a directory path” fixed and changed the question.
+
+| Question | Relevance judgment | What the answer supplies |
+| --- | --- | --- |
+| Does the function return an open file or a directory path? | Fully relevant | The requested return type |
+| What exact path did it create on my last run? | Partially relevant | The type, with the specific path and run missing |
+
+Adding “Your last run created /tmp/tmp8x92abc” made the second answer **fully relevant** to the request. Step 3 found evidence for only one of its two claims. The invented path demonstrates why relevance alone cannot determine whether to show an answer. With only the docstring available, AgentForge should abstain on the runtime question.
+
+The [judge](../app/rag/relevance.py) receives the question and answer only. It checks the subject, intent, essential constraints and missing details. Python assigns an irrelevant label to an off-topic response, a partially relevant label to an on-topic answer missing required information, and a fully relevant label to a complete response. The validator rejects inconsistent reviews. Empty answers and AgentForge's standard abstention skip the judge. The report uses answerability labels to count justified and unnecessary refusals independently.
+
+| [Saved results](examples/answer-relevance.json) | Full | Partial | Irrelevant | Correct abstentions | Unnecessary refusals |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Controlled examples | 2 | 1 | 1 | 1/3 | 1/3 |
+| [Generated library responses](examples/rag-benchmark.json) | 3 | 1 | 0 | 2/2 | 0/4 |
+
+The controlled cases deliberately include failures. Each row covers four judged answers and two abstentions. The two ratios use the counts of unanswerable and answerable questions respectively. A failed judgment contributes no relevance label.
+
+**Review ambiguous decisions.** The library answer correctly directs laptop returns to the technology desk during staffed hours. The judge marked it partially relevant because it lacked Sunday staffing information. The question mentions a Sunday visit but asks where to return a laptop. The [library report](examples/library.md) gives no Sunday staffing schedule. A human reviewer could reasonably treat Sunday as background. Check such disagreements before using the judge to block answers.
+
+The eight completed judgments used 8,599 tokens and 111.76 seconds of model time with zero reported cost. One invalid structured response required a retry and its usage is unavailable. The free router selected two different models, including different judges for the paired questions. These results describe this run only.
+
+Replay offline with the first command. The second sends the sample questions and non-abstaining answers to free OpenRouter. The last command retries failed judgments after checking the rubric and inputs.
+
+```powershell
+uv run --locked python -m scripts.benchmark_relevance --replay docs/examples/answer-relevance.json
+uv run --locked python -m scripts.benchmark_relevance --live --save relevance-run.json
+uv run --locked python -m scripts.benchmark_relevance --retry-errors relevance-run.json --save relevance-retry.json
+```
+
+## Day 12 step 5
+
+**Does the answer agree with the reference?** The [correctness evaluator](../app/rag/correctness.py) sends the question, reference and candidate answer to a structured judge. It accepts equivalent phrasing and records missing and contradictory facts separately. The controlled examples include a hypothetical policy change. The [sample library](examples/library.md) still specifies seven days.
+
+| Candidate | Required facts | Verdict | Why |
+| --- | --- | --- | --- |
+| The maximum laptop borrowing period is one week. | Seven days | Correct | The durations are equivalent. |
+| You can borrow a laptop for seven days. | Fourteen days under the hypothetical policy | Incorrect | The duration contradicts the reference. |
+| A laptop and a charger. | Laptop, charger and protective sleeve | Partial | The sleeve is missing. |
+
+Partial credit requires some correct information and no contradiction. Contradicting a required fact or answering none of them gives an incorrect verdict. Correctness depends on the quality of the reference. Check faithfulness separately to catch unsupported additions.
+
+The evaluator compares bare whole-day and whole-week counts locally when both texts match that format. It sends sentences, ranges and qualifications such as “business days” to the judge. A null reference means the system should abstain. The benchmark records correct abstentions, unnecessary refusals and missed abstentions separately. A judge error gives no verdict and can be retried.
+
+### Reading the results
+
+The [benchmark](../scripts/benchmark_correctness.py) matched **13/13 expected outcomes** on five controlled library examples and eight controlled answers to the [golden questions](examples/golden-queries.json). Eight decisions came from the LLM, two from duration comparison and three from abstention checks. The controls included four incorrect answers, one partial answer, one unnecessary refusal and one missed abstention. Matching those labels measures the evaluator's agreement on a small development set.
+
+For the six [saved library responses](examples/rag-benchmark.json), four answers matched the reference and both unanswerable questions received appropriate abstentions. The return-location answer passed because it named the technology desk and staffed hours. The relevance judge in step 4 had questioned Sunday availability. The reference requires the stated return policy and makes no assumption about Sunday staffing.
+
+The [saved run](examples/answer-correctness.json) includes 12 completed judgments across two free models, 9,470 tokens, 70.10 seconds of summed judge latency and zero reported cost. One HTTP 429 required a retry. Usage for that failed request is unavailable. These figures exclude retrieval and answer generation.
+
+Replay offline with the first command. The second sends the sample question, reference and answer triples that need semantic comparison to free OpenRouter. The third retries only failed cases with unchanged inputs and rubric.
+
+```powershell
+uv run --locked python -m scripts.benchmark_correctness --replay docs/examples/answer-correctness.json
+uv run --locked python -m scripts.benchmark_correctness --live --save correctness-run.json
+uv run --locked python -m scripts.benchmark_correctness --retry-errors correctness-run.json --save correctness-retry.json
+```
+
+## Day 12 step 6
+
+### Where does a golden answer come from?
+
+A golden reference is an answer key for a chosen question and source version. For the laptop question, [line 13](examples/library.md#L13) says “Laptop loans last seven days.” The [library answer key](examples/library-golden.json) records that quote and the expected answer “You can borrow a laptop for seven days.” An answer of “one week” conveys the same fact. Fourteen days appeared only in a simulated policy change.
+
+The source gives no overdue fee. The fee case has a null reference and a reason for abstaining. This is different from an unlabeled question, where we have no basis to score correctness or reward a refusal.
+
+For a real service, sample representative questions and have a reviewer check the applicable policy, database record or other authoritative source. Record the required facts, evidence, source version and any time or access constraints. A model can draft labels for review. Keep expected answers out of retrieval and drafting. For a new question without a reference, check relevance and faithfulness using the question and the actual drafting passages. Measure reference-based correctness once a trusted label exists.
+
+The [correctness benchmark](../scripts/benchmark_correctness.py) looks up each reference by case and question and checks the source quote on its stated line. A changed or missing quote prompts review. A matching quote alone cannot detect an obsolete policy, a wrong interpretation or a newly documented answer to a previously unanswerable question. Revisit these labels when sources change.
+
+### What contributes to response time?
+
+The [timing report](../scripts/benchmark_latency.py) joins [saved graph traces](examples/rag-benchmark.json) to [relevance](examples/answer-relevance.json) and [correctness](examples/answer-correctness.json) by case, question and answer. Run it offline from the project root.
+
+```powershell
+python -m scripts.benchmark_latency
+```
+
+| Stage | Operations | Total seconds | Model tokens |
+| --- | ---: | ---: | ---: |
+| Dense retrieval | 10 | 0.79 | — |
+| Evidence review | 9 | 76.61 | 10,182 |
+| Drafting | 4 | 16.26 | 3,010 |
+| Offline relevance | 4 | 72.23 | 3,857 |
+| Offline correctness | 4 | 21.94 | 2,753 |
+
+Six completed graph runs took 93.91 seconds in total, including orchestration. Mean latency was 15.65 seconds and median latency was 12.21 seconds. With six requests, nearest-rank p95 is the slowest run at 29.35 seconds. This sample is too small for a production tail estimate. The graph timer excludes model warm-up, API transport and queue wait. One earlier failed loan attempt had no saved timing or usage.
+
+Evidence review decides whether to draft, search again or abstain, so the graph waits for it. It accounted for about 82% of measured graph time. The two offline judges used another 6,610 tokens and 94.17 seconds of summed model time after the answers were available. The faithfulness experiment used different inputs and is excluded. All measured calls reported zero provider cost. Local compute and unreported charges are outside this measurement.
+
+## Day 12 step 7
+
+**Can one model call review the evidence and draft a cited answer?** The [experimental graph](../scripts/combined_graph.py) requests a decision, answer, quotes and optional new query together. The production graph still reviews evidence first and drafts from the chosen passages. Both paths use the same dense top-three search, duplicate-passage check, two-search ceiling and exact citation validation. An unsupported answer can still trigger a second search. A valid empty response counts as abstention. Invalid structured output and fabricated quotes count as errors.
+
+The [benchmark](../scripts/benchmark_combined.py) alternates which path goes first. It checks the ordered first-search chunk IDs before comparing a pair. Each path can suggest its own retry query. The combined writer sees all passages from the final search, while the separate writer sees the subset selected during review. The [saved run](examples/combined-generation.json) records those contexts and actual model names.
+
+| Completed pair | Separate | Combined | Outcome for both |
+| --- | ---: | ---: | --- |
+| Reservation expiry | 12.91 s | 4.83 s | 15 minutes |
+| Book selection | 7.71 s | 3.92 s | Show of hands |
+| Loan duration | 21.50 s | 11.96 s | Seven days after retry |
+| Laptop return | 16.26 s | 10.23 s | Unnecessary abstention |
+| Overdue fee | 12.61 s | 10.76 s | Correct abstention |
+
+| Across five completed pairs | Separate | Combined |
+| --- | ---: | ---: |
+| Mean graph latency | 14.20 s | 8.34 s |
+| Median graph latency | 12.91 s | 10.23 s |
+| Searches | 8 | 8 |
+| Model calls | 11 | 8 |
+| Tokens | 10,197 | 5,888 |
+| Correct cited answers | 3/4 | 3/4 |
+| Correct abstentions on unanswerable questions | 1/1 | 1/1 |
+
+Mean latency fell 41.3% and tokens fell 42.3%. Both paths reported zero cost on completed pairs. The combined path used 41.70 seconds across five requests, already above the 30 seconds allowed for a six-request mean of five seconds. Removing a separate drafting call still leaves the model responsible for reviewing evidence. Both paths needed two calls on the return and overdue-fee questions. The free router varied the underlying model, so call count alone cannot explain the measured differences.
+
+**Faithfulness audit.** I checked the three single-claim answers for each path against their recorded drafting passages. Each answer was identical across the pair. The reservation answer matched “Unclaimed reservations expire after 15 minutes.” in chunk 0. The club answer matched “The group chooses its next book by a show of hands.” in chunk 3. The duration answer matched “Laptop loans last seven days.” in chunk 2. All three claims per path had support. The independent automated judge remains unrun. Abstentions receive no faithfulness score.
+
+**What failed?** Both paths retrieved the laptop return policy in chunk 2 on their second search but declined to answer. The trace establishes that the passage was present. It does not establish why the model refused. The earlier six-question run answered this question, so the new result warrants review. On room capacity the combined run hit an output limit and the separate run hit HTTP 429. Both retries hit the daily free limit. The report preserves all four failed attempts and excludes them from the paired metrics. Each first attempt completed one model call before failure, using 596 combined and 1,019 separate tokens. Usage for the failed calls is unavailable.
+
+Keep production unchanged. A follow-up run should hold the model fixed where possible, repeat the comparison and check whether unnecessary refusals persist on a larger question set.
+
+### Replay or resume
+
+The first command works offline. A partial report exits with status 1. After free quota is available, the second command retries only missing or failed runs. The third uses the separate claim judge on answered pairs and excludes judge time from graph latency. Both live commands use free OpenRouter and save new files. Use `--live --save fresh.json` for a new comparison.
+
+```powershell
+uv run --locked python -m scripts.benchmark_combined --replay docs/examples/combined-generation.json
+uv run --locked python -m scripts.benchmark_combined --retry-errors docs/examples/combined-generation.json --save resumed.json
+uv run --locked python -m scripts.benchmark_combined --judge resumed.json --save judged.json
+```
