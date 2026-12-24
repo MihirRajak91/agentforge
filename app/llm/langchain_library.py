@@ -22,6 +22,7 @@ from app.llm.schemas import LLMUsage
 from app.llm.tools import minimum_visitors
 from app.rag import RetrievalMode
 from app.rag.graph import QAContext, Question, qa_graph
+from app.rag.preferences import AnswerPreferences
 from app.rag.qa import (
     EVALUATION_PROMPT,
     LIBRARY_SOURCE,
@@ -160,11 +161,16 @@ class LangChainLibrary:
         )
 
     async def _draft_answer(
-        self, question: str, hits: Passages
+        self,
+        question: str,
+        hits: Passages,
+        *,
+        preferences: AnswerPreferences | None = None,
     ) -> tuple[AnswerDraft, dict]:
-        return await self._structured(
-            QA_PROMPT, prompt_input(question, hits), AnswerDraft
-        )
+        prompt = QA_PROMPT
+        if preferences is not None:
+            prompt = prompt.partial(format_instructions=preferences.instructions())
+        return await self._structured(prompt, prompt_input(question, hits), AnswerDraft)
 
     async def answer(
         self,
@@ -172,6 +178,7 @@ class LangChainLibrary:
         *,
         source: str = LIBRARY_SOURCE,
         retrieval: RetrievalMode = RetrievalMode.DENSE,
+        preferences: AnswerPreferences | None = None,
         on_step: Callable[[str], None] | None = None,
         on_suggestion: Callable[[str], None] | None = None,
         metrics: QAMetrics | None = None,
@@ -184,7 +191,8 @@ class LangChainLibrary:
             else nullcontext(partial(retrieve, database_url))
         )
         async with session as search:
-            context = QAContext(search, self._evaluate_evidence, self._draft_answer)
+            draft = partial(self._draft_answer, preferences=preferences)
+            context = QAContext(search, self._evaluate_evidence, draft)
             return await self._run_graph(
                 inputs, context, on_step, on_suggestion, metrics
             )

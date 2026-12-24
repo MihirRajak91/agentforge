@@ -758,7 +758,7 @@ Evidence review decides whether to draft, search again or abstain, so the graph 
 
 **Can one model call review the evidence and draft a cited answer?** The [experimental graph](../scripts/combined_graph.py) requests a decision, answer, quotes and optional new query together. The production graph still reviews evidence first and drafts from the chosen passages. Both paths use the same dense top-three search, duplicate-passage check, two-search ceiling and exact citation validation. An unsupported answer can still trigger a second search. A valid empty response counts as abstention. Invalid structured output and fabricated quotes count as errors.
 
-The [benchmark](../scripts/benchmark_combined.py) alternates which path goes first. It checks the ordered first-search chunk IDs before comparing a pair. Each path can suggest its own retry query. The combined writer sees all passages from the final search, while the separate writer sees the subset selected during review. The [saved run](examples/combined-generation.json) records those contexts and actual model names.
+The [benchmark](../scripts/benchmark_combined.py) alternates which path goes first. It checks the ordered first-search chunk IDs before comparing a pair. Each path can suggest its own retry query. The combined writer sees all passages from the final search, while the separate writer sees the subset selected during review. The [completed run](examples/combined-generation-judged.json) records those contexts and actual model names.
 
 | Completed pair | Separate | Combined | Outcome for both |
 | --- | ---: | ---: | --- |
@@ -767,31 +767,116 @@ The [benchmark](../scripts/benchmark_combined.py) alternates which path goes fir
 | Loan duration | 21.50 s | 11.96 s | Seven days after retry |
 | Laptop return | 16.26 s | 10.23 s | Unnecessary abstention |
 | Overdue fee | 12.61 s | 10.76 s | Correct abstention |
+| Room capacity | 13.34 s | 12.05 s | Correct abstention |
 
-| Across five completed pairs | Separate | Combined |
+| Across six completed pairs | Separate | Combined |
 | --- | ---: | ---: |
-| Mean graph latency | 14.20 s | 8.34 s |
-| Median graph latency | 12.91 s | 10.23 s |
-| Searches | 8 | 8 |
-| Model calls | 11 | 8 |
-| Tokens | 10,197 | 5,888 |
+| Mean graph latency | 14.06 s | 8.96 s |
+| Median graph latency | 13.13 s | 10.50 s |
+| Requests within five seconds | 0/6 | 2/6 |
+| Searches | 10 | 10 |
+| Model calls | 13 | 10 |
+| Tokens | 11,909 | 7,804 |
 | Correct cited answers | 3/4 | 3/4 |
-| Correct abstentions on unanswerable questions | 1/1 | 1/1 |
+| Correct abstentions on unanswerable questions | 2/2 | 2/2 |
+| Mean automated faithfulness on three answers | 66.7% | 100% |
+| Answers supported by direct inspection | 3/3 | 3/3 |
 
-Mean latency fell 41.3% and tokens fell 42.3%. Both paths reported zero cost on completed pairs. The combined path used 41.70 seconds across five requests, already above the 30 seconds allowed for a six-request mean of five seconds. Removing a separate drafting call still leaves the model responsible for reviewing evidence. Both paths needed two calls on the return and overdue-fee questions. The free router varied the underlying model, so call count alone cannot explain the measured differences.
+Mean latency fell 36.3% and token use fell 34.5%. Both paths reported zero cost on completed pairs. The free router varied the underlying model, so the experiment cannot isolate the effect of combining calls. Five pairs ran on 23 December 2026. Only the failed capacity pair ran again on 24 December. The two-hour limit in [line 5](examples/library.md#L5) describes booking duration. It gives no limit on the number of people.
 
-**Faithfulness audit.** I checked the three single-claim answers for each path against their recorded drafting passages. Each answer was identical across the pair. The reservation answer matched “Unclaimed reservations expire after 15 minutes.” in chunk 0. The club answer matched “The group chooses its next book by a show of hands.” in chunk 3. The duration answer matched “Laptop loans last seven days.” in chunk 2. All three claims per path had support. The independent automated judge remains unrun. Abstentions receive no faithfulness score.
+**Where did the five-second budget go?** Six requests at five seconds each allow 30 seconds in total. The combined path took 53.75 seconds, including 53.08 seconds in model calls and 0.42 seconds in retrieval. The two single-search requests averaged 4.38 seconds. The four two-search requests averaged 11.25 seconds. Their second model calls alone took 25.82 seconds. Skipping all retries would also lose the loan answer, which needed a second search to find the seven-day rule.
 
-**What failed?** Both paths retrieved the laptop return policy in chunk 2 on their second search but declined to answer. The trace establishes that the passage was present. It does not establish why the model refused. The earlier six-question run answered this question, so the new result warrants review. On room capacity the combined run hit an output limit and the separate run hit HTTP 429. Both retries hit the daily free limit. The report preserves all four failed attempts and excludes them from the paired metrics. Each first attempt completed one model call before failure, using 596 combined and 1,019 separate tokens. Usage for the failed calls is unavailable.
+**Why did identical answers get different scores?** Both paths answered “15 minutes” and had “Unclaimed reservations expire after 15 minutes.” in chunk 0. The [judge](../app/rag/faithfulness.py) first extracts claims from the question and answer, then checks each claim against the writer's passages. The extraction models differed.
 
-Keep production unchanged. A follow-up run should hold the model fixed where possible, repeat the comparison and check whether unnecessary refusals persist on a larger question set.
+| Path | Extracted claim | Verdict |
+| --- | --- | --- |
+| Separate | An unclaimed reservation expires 15 minutes before the relevant deadline. | Contradicted |
+| Combined | An unclaimed reservation expires in 15 minutes. | Supported |
+
+The first extractor invented a deadline. The score difference therefore gives no evidence that combining calls improved faithfulness. The remaining answers were identical across paths and matched the show-of-hands rule in chunk 3 and the seven-day loan in chunk 2. Direct inspection supports all three answers per path. Abstentions receive no faithfulness score. For a tighter comparison, extract claims once per identical question and answer, then verify them against each path's own passages.
+
+**Why did both paths miss the laptop return?** The first search retrieved chunks `[1, 0, 3]`. Both retries put chunk 2 first. [Line 13](examples/library.md#L13) directs borrowers to return the complete kit to the technology desk during staffed hours. The separate graph stopped at evidence review without drafting. The combined graph also returned insufficient evidence. The trace localizes the failure to that decision. The reason remains unknown. To test whether the Sunday visit distracts the reviewer, hold the model and passages fixed and compare the original question with “Where should I return a laptop?” Keep production unchanged.
+
+The [initial run](examples/combined-generation.json) recorded four failed capacity attempts. The completed report preserves them and one failed judge request. Graph statistics exclude these failures and the 12 successful judge calls (10,857 tokens, 95.03 seconds of model time, zero reported cost).
 
 ### Replay or resume
 
-The first command works offline. A partial report exits with status 1. After free quota is available, the second command retries only missing or failed runs. The third uses the separate claim judge on answered pairs and excludes judge time from graph latency. Both live commands use free OpenRouter and save new files. Use `--live --save fresh.json` for a new comparison.
+Replay the completed comparison offline. Prior errors appear for audit and do not cause a failed exit after recovery.
 
 ```powershell
-uv run --locked python -m scripts.benchmark_combined --replay docs/examples/combined-generation.json
+uv run --locked python -m scripts.benchmark_combined --replay docs/examples/combined-generation-judged.json
+```
+
+To reproduce the recovery from the initial partial report, use the live commands below. The first retries missing or failed graph runs. The second judges answered pairs. Both use free OpenRouter and save new files. To retry a judge error, pass the most recent judged file to `--judge` and choose a new output file. Use `--live --save fresh.json` for a new comparison.
+
+```powershell
 uv run --locked python -m scripts.benchmark_combined --retry-errors docs/examples/combined-generation.json --save resumed.json
 uv run --locked python -m scripts.benchmark_combined --judge resumed.json --save judged.json
 ```
+
+## Day 13 step 1
+
+**How does a new process know what “it” means?** The [conversation graph](../app/rag/conversation.py) uses LangGraph's `AsyncSqliteSaver`. Reusing the same thread ID and source loads a checkpoint. The resolver uses the saved subject to turn a supported follow-up into a standalone question. The existing answer graph retrieves evidence again.
+
+| CLI run | Remembered subject at entry | Question sent to retrieval | Outcome |
+| --- | --- | --- | --- |
+| First turn | None | How long can I borrow a laptop? | Seven days, line 13 |
+| New process, same thread | laptop | Where do I return the laptop? | Return the complete kit to the technology desk during staffed hours, line 13 |
+| Separate empty thread | None | No search | Asked which item the user meant |
+
+The two answered turns each used one search and two free OpenRouter calls with a temporary 60-second timeout. The first used 1,572 tokens and the second used 1,347. Both reported zero cost. The empty thread needed no provider call. [Run the demo](ARCHITECTURE.md#local-conversation-checkpoints).
+
+**Why keep two graphs?** The [answer graph](../app/rag/graph.py) appends queries to `query_history` and adds token counts across retries. Carrying those fields into the next turn could exhaust its two-search allowance or count the first turn's tokens twice. The outer graph persists conversation state. The inner graph starts fresh even if both turns retrieve the same passage.
+
+**Where does the rule break down?** “Can I borrow a laptop and a charger?” contains two recognized subjects. After that turn, “Where do I return it?” triggers a clarification. “Is it available on Sunday?” falls outside the current verb list and passes through unchanged. The [tests](../tests/unit/test_conversation.py) exercise the checkpoint boundary with real SQLite and simulated answers.
+
+## Day 13 step 2
+
+**What should follow a user into a new conversation?** In the [profile demo](ARCHITECTURE.md#local-answer-preferences), a user explicitly chooses short answers in Nepali. Those preferences apply to every thread for that profile. The meaning of “it” stays in the conversation where the user named the item.
+
+| Profile | Thread | Input | Observed behavior |
+| --- | --- | --- | --- |
+| 42 | loan | How long can I borrow a laptop? | “सात दिन।” with the English quote from line 13 |
+| 42 | rooms | How many minutes before an unclaimed reservation expires? | A short Nepali answer giving 15 minutes with the English quote from line 5 |
+| 42 | fresh | Where do I return it? | Loaded both preferences and asked which item |
+| 43 | loan | Where do I return it? | Loaded no preferences and asked which item |
+
+The CLI ran in separate processes under a temporary demo profile. The [store](../app/rag/preferences.py) reads the same key for every thread belonging to user 42. The [checkpointer](../app/rag/conversation.py) looks up a different key for each combination of profile, source and thread. Clearing user 42's settings returned `{}` on the next read. A local profile ID selects records. Anyone using that OS account can select another profile, so the demo does not enforce RBAC.
+
+**What can a preference guarantee?** The first free OpenRouter laptop draft hit the output limit. A retry mixed languages and repeated the English quote in the answer. After clarifying the prompt, another model returned “सात दिन।” with “Laptop loans last seven days.” in the evidence field. Both the prompt and model changed, so this run cannot isolate the effect of the prompt. The final laptop and earlier reservation runs used 1,954 and 1,657 tokens respectively, with zero reported cost. The application verifies exact quotes. Language and brevity still depend on the model.
+
+## Day 13 step 3
+
+**What happens when a preference expires?** [Preview the settings](ARCHITECTURE.md#preference-precedence) with `scripts.preferences --effective`. The [resolver](../app/rag/overrides.py) reads the current layers on each request. A temporary override never changes the saved record, so no background job needs to restore it.
+
+| Observed in separate CLI processes | Language | Length |
+| --- | --- | --- |
+| Saved profile | Nepali | Short |
+| English override with a 16-second TTL | English | Short |
+| Preview one request with two explicit flags | Nepali | Normal |
+| Next preview while the timer was active | English | Short |
+| Another profile with no settings | English | Normal |
+| Original profile after expiry | Nepali | Short |
+| Original profile after clearing the saved record | English | Normal |
+
+**Where does the clock live?** Redis attaches an expiry to each field when it processes `SET` with `EX`. In an isolated Redis container with append-only persistence, a 60-second override had 59,716 ms remaining before a clean restart and 58,236 ms afterward. Docker reassigned the published port. Once the CLI used the new port it read Nepali, then returned to English after clearing the override. This checks a clean restart with retained data. The [integration test](../tests/integration/test_preference_overrides.py) also verifies that a two-second language timer can expire while a longer length override stays active.
+
+## Day 14 step 1
+
+**What did MCP add to our existing Python tools?** The [client](../scripts/mcp_client.py) can discover a function's name and input schema, then ask another process to run it. The [server](../app/library_mcp.py) decides which functions are available, validates each call and returns structured data. The client imports neither the BM25 implementation nor the attendance calculator.
+
+Run the [local demo](ARCHITECTURE.md#local-mcp-tools) from the repository root. Here are the two calls used to answer “What is the smallest possible attendance during the Sunday trial?”
+
+```powershell
+uv run --locked python -m scripts.mcp_client --trace search_library "Sunday visitors" --limit 1
+uv run --locked python -m scripts.mcp_client --trace minimum_visitors 400 greater_than
+```
+
+| Observed step | What happened |
+| --- | --- |
+| Discovery | `tools/list` advertised `search_library` and `minimum_visitors`. |
+| Search | `tools/call` returned lines 7–9, including “Over 400 visitors used the new hours”. |
+| Interpretation | The person running the command supplied `400` and `greater_than` for the second call. |
+| Calculation | The server returned `{"minimum": 401}`. The actual attendance remains unknown. |
+
+Each CLI invocation starts its own server. The integration test also makes multiple calls within a single connection. No model chose a tool or inferred the arguments in this step. A future agent can make that choice while the server continues to enforce the same input restrictions.

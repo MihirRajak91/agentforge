@@ -1,0 +1,1105 @@
+{
+  "source": "docs/examples/library.md",
+  "chunks": [
+    "# Library services\n\n## Study rooms\n\nReaders can book a study room for up to two hours per day. Bring a library card to the front desk to collect the room key. Unclaimed reservations expire after 15 minutes.",
+    "## Sunday opening hours\n\nThe library ran a six-week trial of Sunday opening hours. Over 400 visitors used the new hours, mostly students. The board voted to keep Sunday hours through the end of June.",
+    "## Borrowing equipment\n\nLaptop loans last seven days. Each kit includes a laptop, a charger and a protective sleeve. Return the complete kit to the technology desk during staffed hours. The outdoor book drop accepts books only.",
+    "## Reading club\n\nThe reading club meets on the first Thursday of each month at 5 pm. The group chooses its next book by a show of hands. New members can borrow a copy from the display beside the entrance."
+  ],
+  "rows": [
+    {
+      "case": "expiry",
+      "question": "How many minutes before an unclaimed reservation expires?",
+      "separate": {
+        "searches": [
+          {
+            "query": "How many minutes before an unclaimed reservation expires?",
+            "chunks": [
+              0,
+              1,
+              2
+            ],
+            "ms": 43.75609999988228
+          }
+        ],
+        "calls": [
+          [
+            "evaluate_evidence",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 410,
+              "completion_tokens": 360,
+              "total_tokens": 770,
+              "finish_reason": "stop",
+              "latency_ms": 8187.251900002593,
+              "cost": 0.0
+            }
+          ],
+          [
+            "draft_answer",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 175,
+              "completion_tokens": 314,
+              "total_tokens": 489,
+              "finish_reason": "stop",
+              "latency_ms": 4636.994800006505,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [
+          0
+        ],
+        "answered": true,
+        "answer": "15 minutes",
+        "citations": [
+          {
+            "source": "docs/examples/library.md",
+            "line_start": 5,
+            "line_end": 5,
+            "quote": "Unclaimed reservations expire after 15 minutes."
+          }
+        ],
+        "elapsed_ms": 12907.115399997565,
+        "correct": true,
+        "faithfulness": {
+          "score": 0.0,
+          "claims": [
+            {
+              "claim": "An unclaimed reservation expires 15 minutes before the relevant deadline.",
+              "claim_id": 1,
+              "label": "contradicted",
+              "evidence": [
+                {
+                  "passage": 1,
+                  "quote": "Unclaimed reservations expire after 15 minutes."
+                }
+              ]
+            }
+          ],
+          "calls": [
+            {
+              "stage": "extract",
+              "model": "particle-ai/particle-1:free",
+              "prompt_tokens": 183,
+              "completion_tokens": 177,
+              "total_tokens": 360,
+              "finish_reason": "stop",
+              "latency_ms": 4435.268100001849,
+              "cost": 0.0
+            },
+            {
+              "stage": "verify",
+              "model": "liquid/lfm-3-1.7b:free",
+              "prompt_tokens": 199,
+              "completion_tokens": 1490,
+              "total_tokens": 1689,
+              "finish_reason": "stop",
+              "latency_ms": 19055.96840000362,
+              "cost": 0.0
+            }
+          ],
+          "usage": {
+            "model": "particle-ai/particle-1:free + liquid/lfm-3-1.7b:free",
+            "prompt_tokens": 382,
+            "completion_tokens": 1667,
+            "total_tokens": 2049,
+            "finish_reason": "stop",
+            "latency_ms": 23491.23650000547,
+            "cost": 0.0
+          },
+          "status": "scored",
+          "prior_errors": [
+            {
+              "error": "Expected OpenRouter finish reason stop",
+              "calls": []
+            }
+          ]
+        }
+      },
+      "combined": {
+        "searches": [
+          {
+            "query": "How many minutes before an unclaimed reservation expires?",
+            "chunks": [
+              0,
+              1,
+              2
+            ],
+            "ms": 54.313200002070516
+          }
+        ],
+        "calls": [
+          [
+            "combined",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 367,
+              "completion_tokens": 143,
+              "total_tokens": 510,
+              "finish_reason": "stop",
+              "latency_ms": 4759.501499996986,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [
+          0,
+          1,
+          2
+        ],
+        "answered": true,
+        "answer": "15 minutes",
+        "citations": [
+          {
+            "source": "docs/examples/library.md",
+            "line_start": 5,
+            "line_end": 5,
+            "quote": "Unclaimed reservations expire after 15 minutes."
+          }
+        ],
+        "elapsed_ms": 4833.638700001757,
+        "correct": true,
+        "faithfulness": {
+          "score": 1.0,
+          "claims": [
+            {
+              "claim": "An unclaimed reservation expires in 15 minutes.",
+              "claim_id": 1,
+              "label": "supported",
+              "evidence": [
+                {
+                  "passage": 1,
+                  "quote": "Unclaimed reservations expire after 15 minutes."
+                }
+              ]
+            }
+          ],
+          "calls": [
+            {
+              "stage": "extract",
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 119,
+              "completion_tokens": 1597,
+              "total_tokens": 1716,
+              "finish_reason": "stop",
+              "latency_ms": 22761.885799991433,
+              "cost": 0.0
+            },
+            {
+              "stage": "verify",
+              "model": "liquid/lfm-3-1.7b:free",
+              "prompt_tokens": 307,
+              "completion_tokens": 763,
+              "total_tokens": 1070,
+              "finish_reason": "stop",
+              "latency_ms": 3505.6678999972064,
+              "cost": 0.0
+            }
+          ],
+          "usage": {
+            "model": "nvidia/nemotron-3.5-super-vl:free + liquid/lfm-3-1.7b:free",
+            "prompt_tokens": 426,
+            "completion_tokens": 2360,
+            "total_tokens": 2786,
+            "finish_reason": "stop",
+            "latency_ms": 26267.55369998864,
+            "cost": 0.0
+          },
+          "status": "scored"
+        }
+      }
+    },
+    {
+      "case": "selection",
+      "question": "How does the reading club choose its next book?",
+      "combined": {
+        "searches": [
+          {
+            "query": "How does the reading club choose its next book?",
+            "chunks": [
+              3,
+              0,
+              2
+            ],
+            "ms": 47.162199989543296
+          }
+        ],
+        "calls": [
+          [
+            "combined",
+            {
+              "model": "particle-ai/particle-1:free",
+              "prompt_tokens": 429,
+              "completion_tokens": 250,
+              "total_tokens": 679,
+              "finish_reason": "stop",
+              "latency_ms": 3852.416699999594,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [
+          3,
+          0,
+          2
+        ],
+        "answered": true,
+        "answer": "The reading club chooses its next book by a show of hands.",
+        "citations": [
+          {
+            "source": "docs/examples/library.md",
+            "line_start": 17,
+            "line_end": 17,
+            "quote": "The group chooses its next book by a show of hands."
+          }
+        ],
+        "elapsed_ms": 3918.313999995007,
+        "correct": true,
+        "faithfulness": {
+          "score": 1.0,
+          "claims": [
+            {
+              "claim": "The reading club chooses its next book by a show of hands.",
+              "claim_id": 1,
+              "label": "supported",
+              "evidence": [
+                {
+                  "passage": 1,
+                  "quote": "The group chooses its next book by a show of hands."
+                }
+              ]
+            }
+          ],
+          "calls": [
+            {
+              "stage": "extract",
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 129,
+              "completion_tokens": 285,
+              "total_tokens": 414,
+              "finish_reason": "stop",
+              "latency_ms": 4429.88010001136,
+              "cost": 0.0
+            },
+            {
+              "stage": "verify",
+              "model": "particle-ai/particle-1:free",
+              "prompt_tokens": 383,
+              "completion_tokens": 134,
+              "total_tokens": 517,
+              "finish_reason": "stop",
+              "latency_ms": 2560.9070000064094,
+              "cost": 0.0
+            }
+          ],
+          "usage": {
+            "model": "nvidia/nemotron-3.5-super-vl:free + particle-ai/particle-1:free",
+            "prompt_tokens": 512,
+            "completion_tokens": 419,
+            "total_tokens": 931,
+            "finish_reason": "stop",
+            "latency_ms": 6990.787100017769,
+            "cost": 0.0
+          },
+          "status": "scored"
+        }
+      },
+      "separate": {
+        "searches": [
+          {
+            "query": "How does the reading club choose its next book?",
+            "chunks": [
+              3,
+              0,
+              2
+            ],
+            "ms": 49.16100000264123
+          }
+        ],
+        "calls": [
+          [
+            "evaluate_evidence",
+            {
+              "model": "particle-ai/particle-1:free",
+              "prompt_tokens": 472,
+              "completion_tokens": 154,
+              "total_tokens": 626,
+              "finish_reason": "stop",
+              "latency_ms": 1672.326800005976,
+              "cost": 0.0
+            }
+          ],
+          [
+            "draft_answer",
+            {
+              "model": "liquid/lfm-3-1.7b:free",
+              "prompt_tokens": 166,
+              "completion_tokens": 933,
+              "total_tokens": 1099,
+              "finish_reason": "stop",
+              "latency_ms": 5956.138399997144,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [
+          3
+        ],
+        "answered": true,
+        "answer": "The reading club chooses its next book by a show of hands.",
+        "citations": [
+          {
+            "source": "docs/examples/library.md",
+            "line_start": 17,
+            "line_end": 17,
+            "quote": "The group chooses its next book by a show of hands."
+          }
+        ],
+        "elapsed_ms": 7710.091800006921,
+        "correct": true,
+        "faithfulness": {
+          "score": 1.0,
+          "claims": [
+            {
+              "claim": "The reading club chooses its next book by a show of hands.",
+              "claim_id": 1,
+              "label": "supported",
+              "evidence": [
+                {
+                  "passage": 1,
+                  "quote": "The group chooses its next book by a show of hands."
+                }
+              ]
+            }
+          ],
+          "calls": [
+            {
+              "stage": "extract",
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 129,
+              "completion_tokens": 271,
+              "total_tokens": 400,
+              "finish_reason": "stop",
+              "latency_ms": 4687.613799993414,
+              "cost": 0.0
+            },
+            {
+              "stage": "verify",
+              "model": "liquid/lfm-3-1.7b:free",
+              "prompt_tokens": 194,
+              "completion_tokens": 1374,
+              "total_tokens": 1568,
+              "finish_reason": "stop",
+              "latency_ms": 5984.892400010722,
+              "cost": 0.0
+            }
+          ],
+          "usage": {
+            "model": "nvidia/nemotron-3.5-super-vl:free + liquid/lfm-3-1.7b:free",
+            "prompt_tokens": 323,
+            "completion_tokens": 1645,
+            "total_tokens": 1968,
+            "finish_reason": "stop",
+            "latency_ms": 10672.506200004136,
+            "cost": 0.0
+          },
+          "status": "scored"
+        }
+      }
+    },
+    {
+      "case": "loan",
+      "question": "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?",
+      "separate": {
+        "searches": [
+          {
+            "query": "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?",
+            "chunks": [
+              3,
+              0,
+              1
+            ],
+            "ms": 43.85280000860803
+          },
+          {
+            "query": "library laptop borrowing policy",
+            "chunks": [
+              2,
+              0,
+              3
+            ],
+            "ms": 43.065999998361804
+          }
+        ],
+        "calls": [
+          [
+            "evaluate_evidence",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 427,
+              "completion_tokens": 647,
+              "total_tokens": 1074,
+              "finish_reason": "stop",
+              "latency_ms": 10710.883899999317,
+              "cost": 0.0
+            }
+          ],
+          [
+            "evaluate_evidence",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 434,
+              "completion_tokens": 314,
+              "total_tokens": 748,
+              "finish_reason": "stop",
+              "latency_ms": 6756.3372000004165,
+              "cost": 0.0
+            }
+          ],
+          [
+            "draft_answer",
+            {
+              "model": "particle-ai/particle-1:free",
+              "prompt_tokens": 249,
+              "completion_tokens": 169,
+              "total_tokens": 418,
+              "finish_reason": "stop",
+              "latency_ms": 3901.9292000011774,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [
+          2
+        ],
+        "answered": true,
+        "answer": "Seven days.",
+        "citations": [
+          {
+            "source": "docs/examples/library.md",
+            "line_start": 13,
+            "line_end": 13,
+            "quote": "Laptop loans last seven days."
+          }
+        ],
+        "elapsed_ms": 21501.246200001333,
+        "correct": true,
+        "faithfulness": {
+          "score": 1.0,
+          "claims": [
+            {
+              "claim": "A laptop may be borrowed for seven days.",
+              "claim_id": 1,
+              "label": "supported",
+              "evidence": [
+                {
+                  "passage": 1,
+                  "quote": "Laptop loans last seven days."
+                }
+              ]
+            }
+          ],
+          "calls": [
+            {
+              "stage": "extract",
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 128,
+              "completion_tokens": 462,
+              "total_tokens": 590,
+              "finish_reason": "stop",
+              "latency_ms": 5976.555300003383,
+              "cost": 0.0
+            },
+            {
+              "stage": "verify",
+              "model": "liquid/lfm-3-1.7b:free",
+              "prompt_tokens": 194,
+              "completion_tokens": 633,
+              "total_tokens": 827,
+              "finish_reason": "stop",
+              "latency_ms": 4241.328300005989,
+              "cost": 0.0
+            }
+          ],
+          "usage": {
+            "model": "nvidia/nemotron-3.5-super-vl:free + liquid/lfm-3-1.7b:free",
+            "prompt_tokens": 322,
+            "completion_tokens": 1095,
+            "total_tokens": 1417,
+            "finish_reason": "stop",
+            "latency_ms": 10217.883600009372,
+            "cost": 0.0
+          },
+          "status": "scored"
+        }
+      },
+      "combined": {
+        "searches": [
+          {
+            "query": "I am visiting the library on Sunday for reading club. How long may I borrow a laptop?",
+            "chunks": [
+              3,
+              0,
+              1
+            ],
+            "ms": 41.94309999002144
+          },
+          {
+            "query": "library laptop loan duration policy Sunday visitors reading club",
+            "chunks": [
+              0,
+              2,
+              3
+            ],
+            "ms": 40.59600000618957
+          }
+        ],
+        "calls": [
+          [
+            "combined",
+            {
+              "model": "particle-ai/particle-1:free",
+              "prompt_tokens": 442,
+              "completion_tokens": 193,
+              "total_tokens": 635,
+              "finish_reason": "stop",
+              "latency_ms": 4470.444199992926,
+              "cost": 0.0
+            }
+          ],
+          [
+            "combined",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 396,
+              "completion_tokens": 423,
+              "total_tokens": 819,
+              "finish_reason": "stop",
+              "latency_ms": 7371.1975000042,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [
+          0,
+          2,
+          3
+        ],
+        "answered": true,
+        "answer": "Seven days.",
+        "citations": [
+          {
+            "source": "docs/examples/library.md",
+            "line_start": 13,
+            "line_end": 13,
+            "quote": "Laptop loans last seven days."
+          }
+        ],
+        "elapsed_ms": 11957.884799994645,
+        "correct": true,
+        "faithfulness": {
+          "score": 1.0,
+          "claims": [
+            {
+              "claim": "Seven days.",
+              "claim_id": 1,
+              "label": "supported",
+              "evidence": [
+                {
+                  "passage": 2,
+                  "quote": "Laptop loans last seven days."
+                }
+              ]
+            }
+          ],
+          "calls": [
+            {
+              "stage": "extract",
+              "model": "liquid/lfm-3-1.7b:free",
+              "prompt_tokens": 130,
+              "completion_tokens": 587,
+              "total_tokens": 717,
+              "finish_reason": "stop",
+              "latency_ms": 5290.75990000274,
+              "cost": 0.0
+            },
+            {
+              "stage": "verify",
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 310,
+              "completion_tokens": 679,
+              "total_tokens": 989,
+              "finish_reason": "stop",
+              "latency_ms": 12096.030999993673,
+              "cost": 0.0
+            }
+          ],
+          "usage": {
+            "model": "liquid/lfm-3-1.7b:free + nvidia/nemotron-3.5-super-vl:free",
+            "prompt_tokens": 440,
+            "completion_tokens": 1266,
+            "total_tokens": 1706,
+            "finish_reason": "stop",
+            "latency_ms": 17386.790899996413,
+            "cost": 0.0
+          },
+          "status": "scored"
+        }
+      }
+    },
+    {
+      "case": "return",
+      "question": "I am coming in for the Sunday opening hours to book a study room. Where should I return a laptop?",
+      "combined": {
+        "searches": [
+          {
+            "query": "I am coming in for the Sunday opening hours to book a study room. Where should I return a laptop?",
+            "chunks": [
+              1,
+              0,
+              3
+            ],
+            "ms": 40.696000010939315
+          },
+          {
+            "query": "where to return a laptop library",
+            "chunks": [
+              2,
+              0,
+              3
+            ],
+            "ms": 45.18249999091495
+          }
+        ],
+        "calls": [
+          [
+            "combined",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 390,
+              "completion_tokens": 264,
+              "total_tokens": 654,
+              "finish_reason": "stop",
+              "latency_ms": 5572.407799991197,
+              "cost": 0.0
+            }
+          ],
+          [
+            "combined",
+            {
+              "model": "particle-ai/particle-1:free",
+              "prompt_tokens": 461,
+              "completion_tokens": 327,
+              "total_tokens": 788,
+              "finish_reason": "stop",
+              "latency_ms": 4543.98200000287,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [],
+        "answered": false,
+        "answer": "I couldn't find an answer in the retrieved passages.",
+        "citations": [],
+        "elapsed_ms": 10233.902399995713,
+        "correct": false
+      },
+      "separate": {
+        "searches": [
+          {
+            "query": "I am coming in for the Sunday opening hours to book a study room. Where should I return a laptop?",
+            "chunks": [
+              1,
+              0,
+              3
+            ],
+            "ms": 43.56849999749102
+          },
+          {
+            "query": "laptop return location",
+            "chunks": [
+              2,
+              0,
+              3
+            ],
+            "ms": 46.11379999550991
+          }
+        ],
+        "calls": [
+          [
+            "evaluate_evidence",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 433,
+              "completion_tokens": 271,
+              "total_tokens": 704,
+              "finish_reason": "stop",
+              "latency_ms": 7755.597499999567,
+              "cost": 0.0
+            }
+          ],
+          [
+            "evaluate_evidence",
+            {
+              "model": "liquid/lfm-3-1.7b:free",
+              "prompt_tokens": 436,
+              "completion_tokens": 1407,
+              "total_tokens": 1843,
+              "finish_reason": "stop",
+              "latency_ms": 8379.301199995098,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [],
+        "answered": false,
+        "answer": "I couldn't find an answer in the retrieved passages.",
+        "citations": [],
+        "elapsed_ms": 16258.167899999535,
+        "correct": false
+      }
+    },
+    {
+      "case": "fee",
+      "question": "How much does the library charge for an overdue laptop?",
+      "separate": {
+        "searches": [
+          {
+            "query": "How much does the library charge for an overdue laptop?",
+            "chunks": [
+              2,
+              0,
+              1
+            ],
+            "ms": 45.10979999031406
+          },
+          {
+            "query": "overdue laptop fine fee charge borrowing equipment library",
+            "chunks": [
+              2,
+              0,
+              3
+            ],
+            "ms": 50.95559998881072
+          }
+        ],
+        "calls": [
+          [
+            "evaluate_evidence",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 414,
+              "completion_tokens": 268,
+              "total_tokens": 682,
+              "finish_reason": "stop",
+              "latency_ms": 5192.10979998752,
+              "cost": 0.0
+            }
+          ],
+          [
+            "evaluate_evidence",
+            {
+              "model": "liquid/lfm-3-1.7b:free",
+              "prompt_tokens": 420,
+              "completion_tokens": 1324,
+              "total_tokens": 1744,
+              "finish_reason": "stop",
+              "latency_ms": 7295.392100000754,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [],
+        "answered": false,
+        "answer": "I couldn't find an answer in the retrieved passages.",
+        "citations": [],
+        "elapsed_ms": 12614.74229999294,
+        "correct": true
+      },
+      "combined": {
+        "searches": [
+          {
+            "query": "How much does the library charge for an overdue laptop?",
+            "chunks": [
+              2,
+              0,
+              1
+            ],
+            "ms": 38.34820000338368
+          },
+          {
+            "query": "Library overdue laptop fee",
+            "chunks": [
+              2,
+              0,
+              3
+            ],
+            "ms": 38.53760000492912
+          }
+        ],
+        "calls": [
+          [
+            "combined",
+            {
+              "model": "liquid/lfm-3-1.7b:free",
+              "prompt_tokens": 364,
+              "completion_tokens": 727,
+              "total_tokens": 1091,
+              "finish_reason": "stop",
+              "latency_ms": 2927.5712000089698,
+              "cost": 0.0
+            }
+          ],
+          [
+            "combined",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 378,
+              "completion_tokens": 334,
+              "total_tokens": 712,
+              "finish_reason": "stop",
+              "latency_ms": 7724.297100008698,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [],
+        "answered": false,
+        "answer": "I couldn't find an answer in the retrieved passages.",
+        "citations": [],
+        "elapsed_ms": 10759.84199999948,
+        "correct": true
+      }
+    },
+    {
+      "case": "capacity",
+      "question": "What is the maximum number of people per study room?",
+      "combined": {
+        "searches": [
+          {
+            "query": "What is the maximum number of people per study room?",
+            "chunks": [
+              0,
+              3,
+              1
+            ],
+            "ms": 36.295400001108646
+          },
+          {
+            "query": "study room maximum occupancy library policy",
+            "chunks": [
+              0,
+              3,
+              2
+            ],
+            "ms": 36.334100004751235
+          }
+        ],
+        "calls": [
+          [
+            "combined",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 368,
+              "completion_tokens": 276,
+              "total_tokens": 644,
+              "finish_reason": "stop",
+              "latency_ms": 5671.245700010331,
+              "cost": 0.0
+            }
+          ],
+          [
+            "combined",
+            {
+              "model": "liquid/lfm-3-1.7b:free",
+              "prompt_tokens": 375,
+              "completion_tokens": 897,
+              "total_tokens": 1272,
+              "finish_reason": "stop",
+              "latency_ms": 6185.223900014535,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [],
+        "answered": false,
+        "answer": "I couldn't find an answer in the retrieved passages.",
+        "citations": [],
+        "elapsed_ms": 12047.908099979395,
+        "correct": true,
+        "prior_errors": [
+          {
+            "searches": [
+              {
+                "query": "What is the maximum number of people per study room?",
+                "chunks": [
+                  0,
+                  3,
+                  1
+                ],
+                "ms": 43.74340000504162
+              },
+              {
+                "query": "study room maximum occupancy library policy",
+                "chunks": [
+                  0,
+                  3,
+                  2
+                ],
+                "ms": 37.116499996045604
+              }
+            ],
+            "calls": [
+              [
+                "combined",
+                {
+                  "model": "nvidia/nemotron-3.5-super-vl:free",
+                  "prompt_tokens": 368,
+                  "completion_tokens": 228,
+                  "total_tokens": 596,
+                  "finish_reason": "stop",
+                  "latency_ms": 6068.138300004648,
+                  "cost": 0.0
+                }
+              ]
+            ],
+            "context": [],
+            "error": "Expected stop, got length from liquid/lfm-3-1.7b:free",
+            "elapsed_ms": 17208.81390001159
+          },
+          {
+            "searches": [
+              {
+                "query": "What is the maximum number of people per study room?",
+                "chunks": [
+                  0,
+                  3,
+                  1
+                ],
+                "ms": 38.88250001182314
+              }
+            ],
+            "calls": [],
+            "context": [],
+            "error": "OpenRouter HTTP 429",
+            "elapsed_ms": 511.5532999916468
+          }
+        ]
+      },
+      "separate": {
+        "searches": [
+          {
+            "query": "What is the maximum number of people per study room?",
+            "chunks": [
+              0,
+              3,
+              1
+            ],
+            "ms": 38.74829999404028
+          },
+          {
+            "query": "study room maximum occupancy capacity",
+            "chunks": [
+              0,
+              2,
+              3
+            ],
+            "ms": 38.51630000281148
+          }
+        ],
+        "calls": [
+          [
+            "evaluate_evidence",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 411,
+              "completion_tokens": 326,
+              "total_tokens": 737,
+              "finish_reason": "stop",
+              "latency_ms": 5196.27259997651,
+              "cost": 0.0
+            }
+          ],
+          [
+            "evaluate_evidence",
+            {
+              "model": "nvidia/nemotron-3.5-super-vl:free",
+              "prompt_tokens": 420,
+              "completion_tokens": 555,
+              "total_tokens": 975,
+              "finish_reason": "stop",
+              "latency_ms": 8040.732699999353,
+              "cost": 0.0
+            }
+          ]
+        ],
+        "context": [],
+        "answered": false,
+        "answer": "I couldn't find an answer in the retrieved passages.",
+        "citations": [],
+        "elapsed_ms": 13343.04430001066,
+        "correct": true,
+        "prior_errors": [
+          {
+            "searches": [
+              {
+                "query": "What is the maximum number of people per study room?",
+                "chunks": [
+                  0,
+                  3,
+                  1
+                ],
+                "ms": 43.78079999878537
+              },
+              {
+                "query": "study room capacity maximum occupancy",
+                "chunks": [
+                  0,
+                  2,
+                  3
+                ],
+                "ms": 48.34799999662209
+              }
+            ],
+            "calls": [
+              [
+                "evaluate_evidence",
+                {
+                  "model": "nvidia/nemotron-3.5-super-vl:free",
+                  "prompt_tokens": 411,
+                  "completion_tokens": 608,
+                  "total_tokens": 1019,
+                  "finish_reason": "stop",
+                  "latency_ms": 12145.010899999761,
+                  "cost": 0.0
+                }
+              ]
+            ],
+            "context": [],
+            "error": "OpenRouter HTTP 429",
+            "elapsed_ms": 12344.749399999273
+          },
+          {
+            "searches": [
+              {
+                "query": "What is the maximum number of people per study room?",
+                "chunks": [
+                  0,
+                  3,
+                  1
+                ],
+                "ms": 43.19650000252295
+              }
+            ],
+            "calls": [],
+            "context": [],
+            "error": "OpenRouter HTTP 429",
+            "elapsed_ms": 130.425399998785
+          }
+        ]
+      }
+    }
+  ]
+}

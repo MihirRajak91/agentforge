@@ -170,7 +170,8 @@ def build_graph():
     graph.add_conditional_edges("draft_answer", route_draft)
     graph.add_edge("verify_citations", END)
     graph.add_edge("abstain", END)
-    return graph.compile(name="grounded_answer")
+    # Even inside a checkpointed conversation, each question gets fresh QA state.
+    return graph.compile(name="grounded_answer", checkpointer=False)
 
 
 qa_graph = build_graph()

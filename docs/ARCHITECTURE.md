@@ -95,6 +95,45 @@ The [BM25 index](../app/rag/bm25.py) uses the same recursive chunks as vector in
 
 The query matches any distinct word or number. Terms are quoted individually, so search operators in the input are treated as ordinary words. [SQLite FTS5's BM25 function](https://www.sqlite.org/fts5.html#the_bm25_function) gives better matches lower values. The adapter negates those values and sorts descending, resolving ties by input order. BM25 scores and cosine similarities have different scales. Compare their rankings.
 
+## Local MCP tools
+
+The [demo client](../scripts/mcp_client.py) launches `python -m app.library_mcp` using its own Python interpreter. The [server](../app/library_mcp.py) runs in a separate process. The MCP Python SDK carries JSON-RPC messages over standard input and output. The client closes the connection and stops the subprocess when the command finishes. There is no listening port.
+
+```mermaid
+sequenceDiagram
+    participant CLI as AgentForge client
+    participant Server as Library MCP server
+    participant Index as Local BM25 index
+    CLI->>Server: tools/list
+    Server-->>CLI: Names, descriptions, input and output schemas
+    CLI->>Server: tools/call search_library
+    Server->>Server: Validate query and limit
+    Server->>Index: Rank the bundled passages
+    Index-->>Server: Matches with source lines
+    Server-->>CLI: Structured result and JSON text
+```
+
+| Tool | Accepted input | Result |
+| --- | --- | --- |
+| `search_library` | A nonblank query up to 256 characters and an optional integer limit of 1–3 | Up to three [BM25](../app/rag/bm25.py) passages with text, line ranges and a relative source path |
+| `minimum_visitors` | A nonnegative integer and `exact`, `at_least` or `greater_than` | Smallest possible visitor count from the existing [attendance function](../app/llm/tools.py) |
+
+Run `uv run --locked python -m scripts.mcp_client` to inspect the advertised inputs. The client checks the requested name against discovery. The server independently checks the name and validates the arguments using the same Pydantic models that publish the schemas. Only the server chooses the [sample report](examples/library.md). The search tool rejects extra arguments such as a file path or user ID. Both tools are read-only and have no access through their interfaces to private conversation data, Redis, or task execution.
+
+Use `--trace` before the tool name to print discovery and call arguments on the client's stderr. Successful calls print JSON on stdout. The trace includes your query. Use sample inputs for this demo.
+
+```powershell
+uv run --locked python -m scripts.mcp_client --trace search_library "laptop return" --limit 1
+uv run --locked python -m scripts.mcp_client search_library "quasars"
+uv run --locked python -m scripts.mcp_client search_library "laptop" --limit 4
+```
+
+The first call returns lines 11–13. The second succeeds with an empty passage list. The third returns a tool error and the CLI exits with status 1. An unknown tool name sent directly to the server produces a protocol error. The [subprocess test](../tests/integration/test_library_mcp.py) verifies that later valid calls still succeed in the same session. The [in-process tests](../tests/unit/test_library_mcp.py) exercise the schemas and output handling.
+
+```powershell
+uv run --locked python -m pytest tests/unit/test_library_mcp.py tests/integration/test_library_mcp.py -q
+```
+
 ## Local vector search
 
 The optional `rag` Compose profile runs PostgreSQL 16 with pgvector in a separate database named `agentforge_vectors` on `127.0.0.1:5433`. It has its own `vector_data` volume. It expects the local Compose credentials used in `DATABASE_URL` to match `POSTGRES_USER` and `POSTGRES_PASSWORD`. Task migrations still target the original database on port 5432.
@@ -292,6 +331,80 @@ flowchart TD
 
 The graph keeps intermediate passages, the draft and usage in per-run memory. The final result contains only the answer, its status, citations and usage. Usage sums tokens, model latency and cost across all reviews and the optional draft. If any cost is unknown, the combined cost stays unknown. Runtime context supplies the search, evaluation and generation functions. Missing indexes fail before inference. Invalid quotes fail verification. Transient provider errors propagate to the existing task retry policy. A new worker attempt starts the graph from the beginning.
 
+## Local conversation checkpoints
+
+The [CLI](../scripts/ask.py) uses the existing single-question workflow by default. With `--thread`, a [conversation graph](../app/rag/conversation.py) restores the subject of the last answered question. Each command opens and closes the same SQLite file. The [local vector index](#local-vector-search) and free OpenRouter configuration are required for live answers.
+
+```powershell
+uv run --locked python -m scripts.ask --thread loans "How long can I borrow a laptop?"
+uv run --locked python -m scripts.ask --thread loans --trace "Where do I return it?"
+uv run --locked python -m scripts.ask --thread fresh "Where do I return it?"
+```
+
+After the first answer, `loans` remembers `laptop`. On the second turn the resolved question goes through a new retrieval, evidence review and citation check. A new thread asks which item the user means before making any search or model call. To exercise this behavior offline, run `uv run --locked python -m pytest tests/unit/test_conversation.py -q`.
+
+| Scope | State |
+| --- | --- |
+| Conversation | LangGraph saves the original question, resolved question, subject and reply, including citations and usage. Only the subject informs the next turn. |
+| Single question | The [inner QA graph](../app/rag/graph.py) disables inherited checkpointing. Search history, passages, draft, retry allowance and usage counters start fresh. |
+| Runtime | The HTTP client, settings and database connections live outside graph state. |
+
+The resolver recognizes a few library subjects and verb phrases such as “return it” or “book it”. An abstention, multiple recognized subjects or no recognized subject clears the previous topic. Other wording passes through unchanged. The [worked trace](REVISION.md#day-13-step-1) shows the limits of this rule.
+
+**Local use only.** The current OS profile stores unencrypted checkpoint history in `~/.agentforge/conversations.sqlite3`. A thread key combines the exact source path and thread ID, plus the profile ID when supplied. Threads created without a profile keep their original keys. Anyone with access to this OS account can select those IDs. Run turns sequentially within a thread. The API and workers remain stateless across questions. An API deployment would need authenticated ownership checks and a retention policy.
+
+## Local answer preferences
+
+The [preference command](../scripts/preferences.py) manages one record per local profile using LangGraph's `AsyncSqliteStore` in `~/.agentforge/preferences.sqlite3`. The namespace is `("users", user_id, "preferences")` and the key is `"answer"`. The namespace omits the thread ID so a new conversation inherits the same language and length settings.
+
+```powershell
+uv run --locked python -m scripts.preferences --user 42 --language nepali --length short
+uv run --locked python -m scripts.preferences --user 42
+uv run --locked python -m scripts.ask --user 42 --thread loans --trace "How long can I borrow a laptop?"
+uv run --locked python -m scripts.ask --user 42 --thread fresh --trace "Where do I return it?"
+uv run --locked python -m scripts.ask --user 43 --thread loans --trace "Where do I return it?"
+uv run --locked python -m scripts.preferences --user 42 --clear
+```
+
+With new profiles, both follow-ups ask for clarification. The fresh thread loads user 42's preferences but lacks a subject. User 43 has neither the subject nor user 42's preferences. Omitting `--thread` still applies the selected profile to one question. Omitting `--user` skips the preference store entirely.
+
+The [store helper](../app/rag/preferences.py) validates language (`english` or `nepali`) and length (`short` or `normal`). Changing one keeps the other. A read without edits prints the saved settings, or `{}` for a new profile. Clearing saved preferences leaves earlier conversation checkpoints and temporary overrides intact. SQLite profile operations work offline.
+
+Only explicit edits save preferences. Ordinary questions never become profile settings. The [writer](../app/llm/langchain_library.py) receives formatting instructions after evidence review. Search queries, review prompts, source quotes and citation verification stay unchanged. The profile ID stays local. Formatting is a request to the model. English clarification and abstention messages come from the application. See the [worked example](REVISION.md#day-13-step-2) and [offline tests](../tests/unit/test_preferences.py).
+
+### Preference precedence
+
+The [resolver](../app/rag/overrides.py) chooses language and length independently at the start of each question. The first applicable value in this table wins.
+
+| Priority | Scope | Example | Lifetime |
+| --- | --- | --- | --- |
+| 1 | One question | `scripts.ask --language nepali` | One invocation |
+| 2 | Temporary profile setting | `scripts.preferences --user 42 --language english --ttl 7200` | Two hours across threads |
+| 3 | Saved profile setting | `scripts.preferences --user 42 --language nepali` | Until changed or cleared |
+| 4 | Formatting defaults | English and normal length | Used for missing fields |
+
+Use explicit CLI flags for overrides. The CLI does not infer durations from natural language. Without a profile or formatting flags, the original unpersonalized prompt remains unchanged. Request flags alone work without SQLite or Redis.
+
+Start the local Redis service with `docker compose up -d --wait redis`. The following PowerShell commands exercise all four levels without generating an answer. Use a disposable demo ID.
+
+```powershell
+$id = "demo-" + [guid]::NewGuid().ToString("N")
+uv run --locked python -m scripts.preferences --user $id --language nepali --length short
+uv run --locked python -m scripts.preferences --user $id --language english --ttl 60
+uv run --locked python -m scripts.preferences --user $id --effective --language nepali --length normal
+uv run --locked python -m scripts.preferences --user $id --effective
+uv run --locked python -m scripts.preferences --user $id --clear-temporary
+uv run --locked python -m scripts.preferences --user $id --effective
+uv run --locked python -m scripts.preferences --user $id --clear
+uv run --locked python -m scripts.preferences --user $id --effective
+```
+
+The previews show Nepali with normal length, English with short length, Nepali with short length, then English with normal length. Waiting for the TTL has the same effect as clearing this override. `--effective` previews any supplied flags without saving them. `scripts.ask --trace` prints the settings applied to drafting.
+
+Redis stores each field under `agentforge:users:<id>:preferences:temporary:<field>` using `SET` with `EX`. Updating one field leaves the other timer alone. Reads never refresh a TTL. If Redis is unavailable, the CLI warns and resolves the question from the remaining layers. A failed temporary write reports an error and never writes to SQLite. The Compose service uses append-only persistence on a named volume. A lost Redis dataset loses temporary overrides.
+
+Run the [expiry and isolation test](../tests/integration/test_preference_overrides.py) with `$env:AGENTFORGE_TEST_REDIS = "1"` and `uv run --locked python -m pytest tests/integration/test_preference_overrides.py -q`. It uses unique profiles and removes its temporary keys.
+
 ## Reading the usage trace
 
 Run the [sample questions](#grounded-answers) with `--trace`. A search and a model call are counted separately. A second search that returns the same passages adds retrieval time and no model tokens.
@@ -355,10 +468,10 @@ uv run --locked python -m scripts.benchmark_latency
 
 The [experiment](../scripts/benchmark_combined.py) runs the existing [production graph](../app/rag/graph.py) and an [alternative graph](../scripts/combined_graph.py) on each library question. The latter requests a draft, a support decision, evidence and an optional retry query together. Both paths use the same search limit, retry rules and citation checks. Their retry queries can differ. Results include the actual provider model for each completed call.
 
-The [saved comparison](examples/combined-generation.json) has five complete pairs and one unresolved room-capacity question. Replay prints both paths' errors and exits with status 1. Failed attempts remain in the trace and are excluded from the paired metrics. The [experiment notes](REVISION.md#day-12-step-7) include the direct claim audit and the limits of this sample.
+The [completed comparison](examples/combined-generation-judged.json) covers all six questions. Replay shows graph time by search count, the number of requests within five seconds and any claims the judge marked contradicted or insufficient. Both graphs gave the same three answers. The [claim audit](REVISION.md#day-12-step-7) explains how a judge introduced a deadline into one of them. Failed attempts remain in the trace and are excluded from paired metrics. Replay exits with status 1 for incomplete pairs or unresolved judge errors.
 
 ```powershell
-uv run --locked python -m scripts.benchmark_combined --replay docs/examples/combined-generation.json
+uv run --locked python -m scripts.benchmark_combined --replay docs/examples/combined-generation-judged.json
 ```
 
-To [resume the experiment](REVISION.md#replay-or-resume), first [index the library](#local-vector-search) and configure the free OpenRouter key. The retry command sends sample questions and retrieved text to OpenRouter. The optional judge sends saved answers and their drafting passages. It runs separately from graph timing. Save results under a new filename to preserve the checked-in comparison.
+To [practice recovery](REVISION.md#replay-or-resume) from the [original partial run](examples/combined-generation.json), first [index the library](#local-vector-search) and configure the free OpenRouter key. The retry command sends sample questions and retrieved text to OpenRouter. The optional judge sends saved answers and their drafting passages. It runs separately from graph timing. Save results under a new filename to preserve the checked-in comparison.

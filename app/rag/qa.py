@@ -58,11 +58,12 @@ QA_PROMPT = ChatPromptTemplate.from_messages(
                 "a passage number and an exact, contiguous quote from that passage. "
                 "If the passages do not directly answer the question, return an empty "
                 "answer string and an empty evidence list. Never guess or use outside facts."
+                "{format_instructions}"
             ),
         ),
         ("human", "{request}"),
     ]
-)
+).partial(format_instructions="")
 
 
 class Evidence(BaseModel):

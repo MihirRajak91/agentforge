@@ -19,6 +19,31 @@ uv run python -m scripts.vector_search --index docs/examples/library.md "How lon
 
 With the library report indexed and a free OpenRouter key configured, run `uv run python -m scripts.ask --trace "How long can I borrow a laptop?"` for a [cited answer](docs/ARCHITECTURE.md#grounded-answers). Dense search is the default. Add `--retrieval hybrid` to combine BM25 and dense rankings. The graph can search twice. Each evidence review sends the original question, search history and up to three passages to OpenRouter. The drafting request includes the question and supporting passages.
 
+Add `--thread` to [resume a local conversation](docs/ARCHITECTURE.md#local-conversation-checkpoints) across CLI processes. This opt-in library demo saves checkpoints under `~/.agentforge` and recognizes a small set of follow-ups such as “return it”.
+
+```powershell
+uv run --locked python -m scripts.ask --thread loans "How long can I borrow a laptop?"
+uv run --locked python -m scripts.ask --thread loans --trace "Where do I return it?"
+```
+
+To [remember answer preferences across threads](docs/ARCHITECTURE.md#local-answer-preferences), explicitly save them under a local profile. Use the same `--user` on each question. Anyone using this OS account can select the profile.
+
+```powershell
+uv run --locked python -m scripts.preferences --user 42 --language nepali --length short
+uv run --locked python -m scripts.ask --user 42 --thread loans "How long can I borrow a laptop?"
+uv run --locked python -m scripts.ask --user 42 --thread rooms "How many minutes before an unclaimed reservation expires?"
+```
+
+Use `--language` or `--length` on `scripts.ask` for a single question. To [override a saved preference temporarily](docs/ARCHITECTURE.md#preference-precedence), run Redis and specify a TTL in seconds. You can preview the effective settings without calling a model.
+
+```powershell
+docker compose up -d --wait redis
+uv run --locked python -m scripts.preferences --user 42 --language english --ttl 7200
+uv run --locked python -m scripts.preferences --user 42 --effective
+uv run --locked python -m scripts.ask --user 42 --language nepali "How long can I borrow a laptop?"
+uv run --locked python -m scripts.preferences --user 42 --clear-temporary
+```
+
 To compare one search with a second attempt, replay the [six-question benchmark](docs/ARCHITECTURE.md#comparing-retrieval-strategies) offline. This uses the saved results and requires no API key or running services.
 
 ```powershell
@@ -26,6 +51,18 @@ uv run python -m scripts.benchmark_rag --replay docs/examples/rag-benchmark.json
 ```
 
 Explore [query transformation and reranking](docs/ARCHITECTURE.md#query-transformation-and-reranking-experiments) on local Python docstrings, including multi-query fusion, evidence review and context expansion.
+
+## Local MCP demo
+
+The [MCP client](scripts/mcp_client.py) starts a read-only [library server](app/library_mcp.py) as a subprocess. Run these commands from the repository root to list the tools, find the attendance statement, and calculate the minimum implied by “Over 400 visitors”. After dependency setup the demo runs offline without Docker or API keys.
+
+```powershell
+uv run --locked python -m scripts.mcp_client
+uv run --locked python -m scripts.mcp_client --trace search_library "Sunday visitors" --limit 1
+uv run --locked python -m scripts.mcp_client --trace minimum_visitors 400 greater_than
+```
+
+The final command returns `{"minimum": 401}`. You choose the tool and supply its arguments. The [MCP walkthrough](docs/ARCHITECTURE.md#local-mcp-tools) explains the process boundary, schemas and error handling.
 
 ## RAG evaluation
 
@@ -37,7 +74,7 @@ Start with the timing report. It reads saved JSON locally and requires no API ke
 python -m scripts.benchmark_latency
 ```
 
-In the [combined generation experiment](docs/REVISION.md#day-12-step-7), mean graph latency fell from 14.20 to 8.34 seconds across five completed pairs. Both paths missed the laptop return question. The sixth pair hit provider limits. The production graph still reviews evidence and drafts answers separately.
+In the [combined generation experiment](docs/REVISION.md#day-12-step-7), mean graph latency fell from 14.06 to 8.96 seconds across six paired questions. Both paths answered three of four answerable questions correctly and abstained on both questions without evidence. Both declined to answer the laptop return question despite retrieving the policy. The production graph still reviews evidence and drafts answers separately.
 
 ## Overview
 

@@ -24,6 +24,7 @@ from scripts.benchmark_rag import CASES
 from scripts.combined_graph import combined_graph, generate
 
 GRAPHS = {"separate": qa_graph, "combined": combined_graph}
+TARGET_SECONDS = 5
 
 
 def documents():
@@ -186,9 +187,20 @@ def summarize(pairs, arm):
     negative = [row[arm] for row in pairs if cases[row["case"]].line is None]
     reviews = [r["faithfulness"] for r in runs if r.get("faithfulness")]
     scores = [r["score"] for r in reviews if r["status"] == "scored"]
+    # Group by searches, since a repeated set of passages can skip a model call.
+    by_depth = {}
+    for run, seconds in zip(runs, times, strict=True):
+        by_depth.setdefault(len(run["searches"]), []).append(seconds)
     return {
         **usage_totals([u for r in runs for _, u in r["calls"]]),
         "searches": sum(len(r["searches"]) for r in runs),
+        "search_ms": sum(s["ms"] for r in runs for s in r["searches"]),
+        "elapsed_ms": sum(r["elapsed_ms"] for r in runs),
+        "within_target": sum(t <= TARGET_SECONDS for t in times),
+        "by_searches": {
+            depth: (len(group), mean(group))
+            for depth, group in sorted(by_depth.items())
+        },
         "mean": mean(times),
         "median": median(times),
         "cited": (sum(r["correct"] for r in positive), len(positive)),
@@ -215,14 +227,20 @@ def report(data):
             run = row.get(arm, {})
             for attempt in [*run.get("prior_errors", []), run]:
                 if "error" in attempt:
+                    label = "prior error" if attempt is not run else "error"
                     print(
-                        f"  {arm} error after {attempt['elapsed_ms'] / 1000:.2f}s: {attempt['error']}"
+                        f"  {arm} {label} after {attempt['elapsed_ms'] / 1000:.2f}s: {attempt['error']}"
                     )
             if "answer" in run:
                 print(
                     f"  {arm} {'pass' if run['correct'] else 'miss'} | {run['answer']}"
                 )
             review = run.get("faithfulness", {})
+            for claim in review.get("claims", []):
+                if claim["label"] != "supported":
+                    print(
+                        f"  {arm} judge | {claim['label']} extracted claim: {claim['claim']}"
+                    )
             if review.get("status") == "error":
                 print(f"  {arm} judge error: {review['error']}")
                 failed = True
@@ -235,6 +253,15 @@ def report(data):
                 f" | {stats['searches']} searches | {stats['calls']} calls"
                 f" | {stats['tokens']} tokens | cost {cost}"
             )
+            print(
+                f"  Total {stats['elapsed_ms'] / 1000:.2f}s"
+                f" | model {stats['model_ms'] / 1000:.2f}s"
+                f" | search {stats['search_ms'] / 1000:.2f}s"
+                f" | within {TARGET_SECONDS}s {stats['within_target']}/{len(pairs)}"
+            )
+            for depth, (count, seconds) in stats["by_searches"].items():
+                unit = "search" if depth == 1 else "searches"
+                print(f"  {depth} {unit} | n={count} | mean graph time {seconds:.2f}s")
             correct, eligible = stats["cited"]
             abstained, negative = stats["abstained"]
             score = stats["faithfulness"]

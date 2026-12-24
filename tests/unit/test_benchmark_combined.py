@@ -151,10 +151,38 @@ async def test_pair_only_equal_first_search_and_keep_prior_failures(monkeypatch)
         demo.paired(data["rows"])
 
 
-def saved_run():
-    return json.loads(
-        Path("docs/examples/combined-generation.json").read_text(encoding="utf-8")
+def saved_run(filename="combined-generation.json"):
+    return json.loads((Path("docs/examples") / filename).read_text(encoding="utf-8"))
+
+
+def test_resumed_comparison_preserves_runs_and_surfaces_judge_disagreement(capsys):
+    original = saved_run()
+    data = saved_run("combined-generation-judged.json")
+    rows = demo.paired(data["rows"])
+    assert len(rows) == 6
+    for arm, calls, tokens, score in [
+        ("separate", 13, 11909, 2 / 3),
+        ("combined", 10, 7804, 1.0),
+    ]:
+        for old, row in zip(original["rows"], rows, strict=True):
+            run = row[arm]
+            if "error" in old[arm]:
+                assert run["prior_errors"][-1]["error"] == old[arm]["error"]
+            else:
+                assert {k: v for k, v in run.items() if k != "faithfulness"} == old[arm]
+            assert ("faithfulness" in run) == run["answered"]
+        stats = demo.summarize(rows, arm)
+        assert (stats["calls"], stats["tokens"]) == (calls, tokens)
+        assert stats["cited"] == (3, 4) and stats["abstained"] == (2, 2)
+        assert (stats["judged"], stats["faithfulness"]) == (3, score)
+    assert (
+        rows[0]["separate"]["answer"] == rows[0]["combined"]["answer"] == "15 minutes"
     )
+    assert demo.report(data) == 0
+    output = capsys.readouterr().out
+    assert "contradicted extracted claim" in output
+    assert "before the relevant deadline" in output
+    assert "within 5s 2/6" in output
 
 
 def test_pair_summary_excludes_incomplete_results_and_checks_inspected_quotes():
@@ -174,6 +202,23 @@ def test_pair_summary_excludes_incomplete_results_and_checks_inspected_quotes():
                 assert any(
                     citation["quote"] in data["chunks"][i] for i in run["context"]
                 )
+
+
+def test_latency_target_counts_graph_time_and_groups_by_searches():
+    rows = demo.paired(saved_run()["rows"])
+    first, second = rows[0]["combined"], rows[2]["combined"]
+    first["elapsed_ms"] = 5000
+    second["elapsed_ms"] = 5001
+    second["prior_errors"] = [{"elapsed_ms": 9000}]
+    second["faithfulness"] = {"status": "scored", "score": 1, "usage": USAGE}
+    stats = demo.summarize([rows[0], rows[2]], "combined")
+    assert stats["within_target"] == 1
+    assert stats["by_searches"] == {1: (1, 5), 2: (1, 5.001)}
+    assert stats["elapsed_ms"] == 10001
+    assert stats["search_ms"] == sum(
+        s["ms"] for run in [first, second] for s in run["searches"]
+    )
+    assert stats["calls"] == 3
 
 
 @pytest.mark.asyncio

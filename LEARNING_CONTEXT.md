@@ -1,12 +1,28 @@
 # AgentForge learning context
 
-**Updated 23 December 2026 · Nepal time · Day 12 branch `feat/rag-evaluation` from Day 11 commit `9f66508`**
+**Updated 24 December 2026 · Nepal time · Day 14 step 1 on `feat/rag-evaluation`**
 
 ## Resume here
 
-**23 December 2026. Day 12, RAG evaluation.** The [evaluation guide](docs/ARCHITECTURE.md#rag-evaluation) covers golden references, retrieval metrics, faithfulness, relevance, correctness and latency. Follow the [offline replay instructions](docs/ARCHITECTURE.md#replay-saved-results) to inspect the saved results. All 387 tests passed with pgvector.
+**24 December 2026. Day 14 step 1 complete.** Codex built a [local MCP server and client](docs/ARCHITECTURE.md#local-mcp-tools) using the Python SDK and stdio. The [guided trace](docs/REVISION.md#day-14-step-1) found “Over 400 visitors” on line 9. Supplying `400` and `greater_than` returned a minimum of 401. The server rejected unknown tools, extra source parameters and invalid limits. All 426 tests passed with Redis and pgvector enabled. No external model calls or independent MCP assessment. Next, connect the existing tool-calling workflow to MCP discovery and execution. Which decisions belong to the model, the client and the server?
 
-**Resume the [combined generation experiment](docs/REVISION.md#replay-or-resume).** Five of six pairs completed. Mean latency fell from 14.20 to 8.34 seconds and token use fell from 10,197 to 5,888. Both paths missed the laptop return policy despite retrieving it. Direct inspection supported the three answers from each path. OpenRouter reported that the daily free quota would reset on 24 December at 05:45 Nepal time. Retry the capacity pair and run the automated faithfulness check when quota is available. Keep production unchanged while investigating the unnecessary refusal and the five-second target. Day 13 covers memory and persistence.
+### Day 13 record
+
+The CLI remains local and unauthenticated.
+
+**24 December 2026. Day 13 step 3 complete.** Codex implemented [per-field preference precedence](docs/ARCHITECTURE.md#preference-precedence). [CLI checks](docs/REVISION.md#day-13-step-3) verified one-question choices, expiry, user isolation, unchanged SQLite settings and fallback. A separate Redis container preserved the remaining TTL across a clean restart. All 410 tests passed with Redis and pgvector enabled. No new model calls. The CLI uses explicit flags and local profiles. Next, review memory scope and access control before Day 14 MCP. If a caller supplies someone else's profile ID, where should the server decide whose memory it may load?
+
+### Day 13 step 2 record
+
+**24 December 2026. Day 13 step 2 complete.** Codex implemented [explicit user preferences](docs/ARCHITECTURE.md#local-answer-preferences) with a SQLite LangGraph Store. [Separate CLI runs](docs/REVISION.md#day-13-step-2) shared short Nepali answers across two threads, isolated the subject and preferences for another profile, and verified clearing. One draft hit an output limit and another mixed languages. All 402 tests passed with pgvector. Local profiles remain unauthenticated. Next, explore selective memory updates. How should “answer in English just this once” interact with a saved Nepali preference?
+
+### Day 13 step 1 record
+
+**24 December 2026. Day 13 step 1 complete.** Codex added [local SQLite conversation checkpoints](docs/ARCHITECTURE.md#local-conversation-checkpoints) to the CLI with `--thread`. [Two separate processes](docs/REVISION.md#day-13-step-1) answered the laptop questions with line 13 citations. An empty thread asked for clarification. Both live answers reported zero cost. All 397 tests passed with pgvector. Guided implementation, no independent assessment. The rule handles a limited set of phrases and local thread keys provide no API authorization. Next, compare a more general follow-up resolver with this baseline. When should it clarify instead of rewriting a question that could refer to two items?
+
+### Day 12 record
+
+**24 December 2026. Guided [combined generation experiment](docs/REVISION.md#day-12-step-7) complete.** Codex resumed the capacity pair, ran the claim judge and added timing and disputed claims to [offline replay](docs/REVISION.md#replay-or-resume). Mean latency fell from 14.06 to 8.96 seconds and token use from 11,909 to 7,804 over six pairs. Only two combined requests met five seconds. Both paths answered 3/4 correctly, declined both unsupported questions and missed the laptop return policy after retrieving it. The judge invented a deadline for one “15 minutes” answer. Direct inspection supported all three answers per path. The score gap cannot establish a quality gain. Production unchanged. All 389 tests passed with pgvector. No independent learner assessment this session.
 
 **22 December 2026. Day 12 step 1 guided setup complete.** The [golden set](docs/REVISION.md#day-12-step-1) has six evidence-labeled questions validated against 9,103 indexed passages and two expected abstentions. All 313 tests passed with pgvector. No live calls. Next, run a retrieval baseline and calculate Hit@K and MRR for the six answerable questions. Score abstention separately.
 
